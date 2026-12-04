@@ -605,6 +605,7 @@
   <div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>DP: from i, try every jump 1..nums[i] and take 1 + the min of where I land. At / past the end → 0 jumps.</b></p>
     <p style="margin:6px 0 0"><b>Greedy (final answer): BFS by levels. end = where the current level ends, farthest = reach of the next level. When i hits end → jumps++, end = farthest.</b></p>
+    <p style="margin:6px 0 0">In plain words: each jump is a round. Scan everything I can reach with the current number of jumps, remember the farthest I could go from any of them; when I finish scanning that range, that's one more jump and my new range ends at farthest. Loop only to n−2 so I don't count an extra jump at the last index.</p>
     <p style="margin:6px 0 0;font-family:monospace">f(i) = 1 + min( f(i+1), …, f(i+nums[i]) ) &nbsp;·&nbsp; f(i ≥ n−1) = 0</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n−1, so tabulation goes i = n−1 → 0. Base f(i ≥ n−1) = 0 becomes dp[n−1] = 0.</p>
   </div>
@@ -689,6 +690,17 @@
     }
 };
 <span class="c">// Time O(n) · Space O(1)</span></pre>
+  <p style="margin:10px 0 2px"><b>Greedy dry run · [2, 3, 1, 1, 4]</b></p>
+  <table>
+    <tr><th>i</th><th>nums[i]</th><th>i + nums[i]</th><th>farthest</th><th>i == end?</th><th>jumps</th><th>end</th></tr>
+    <tr class="skip"><td>start</td><td>–</td><td>–</td><td>0</td><td>–</td><td>0</td><td>0</td></tr>
+    <tr><td>0</td><td>2</td><td>2</td><td>2</td><td><b>yes</b></td><td><b>1</b></td><td><b>2</b></td></tr>
+    <tr><td>1</td><td>3</td><td>4</td><td>4</td><td>no</td><td>1</td><td>2</td></tr>
+    <tr><td>2</td><td>1</td><td>3</td><td>4</td><td><b>yes</b></td><td><b>2</b></td><td><b>4</b></td></tr>
+    <tr><td>3</td><td>1</td><td>4</td><td>4</td><td>no</td><td>2</td><td>4</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">Levels: [0] → [1, 2] → [3, 4] · return <b>2</b></p>
+
 
   <p style="font-size:13px;margin-top:8px"><b>Sister:</b> 55 Jump Game ("can I reach?" → maxReach; "how many jumps?" → levels).</p>
 
