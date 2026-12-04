@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · DP</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">DP Notes · recursion → memo → tabulation → space optimised</div>
+<div class="idea" style="background:#eef4ff;border-left-color:#2b5fd9">🔑 <b>Conversion rule:</b> f(i) and dp[i] mean the same thing. <b>Memo</b> = add <code>dp</code> (−1) + check + store. <b>Tabulation</b> = base case becomes starting values, <code>f()</code> becomes <code>dp[]</code>, loop in the <b>reverse</b> direction (fill what dp[i] depends on first). <b>Space opt</b> = keep only the cells the formula looks at.</div>
+
+<!-- ===================== DP1 ===================== -->
+<div class="day newq">Fri, 4 Dec 2026 · DP1</div>
+
+<div class="q">
+  <h2>198. House Robber <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/house-robber/">leetcode.com/problems/house-robber</a></div>
+  <p>Max money from a row of houses; can't rob two adjacent houses.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>At every house I either pick it (take arr[i] and jump to i+2) or don't pick it (go to i+1), and take the max. No houses left → 0.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i) = max( arr[i] + f(i+2), f(i+1) ) &nbsp;·&nbsp; f(i ≥ n) = 0 &nbsp;·&nbsp; answer f(0)</p>
+  </div>
+
+  <h3>1 · Recursion · O(2ⁿ)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i) = max money I can rob from house i to the end</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr){
+        <span class="k">if</span>(i&gt;=arr.<span class="f">size</span>()) <span class="k">return</span> <span class="n">0</span>;          <span class="c">// base: no houses left → 0</span>
+
+        <span class="t">int</span> pick=arr[i]+<span class="f">f</span>(i+<span class="n">2</span>,arr);          <span class="c">// rob i → can&#x27;t rob i+1 → jump to i+2</span>
+        <span class="t">int</span> notpick=<span class="f">f</span>(i+<span class="n">1</span>,arr);              <span class="c">// skip i → next house is i+1</span>
+        <span class="k">return</span> <span class="f">max</span>(pick,notpick);            <span class="c">// &quot;maximum&quot; → take the better choice</span>
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+        <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>,arr);                     <span class="c">// answer = best from house 0</span>
+    }
+};
+<span class="c">// Time O(2^n): every call branches into 2, f(2), f(3)… computed again and again</span>
+<span class="c">// Space O(n): recursion stack</span></pre>
+
+  <h3>2 · Memoization · O(n)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; dp){
+        <span class="k">if</span>(i&gt;=arr.<span class="f">size</span>()) <span class="k">return</span> <span class="n">0</span>;
+        <span class="k">if</span>(dp[i]!=-<span class="n">1</span>) <span class="k">return</span> dp[i];          <span class="c">// NEW: already solved → reuse</span>
+
+        <span class="t">int</span> pick=arr[i]+<span class="f">f</span>(i+<span class="n">2</span>,arr,dp);
+        <span class="t">int</span> notpick=<span class="f">f</span>(i+<span class="n">1</span>,arr,dp);
+        <span class="k">return</span> dp[i]=<span class="f">max</span>(pick,notpick);      <span class="c">// NEW: store before returning</span>
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+        <span class="t">int</span> n=arr.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;dp(n,-<span class="n">1</span>);                 <span class="c">// -1 = not computed yet</span>
+        <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>,arr,dp);
+    }
+};
+<span class="c">// Time O(n): each i solved once · Space O(n) dp + O(n) stack</span></pre>
+
+  <h3>3 · Tabulation · O(n)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+        <span class="t">int</span> n=arr.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;dp(n+<span class="n">2</span>,<span class="n">0</span>);                <span class="c">// dp[i] = f(i); dp[n] = dp[n+1] = 0 → base case</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=n-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){             <span class="c">// dp[i] needs dp[i+1], dp[i+2] → fill right to left</span>
+            <span class="t">int</span> pick=arr[i]+dp[i+<span class="n">2</span>];         <span class="c">// f(i+2) → dp[i+2]</span>
+            <span class="t">int</span> notpick=dp[i+<span class="n">1</span>];             <span class="c">// f(i+1) → dp[i+1]</span>
+            dp[i]=<span class="f">max</span>(pick,notpick);
+        }
+        <span class="k">return</span> dp[<span class="n">0</span>];                        <span class="c">// f(0) → dp[0]</span>
+    }
+};
+<span class="c">// Time O(n) · Space O(n), no recursion stack</span></pre>
+
+  <h3>4 · Space Optimised · O(1) space</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+        <span class="t">int</span> n=arr.<span class="f">size</span>();
+        <span class="t">int</span> next1=<span class="n">0</span>, next2=<span class="n">0</span>, current=<span class="n">0</span>;     <span class="c">// next1 = dp[i+1], next2 = dp[i+2]</span>
+        <span class="k">for</span>(<span class="t">int</span> i=n-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){
+            <span class="t">int</span> pick=arr[i]+next2;
+            <span class="t">int</span> notpick=next1;
+            current=<span class="f">max</span>(pick,notpick);       <span class="c">// current = dp[i]</span>
+            next2=next1;                     <span class="c">// slide left: old dp[i+1] becomes dp[i+2]</span>
+            next1=current;                   <span class="c">//             dp[i] becomes dp[i+1]</span>
+        }
+        <span class="k">return</span> current;
+    }
+};
+<span class="c">// Time O(n) · Space O(1): formula only ever looks at the 2 cells to the right</span></pre>
+
+  <h3>DP Table · arr = [2, 7, 9, 3, 1] → 12</h3>
+  <p style="font-size:13px">dp[i] = best from house i to the end. Filled <b>right to left</b> because dp[i] uses dp[i+1] and dp[i+2].</p>
+  <table>
+    <tr><th>i</th><th>arr[i]</th><th>pick = arr[i] + dp[i+2]</th><th>notpick = dp[i+1]</th><th>dp[i]</th><th class="l">meaning</th></tr>
+    <tr class="skip"><td>6</td><td>–</td><td>–</td><td>–</td><td>0</td><td class="l">base</td></tr>
+    <tr class="skip"><td>5</td><td>–</td><td>–</td><td>–</td><td>0</td><td class="l">base</td></tr>
+    <tr><td>4</td><td>1</td><td>1 + 0 = 1</td><td>0</td><td><b>1</b></td><td class="l">best from [1]</td></tr>
+    <tr><td>3</td><td>3</td><td>3 + 0 = 3</td><td>1</td><td><b>3</b></td><td class="l">best from [3, 1]</td></tr>
+    <tr><td>2</td><td>9</td><td>9 + 1 = 10</td><td>3</td><td><b>10</b></td><td class="l">best from [9, 3, 1]</td></tr>
+    <tr><td>1</td><td>7</td><td>7 + 3 = 10</td><td>10</td><td><b>10</b></td><td class="l">best from [7, 9, 3, 1]</td></tr>
+    <tr><td>0</td><td>2</td><td>2 + 10 = 12</td><td>10</td><td class="lad">12</td><td class="l">best from all → <b>answer</b></td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">Final table: <code>dp = [12, 10, 10, 3, 1, 0, 0]</code> · houses 0, 2, 4 → 2 + 9 + 1</p>
+
+  <div class="rev">Revise: 5 Dec · 11 Dec · 3 Jan</div>
+</div>
+
+</body>
+</html>
