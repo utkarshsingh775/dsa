@@ -629,65 +629,40 @@
 };
 <span class="c">// Time exponential · memo → O(n²) · Space O(n)</span></pre>
 
-  <h3>Recursion Tree · nums = [2, 3, 1, 1, 4] → 2</h3>
-  <p style="font-size:13px">Each box is a call f(i). Arrows = the jump tried from that index. Values come back <b>up</b>: f(i) = 1 + min(children).</p>
-<svg viewBox="0 0 760 470" width="100%" role="img" aria-label="Recursion tree">
-<rect x="490" y="140" width="250" height="245" rx="10" fill="#fff7ed" stroke="#f0b37e" stroke-dasharray="6 4"/>
-<text x="615" y="400" font-size="11" fill="#c0561a" text-anchor="middle" font-weight="700">repeated work → memo reuses f(2), f(3), f(4)</text>
-<line x1="380" y1="62" x2="220" y2="113" stroke="#2b5fd9" stroke-width="3"/>
-<text x="292.0" y="87.5" font-size="11" fill="#2b5fd9" text-anchor="end" font-weight="700">jump +1</text>
-<line x1="380" y1="62" x2="600" y2="113" stroke="#aaa" stroke-width="1.5"/>
-<text x="498.0" y="87.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +2</text>
-<line x1="220" y1="157" x2="90" y2="208" stroke="#aaa" stroke-width="1.5"/>
-<text x="147.0" y="182.5" font-size="11" fill="#aaa" text-anchor="end" font-weight="700">jump +1</text>
-<line x1="220" y1="157" x2="230" y2="208" stroke="#aaa" stroke-width="1.5"/>
-<text x="233.0" y="182.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +2</text>
-<line x1="220" y1="157" x2="360" y2="208" stroke="#2b5fd9" stroke-width="3"/>
-<text x="298.0" y="182.5" font-size="11" fill="#2b5fd9" text-anchor="start" font-weight="700">jump +3</text>
-<line x1="600" y1="157" x2="600" y2="208" stroke="#aaa" stroke-width="1.5"/>
-<text x="608.0" y="182.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +1</text>
-<line x1="90" y1="252" x2="90" y2="303" stroke="#aaa" stroke-width="1.5"/>
-<text x="98.0" y="277.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +1</text>
-<line x1="230" y1="252" x2="230" y2="303" stroke="#aaa" stroke-width="1.5"/>
-<text x="238.0" y="277.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +1</text>
-<line x1="600" y1="252" x2="600" y2="303" stroke="#aaa" stroke-width="1.5"/>
-<text x="608.0" y="277.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +1</text>
-<line x1="90" y1="347" x2="90" y2="398" stroke="#aaa" stroke-width="1.5"/>
-<text x="98.0" y="372.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +1</text>
-<rect x="340" y="18" width="80" height="44" rx="8" fill="#2b5fd9" stroke="#1a3f99" stroke-width="2"/>
-<text x="380" y="37" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">f(0)</text>
-<text x="380" y="55" font-size="11" fill="#fff" text-anchor="middle">= 2</text>
-<rect x="180" y="113" width="80" height="44" rx="8" fill="#2b5fd9" stroke="#1a3f99" stroke-width="2"/>
-<text x="220" y="132" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">f(1)</text>
-<text x="220" y="150" font-size="11" fill="#fff" text-anchor="middle">= 1</text>
-<rect x="560" y="113" width="80" height="44" rx="8" fill="#fde7d4" stroke="#c0561a" stroke-width="2"/>
-<text x="600" y="132" font-size="14" font-weight="700" fill="#c0561a" text-anchor="middle">f(2)</text>
-<text x="600" y="150" font-size="11" fill="#c0561a" text-anchor="middle">= 2</text>
-<rect x="50" y="208" width="80" height="44" rx="8" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
-<text x="90" y="227" font-size="14" font-weight="700" fill="#333" text-anchor="middle">f(2)</text>
-<text x="90" y="245" font-size="11" fill="#333" text-anchor="middle">= 2</text>
-<rect x="190" y="208" width="80" height="44" rx="8" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
-<text x="230" y="227" font-size="14" font-weight="700" fill="#333" text-anchor="middle">f(3)</text>
-<text x="230" y="245" font-size="11" fill="#333" text-anchor="middle">= 1</text>
-<rect x="320" y="208" width="80" height="44" rx="8" fill="#e8f5e9" stroke="#2b5fd9" stroke-width="2"/>
-<text x="360" y="227" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle">f(4)</text>
-<text x="360" y="245" font-size="11" fill="#2e7d32" text-anchor="middle">= 0 · base</text>
-<rect x="560" y="208" width="80" height="44" rx="8" fill="#fde7d4" stroke="#c0561a" stroke-width="2"/>
-<text x="600" y="227" font-size="14" font-weight="700" fill="#c0561a" text-anchor="middle">f(3)</text>
-<text x="600" y="245" font-size="11" fill="#c0561a" text-anchor="middle">= 1</text>
-<rect x="50" y="303" width="80" height="44" rx="8" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
-<text x="90" y="322" font-size="14" font-weight="700" fill="#333" text-anchor="middle">f(3)</text>
-<text x="90" y="340" font-size="11" fill="#333" text-anchor="middle">= 1</text>
-<rect x="190" y="303" width="80" height="44" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
-<text x="230" y="322" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle">f(4)</text>
-<text x="230" y="340" font-size="11" fill="#2e7d32" text-anchor="middle">= 0 · base</text>
-<rect x="560" y="303" width="80" height="44" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
-<text x="600" y="322" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle">f(4)</text>
-<text x="600" y="340" font-size="11" fill="#2e7d32" text-anchor="middle">= 0 · base</text>
-<rect x="50" y="398" width="80" height="44" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
-<text x="90" y="417" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle">f(4)</text>
-<text x="90" y="435" font-size="11" fill="#2e7d32" text-anchor="middle">= 0 · base</text>
-<g font-size="11"><rect x="20" y="430" width="14" height="14" fill="#2b5fd9"/><text x="40" y="441">best path 0 → 1 → 4 (2 jumps)</text><rect x="250" y="430" width="14" height="14" fill="#e8f5e9" stroke="#2e7d32"/><text x="270" y="441">base: i ≥ n−1 → 0</text><rect x="420" y="430" width="14" height="14" fill="#fde7d4" stroke="#c0561a"/><text x="440" y="441">already computed on the left → recomputed without memo</text></g>
+  <h3>Call Flow · nums = [2, 3, 1, 1, 4] → 2</h3>
+  <p style="font-size:13px">Each f(i) once, with its value. Arrow = "f(i) calls f(i + jump)". f(i) = 1 + min of the boxes it points to.</p>
+<svg viewBox="0 0 780 355" width="100%" role="img" aria-label="Call flow">
+<defs><marker id="jb" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9z" fill="#2b5fd9"/></marker><marker id="jg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9z" fill="#999"/></marker></defs>
+<line x1="122" y1="170" x2="189" y2="170" stroke="#2b5fd9" stroke-width="3" marker-end="url(#jb)"/>
+<text x="157.5" y="162" font-size="11" fill="#2b5fd9" text-anchor="middle" font-weight="700">+1</text>
+<path d="M80 138 Q235.0 -1.5 390 134" fill="none" stroke="#999" stroke-width="1.8" marker-end="url(#jg)"/>
+<text x="235.0" y="62.25" font-size="11" fill="#999" text-anchor="middle" font-weight="700">f(0) jump +2</text>
+<line x1="277" y1="170" x2="344" y2="170" stroke="#999" stroke-width="1.8" marker-end="url(#jg)"/>
+<text x="312.5" y="162" font-size="11" fill="#999" text-anchor="middle" font-weight="700">+1</text>
+<path d="M235 202 Q390 262 545 206" fill="none" stroke="#999" stroke-width="1.8" marker-end="url(#jg)"/>
+<text x="390" y="226" font-size="11" fill="#999" text-anchor="middle" font-weight="700">f(1) jump +2</text>
+<path d="M235 202 Q467.5 411.25 700 206" fill="none" stroke="#2b5fd9" stroke-width="3" marker-end="url(#jb)"/>
+<text x="467.5" y="320.625" font-size="11" fill="#2b5fd9" text-anchor="middle" font-weight="700">f(1) jump +3</text>
+<line x1="432" y1="170" x2="499" y2="170" stroke="#999" stroke-width="1.8" marker-end="url(#jg)"/>
+<text x="467.5" y="162" font-size="11" fill="#999" text-anchor="middle" font-weight="700">+1</text>
+<line x1="587" y1="170" x2="654" y2="170" stroke="#999" stroke-width="1.8" marker-end="url(#jg)"/>
+<text x="622.5" y="162" font-size="11" fill="#999" text-anchor="middle" font-weight="700">+1</text>
+<rect x="38" y="142" width="84" height="56" rx="10" fill="#2b5fd9" stroke="#1a3f99" stroke-width="2"/>
+<text x="80" y="164" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">f(0)</text>
+<text x="80" y="186" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">= 2</text>
+<rect x="193" y="142" width="84" height="56" rx="10" fill="#2b5fd9" stroke="#1a3f99" stroke-width="2"/>
+<text x="235" y="164" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">f(1)</text>
+<text x="235" y="186" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">= 1</text>
+<rect x="348" y="142" width="84" height="56" rx="10" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
+<text x="390" y="164" font-size="16" font-weight="700" fill="#333" text-anchor="middle">f(2)</text>
+<text x="390" y="186" font-size="13" font-weight="700" fill="#333" text-anchor="middle">= 2</text>
+<rect x="503" y="142" width="84" height="56" rx="10" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
+<text x="545" y="164" font-size="16" font-weight="700" fill="#333" text-anchor="middle">f(3)</text>
+<text x="545" y="186" font-size="13" font-weight="700" fill="#333" text-anchor="middle">= 1</text>
+<rect x="658" y="142" width="84" height="56" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="700" y="164" font-size="16" font-weight="700" fill="#2e7d32" text-anchor="middle">f(4)</text>
+<text x="700" y="186" font-size="13" font-weight="700" fill="#2e7d32" text-anchor="middle">= 0</text>
+<g font-size="11"><rect x="20" y="332" width="14" height="14" fill="#2b5fd9"/><text x="40" y="343">best path f(0) → f(1) → f(4) = 2 jumps</text><rect x="300" y="332" width="14" height="14" fill="#e8f5e9" stroke="#2e7d32"/><text x="320" y="343">base: f(4) = 0</text><text x="540" y="343" fill="#777">values fill right → left: f(4) first</text></g>
 </svg>
   <table>
     <tr><th>call</th><th>nums[i]</th><th>calls (jump 1..nums[i])</th><th class="l">returns</th></tr>
