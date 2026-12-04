@@ -532,5 +532,66 @@
   <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
 </div>
 
+
+<!-- ===================== DP6 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP6</div>
+
+<div class="q">
+  <h2>55. Jump Game <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/jump-game/">leetcode.com/problems/jump-game</a></div>
+  <p>nums[i] = max jump from i. Starting at 0, can you reach the last index?</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>DP: from i, try every jump 1..nums[i]; if any reaches the end → true. At / past the end → true; nums[i] = 0 and not at the end → stuck.</b></p>
+    <p style="margin:6px 0 0"><b>Greedy (final answer): keep maxReach = farthest index reachable so far. If I'm ever standing beyond maxReach → false.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i) = f(i+1) || f(i+2) || … || f(i+nums[i]) &nbsp;·&nbsp; f(i ≥ n−1) = true</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n−1, so tabulation goes i = n−1 → 0. Base f(i ≥ n−1) = true becomes dp[n−1] = true (a jump past the end also counts).</p>
+    <p style="margin:6px 0 0">Interview: say the DP idea first, then "it's O(n²); I only need the farthest reachable index → greedy O(n)".</p>
+  </div>
+
+  <h3>3 · Tabulation · O(n²)</h3>
+<pre><span class="c">// RECURSION: i goes 0 → n-1 (calls f(i+jump))</span>
+<span class="c">// TABULATION: so i goes n-1 → 0</span>
+<span class="c">// BASE CASE: f(i &gt;= n-1) = true → dp[n-1] = true ; a jump past the end also counts as true</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">bool</span> <span class="f">canJump</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> n=nums.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">bool</span>&gt;dp(n,<span class="k">false</span>);
+        dp[n-<span class="n">1</span>]=<span class="k">true</span>;                                <span class="c">// base: already at the end</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=n-<span class="n">2</span>;i&gt;=<span class="n">0</span>;i--){
+            <span class="k">for</span>(<span class="t">int</span> jump=<span class="n">1</span>;jump&lt;=nums[i];jump++){
+                <span class="k">if</span>(i+jump&gt;=n-<span class="n">1</span> || dp[i+jump]){       <span class="c">// lands on / past end, or on a good index</span>
+                    dp[i]=<span class="k">true</span>;
+                    <span class="k">break</span>;
+                }
+            }
+        }
+        <span class="k">return</span> dp[<span class="n">0</span>];
+    }
+};
+<span class="c">// Time O(n²) · Space O(n)</span></pre>
+
+  <h3>Greedy · Time O(n) · Space O(1)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">bool</span> <span class="f">canJump</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> maxReach=<span class="n">0</span>;                              <span class="c">// farthest index reachable so far</span>
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;nums.<span class="f">size</span>();i++){
+            <span class="k">if</span>(i&gt;maxReach) <span class="k">return</span> <span class="k">false</span>;             <span class="c">// can&#x27;t even stand here → stuck</span>
+            maxReach=<span class="f">max</span>(maxReach,i+nums[i]);        <span class="c">// extend the reach from here</span>
+        }
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+};
+<span class="c">// Time O(n) · Space O(1)</span></pre>
+
+  <p style="font-size:13px;margin-top:8px"><b>Sister problems:</b> 45 Jump Game II (fewest jumps → greedy by levels, like BFS) · 1306 Jump Game III (jump ±nums[i] → BFS/DFS on indexes).</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
 </body>
 </html>
