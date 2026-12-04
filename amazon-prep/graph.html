@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · 802 Eventual Safe States</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body>
+
+<div class="day newq">Tue, 1 Dec 2026 · Q3</div>
+
+<div class="q">
+  <h2>802. Find Eventual Safe States <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/find-eventual-safe-states/">leetcode.com/problems/find-eventual-safe-states</a></div>
+  <p>Directed graph, <code>graph[i]</code> = nodes that <code>i</code> points to. A <b>terminal</b> node has no outgoing edges. A node is <b>safe</b> if <b>every path</b> from it ends at a terminal node. Return all safe nodes, <b>sorted</b>. (n ≤ 10⁴, self-loops allowed)</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>A node is <b>unsafe</b> only if it can reach a <b>cycle</b>. <b>Terminal</b> nodes (no out-edges) are <b>safe for sure</b>, so start from them.</li>
+      <li><b>Reverse the graph</b>: for every edge <code>i → it</code>, add <code>it → i</code> in <code>adj</code>. Now we can walk <b>backwards</b> from the dead ends.</li>
+      <li><b>Indegree in the reversed graph = outdegree in the original</b>. So <code>indegree 0</code> means a <b>terminal node</b>. Push all of those.</li>
+      <li>Pop a node: it's <b>safe</b>, add it to <code>ans</code>. For each node in <code>adj[node]</code>, do <code>indegree--</code>. When it hits <b>0</b>, <b>all</b> of that node's original edges lead to safe nodes, so push it. (Kahn's topo sort on the reversed graph.)</li>
+      <li>Nodes on a <b>cycle</b> keep waiting on each other, so they never reach 0 and never get pushed: <b>unsafe</b>. Finally, <code>sort(ans)</code>.</li>
+    </ol>
+  </div>
+
+  <h3>My Code · Time O(V + E + V log V) · Space O(V + E)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">eventualSafeNodes</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; <span class="v">graph</span>) {
+        <span class="t">int</span> <span class="v">V</span>=<span class="v">graph</span>.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;<span class="v">adj</span>[<span class="v">V</span>];
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;<span class="v">indegree</span>(<span class="v">V</span>,<span class="n">0</span>);
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;<span class="v">ans</span>;
+        <span class="t">queue</span>&lt;<span class="t">int</span>&gt;q;
+        <span class="c">//reversing the graph</span>
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;<span class="v">V</span>;i++){
+            <span class="k">for</span>(<span class="k">auto</span> it:<span class="v">graph</span>[i]){
+                <span class="v">adj</span>[it].<span class="f">push_back</span>(i);
+            }
+        }
+
+        <span class="c">//topo sort on the reversed graph</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;<span class="v">V</span>;i++){
+            <span class="k">for</span>(<span class="k">auto</span> it:<span class="v">adj</span>[i]){
+                <span class="v">indegree</span>[it]++;
+            }
+        }
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;<span class="v">V</span>;i++){
+            <span class="k">if</span>(<span class="v">indegree</span>[i]==<span class="n">0</span>)q.<span class="f">push</span>(i);
+        }
+
+        <span class="k">while</span>(!q.<span class="f">empty</span>()){
+            <span class="t">int</span> node=q.<span class="f">front</span>();
+            q.<span class="f">pop</span>();
+            <span class="v">ans</span>.<span class="f">push_back</span>(node);
+
+            <span class="k">for</span>(<span class="k">auto</span> it:<span class="v">adj</span>[node]){
+                <span class="v">indegree</span>[it]--;
+                <span class="k">if</span>(<span class="v">indegree</span>[it]==<span class="n">0</span>)q.<span class="f">push</span>(it);
+            }
+        }
+        <span class="f">sort</span>(<span class="v">ans</span>.<span class="f">begin</span>(),<span class="v">ans</span>.<span class="f">end</span>());
+        <span class="k">return</span> <span class="v">ans</span>;
+    }
+};</pre>
+
+  <h3>Dry Run · graph = [[1,2],[2,3],[5],[0],[5],[],[]] → answer [2,4,5,6]</h3>
+
+  <svg viewBox="0 0 600 260" width="100%" role="img" aria-label="Graph diagram">
+    <defs>
+      <marker id="g" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2b5fd9"/></marker>
+      <marker id="r" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#c62828"/></marker>
+    </defs>
+    <!-- cycle edges 0→1, 1→3, 3→0 (red dashed) -->
+    <line x1="100" y1="80" x2="196" y2="80" stroke="#c62828" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#r)"/>
+    <line x1="209" y1="98" x2="163" y2="170" stroke="#c62828" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#r)"/>
+    <line x1="138" y1="172" x2="92" y2="100" stroke="#c62828" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#r)"/>
+    <!-- edges into safe nodes -->
+    <path d="M94 64 Q220 6 344 64" fill="none" stroke="#2b5fd9" stroke-width="2" marker-end="url(#g)"/>
+    <line x1="240" y1="80" x2="336" y2="80" stroke="#2b5fd9" stroke-width="2" marker-end="url(#g)"/>
+    <line x1="379" y1="88" x2="478" y2="131" stroke="#2b5fd9" stroke-width="2" marker-end="url(#g)"/>
+    <line x1="379" y1="192" x2="478" y2="150" stroke="#2b5fd9" stroke-width="2" marker-end="url(#g)"/>
+
+    <!-- unsafe nodes -->
+    <circle cx="80"  cy="80"  r="20" fill="#fde7e7" stroke="#c62828" stroke-width="2"/>
+    <circle cx="220" cy="80"  r="20" fill="#fde7e7" stroke="#c62828" stroke-width="2"/>
+    <circle cx="150" cy="190" r="20" fill="#fde7e7" stroke="#c62828" stroke-width="2"/>
+    <!-- safe nodes -->
+    <circle cx="360" cy="80"  r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/>
+    <circle cx="360" cy="200" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/>
+    <!-- terminal nodes -->
+    <circle cx="500" cy="140" r="20" class="win" stroke="#1a3f99" stroke-width="2"/>
+    <circle cx="560" cy="60"  r="20" class="win" stroke="#1a3f99" stroke-width="2"/>
+
+    <g font-size="15" font-weight="700" text-anchor="middle">
+      <text x="80"  y="85"  fill="#c62828">0</text>
+      <text x="220" y="85"  fill="#c62828">1</text>
+      <text x="150" y="195" fill="#c62828">3</text>
+      <text x="360" y="85"  fill="#2b5fd9">2</text>
+      <text x="360" y="205" fill="#2b5fd9">4</text>
+      <text x="500" y="145" fill="#fff">5</text>
+      <text x="560" y="65"  fill="#fff">6</text>
+    </g>
+    <g font-size="11" text-anchor="middle">
+      <text x="150" y="232" fill="#c62828" font-weight="700">cycle 0 → 1 → 3 → 0 ✗</text>
+      <text x="500" y="178" fill="#777">terminal</text>
+      <text x="560" y="98"  fill="#777">terminal</text>
+      <text x="360" y="240" fill="#2b5fd9" font-weight="700">safe ✓</text>
+      <text x="360" y="48"  fill="#2b5fd9" font-weight="700">safe ✓</text>
+    </g>
+  </svg>
+
+  <table>
+    <tr><th colspan="8" class="l">Step 1 · Reverse the graph (adj = who points to me in the original)</th></tr>
+    <tr><th>node</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+    <tr><td>adj</td><td>[3]</td><td>[0]</td><td>[0, 1]</td><td>[1]</td><td>[ ]</td><td>[2, 4]</td><td>[ ]</td></tr>
+    <tr><th colspan="8" class="l">Step 2 · indegree in reversed graph (= outdegree in original)</th></tr>
+    <tr><td>indegree</td><td>2</td><td>2</td><td>1</td><td>1</td><td>1</td><td class="lad">0</td><td class="lad">0</td></tr>
+  </table>
+
+  <table>
+    <tr><th>pop</th><th>ans</th><th>adj[node]</th><th>indegree changes</th><th>queue after</th><th class="l">what happened</th></tr>
+    <tr class="skip"><td>–</td><td>[ ]</td><td>–</td><td>–</td><td>[5, 6]</td><td class="l">Step 3: indegree 0 = terminal → push</td></tr>
+    <tr><td>5</td><td>[5]</td><td>2, 4</td><td>2: 1→0 ✓, 4: 1→0 ✓</td><td>[6, 2, 4]</td><td class="l"><span class="lad">5 safe</span>; 2 and 4 only pointed to 5 → push both</td></tr>
+    <tr><td>6</td><td>[5, 6]</td><td>–</td><td>–</td><td>[2, 4]</td><td class="l"><span class="lad">6 safe</span>; nobody points to it</td></tr>
+    <tr><td>2</td><td>[5, 6, 2]</td><td>0, 1</td><td>0: 2→1, 1: 2→1</td><td>[4]</td><td class="l"><span class="lad">2 safe</span>; but 0 → 1 and 1 → 3 are still unproven, so not 0 yet</td></tr>
+    <tr><td>4</td><td>[5, 6, 2, 4]</td><td>–</td><td>–</td><td>[ ]</td><td class="l"><span class="lad">4 safe</span>; queue empty → stop</td></tr>
+    <tr><td>end</td><td colspan="4">0 → 1 → 3 → 0 is a cycle: each waits on the next</td><td class="l"><span class="bad">never reach 0 → unsafe</span>. sort [5,6,2,4] → <b>[2, 4, 5, 6]</b></td></tr>
+  </table>
+
+  <div class="idea" style="margin-top:14px">🔑 <b>One line:</b> start from the dead ends (safe), walk the arrows backwards; a node becomes safe once <b>all</b> its outgoing edges lead to safe nodes. Cycle nodes never get confirmed.</div>
+
+  <h3>Kahn's Algorithm (topo sort with BFS) · the core of my code</h3>
+  <div class="idea">💡 <b>Idea</b>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li><b>indegree</b> = how many arrows come <b>into</b> a node = how many blockers it still has.</li>
+      <li><b>indegree 0</b> = nothing blocks it, so it can go first. Push all of these.</li>
+      <li>Pop a node, add it to the answer, and remove its arrows: each neighbour does <code>indegree--</code>. If that hits <b>0</b>, it's unblocked, so push it.</li>
+      <li>Answer size <b>== V</b> → valid topological order. Size <b>&lt; V</b> → there's a <b>cycle</b> (those nodes never reach 0).</li>
+    </ol>
+  </div>
+<pre><span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;<span class="v">V</span>;i++){
+    <span class="k">for</span>(<span class="k">auto</span> it:<span class="v">adj</span>[i]){
+        <span class="v">indegree</span>[it]++;                    <span class="c">// count incoming arrows</span>
+    }
+}
+
+<span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;<span class="v">V</span>;i++){
+    <span class="k">if</span>(<span class="v">indegree</span>[i]==<span class="n">0</span>)q.<span class="f">push</span>(i);        <span class="c">// no blockers → start here</span>
+}
+
+<span class="k">while</span>(!q.<span class="f">empty</span>()){
+    <span class="t">int</span> node=q.<span class="f">front</span>();
+    q.<span class="f">pop</span>();
+    <span class="v">ans</span>.<span class="f">push_back</span>(node);
+
+    <span class="k">for</span>(<span class="k">auto</span> it:<span class="v">adj</span>[node]){
+        <span class="v">indegree</span>[it]--;                    <span class="c">// remove the arrow node → it</span>
+        <span class="k">if</span>(<span class="v">indegree</span>[it]==<span class="n">0</span>)q.<span class="f">push</span>(it);   <span class="c">// unblocked → push</span>
+    }
+}</pre>
+
+  <table>
+    <tr><th>part</th><th>time</th><th class="l">why</th></tr>
+    <tr><td>indegree loop</td><td>O(V + E)</td><td class="l">outer loop V times; inner loops together touch each edge once (not V²)</td></tr>
+    <tr><td>push indegree 0</td><td>O(V)</td><td class="l">one pass over nodes</td></tr>
+    <tr><td>while loop</td><td>O(V + E)</td><td class="l">each node pushed/popped once, each edge decremented once</td></tr>
+    <tr><td>sort (in 802 only)</td><td>O(V log V)</td><td class="l">only non-linear part; drop it by scanning a <code>safe[]</code> array 0…V−1</td></tr>
+    <tr><td><b>Space</b></td><td>O(V + E)</td><td class="l">adj list O(V + E) + indegree, queue, ans O(V)</td></tr>
+  </table>
+  <p style="font-size:13px;color:#666;margin-top:6px">Used in: 207 Course Schedule (size == V?) · 210 Course Schedule II (return topo) · 802 (on the reversed graph) · Alien Dictionary.</p>
+
+  <div class="rev">Revise: 2 Dec · 8 Dec · 31 Dec</div>
+</div>
+
+
+<!-- ===================== Q4 ===================== -->
+<div class="day newq">Tue, 1 Dec 2026 · Q4</div>
+
+<div class="q">
+  <h2>207. Course Schedule <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/course-schedule/">leetcode.com/problems/course-schedule</a></div>
+  <p><code>V</code> courses, <code>pre[i] = [a, b]</code> means take <b>b before a</b> (edge <b>b → a</b>). Can you finish <b>all</b> courses? Return true / false.</p>
+
+  <div class="idea">💡 <b>Intuition</b>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>Courses = nodes, prerequisites = edges <b>b → a</b>. <code>adj[b]</code> = the courses that open up after b.</li>
+      <li>You can't finish everything only if there's a <b>cycle</b> (a needs b, b needs a).</li>
+      <li>Build <code>adj</code> and <code>indegree</code> in the <b>same loop</b>, then run <b>Kahn's</b>.</li>
+      <li>Count the processed nodes with <code>c</code>. <code>c == V</code> → no cycle → <b>true</b>. Cycle nodes never reach indegree 0, so <code>c &lt; V</code> → <b>false</b>.</li>
+    </ol>
+  </div>
+
+  <h3>My Code · Time O(V + E) · Space O(V + E)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">bool</span> <span class="f">canFinish</span>(<span class="t">int</span> V, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; pre) {
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;adj[V];
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;indegree(V,<span class="n">0</span>);
+
+        <span class="k">for</span>(<span class="k">auto</span> it:pre){
+            adj[it[<span class="n">1</span>]].<span class="f">push_back</span>(it[<span class="n">0</span>]);    <span class="c">// b → a</span>
+            indegree[it[<span class="n">0</span>]]++;
+        }
+
+        <span class="c">// apply kahns algo now</span>
+        <span class="t">queue</span>&lt;<span class="t">int</span>&gt;q;
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;V;i++){
+            <span class="k">if</span>(indegree[i]==<span class="n">0</span>)q.<span class="f">push</span>(i);
+        }
+
+        <span class="t">int</span> c=<span class="n">0</span>;
+        <span class="k">while</span>(!q.<span class="f">empty</span>()){
+            <span class="t">int</span> node=q.<span class="f">front</span>();
+            c++;
+            q.<span class="f">pop</span>();
+
+            <span class="k">for</span>(<span class="k">auto</span> it:adj[node]){
+                indegree[it]--;
+                <span class="k">if</span>(indegree[it]==<span class="n">0</span>)q.<span class="f">push</span>(it);
+            }
+        }
+        <span class="k">return</span> c==V;                         <span class="c">// all courses processed → no cycle</span>
+    }
+};</pre>
+  <p style="font-size:13px;color:#666;margin-top:6px">Polish: <code>vector&lt;vector&lt;int&gt;&gt; adj(V)</code> (standard C++) · <code>for (auto&amp; it : pre)</code> avoids copying each pair.</p>
+
+  <h3>Dry Run · V = 4, pre = [[1,0],[2,0],[3,1],[3,2]] → true</h3>
+  <svg viewBox="0 0 600 200" width="100%" role="img" aria-label="Course graph">
+    <defs><marker id="ma" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2b5fd9"/></marker></defs>
+    <line x1="285" y1="45" x2="222" y2="88" stroke="#2b5fd9" stroke-width="2" marker-end="url(#ma)"/>
+    <line x1="315" y1="45" x2="378" y2="88" stroke="#2b5fd9" stroke-width="2" marker-end="url(#ma)"/>
+    <line x1="222" y1="118" x2="285" y2="160" stroke="#2b5fd9" stroke-width="2" marker-end="url(#ma)"/>
+    <line x1="378" y1="118" x2="315" y2="160" stroke="#2b5fd9" stroke-width="2" marker-end="url(#ma)"/>
+    <circle cx="300" cy="30" r="20" class="win"/><circle cx="210" cy="103" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/>
+    <circle cx="390" cy="103" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/><circle cx="300" cy="175" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/>
+    <g font-size="15" font-weight="700" text-anchor="middle"><text x="300" y="35" fill="#fff">0</text><text x="210" y="108" fill="#2b5fd9">1</text><text x="390" y="108" fill="#2b5fd9">2</text><text x="300" y="180" fill="#2b5fd9">3</text></g>
+    <g font-size="11" fill="#777"><text x="330" y="34">indeg 0 → start</text><text x="330" y="179">indeg 2 (needs 1 and 2)</text></g>
+    <g font-size="12" fill="#333"><text x="10" y="40">adj[0] = [1, 2]</text><text x="10" y="70">adj[1] = [3]</text><text x="10" y="100">adj[2] = [3]</text><text x="10" y="130">adj[3] = [ ]</text><text x="10" y="165">indegree = [0,1,1,2]</text></g>
+  </svg>
+  <table>
+    <tr><th>pop</th><th>c</th><th>adj[node]</th><th>indegree change</th><th>q after</th><th class="l">what happened</th></tr>
+    <tr class="skip"><td>–</td><td>0</td><td>–</td><td>–</td><td>[0]</td><td class="l">only 0 has indegree 0</td></tr>
+    <tr><td>0</td><td>1</td><td>1, 2</td><td>1: 1→0 ✓, 2: 1→0 ✓</td><td>[1, 2]</td><td class="l"><span class="lad">both unblocked</span></td></tr>
+    <tr><td>1</td><td>2</td><td>3</td><td>3: 2→1</td><td>[2]</td><td class="l"><span class="brk">3 still waits on 2</span></td></tr>
+    <tr><td>2</td><td>3</td><td>3</td><td>3: 1→0 ✓</td><td>[3]</td><td class="l"><span class="lad">3 unblocked</span></td></tr>
+    <tr><td>3</td><td>4</td><td>–</td><td>–</td><td>[ ]</td><td class="l">c = 4 == V → <b>true</b></td></tr>
+    <tr><td colspan="5" class="l">Cycle case: V = 2, pre = [[1,0],[0,1]] → indegree [1,1]</td><td class="l"><span class="bad">q starts empty → c = 0 ≠ 2 → false</span></td></tr>
+  </table>
+
+  <div class="rev">Revise: 2 Dec · 8 Dec · 31 Dec</div>
+</div>
+
+<!-- ===================== Q5 ===================== -->
+<div class="day newq">Tue, 1 Dec 2026 · Q5</div>
+
+<div class="q">
+  <h2>210. Course Schedule II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/course-schedule-ii/">leetcode.com/problems/course-schedule-ii</a></div>
+  <p>Same as 207, but <b>return the order</b> to take the courses. If it's impossible (cycle), return <code>[]</code>.</p>
+
+  <div class="idea">💡 <b>Intuition</b>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>Same adj list (<b>b → a</b>) and indegree as 207.</li>
+      <li>Kahn's pops nodes in a valid order, so <b>push each popped node into <code>ans</code></b> instead of <code>c++</code>.</li>
+      <li><b>Always check at the end:</b> <code>ans.size() == V</code> → return <code>ans</code>, else return <code>{}</code>. Without this, a cycle returns a <b>partial</b> order (wrong).</li>
+    </ol>
+  </div>
+
+  <h3>Code · Time O(V + E) · Space O(V + E)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">findOrder</span>(<span class="t">int</span> V, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; preq) {
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; adj(V);
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt; indegree(V, <span class="n">0</span>);
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt; ans;
+
+        <span class="k">for</span> (<span class="k">auto</span>&amp; it : preq) {
+            adj[it[<span class="n">1</span>]].<span class="f">push_back</span>(it[<span class="n">0</span>]);   <span class="c">// b → a</span>
+            indegree[it[<span class="n">0</span>]]++;
+        }
+
+        <span class="t">queue</span>&lt;<span class="t">int</span>&gt; q;
+        <span class="k">for</span> (<span class="t">int</span> i = <span class="n">0</span>; i &lt; V; i++)
+            <span class="k">if</span> (indegree[i] == <span class="n">0</span>) q.<span class="f">push</span>(i);
+
+        <span class="k">while</span> (!q.<span class="f">empty</span>()) {
+            <span class="t">int</span> node = q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+            ans.<span class="f">push_back</span>(node);            <span class="c">// instead of c++</span>
+            <span class="k">for</span> (<span class="k">auto</span> it : adj[node]) {
+                indegree[it]--;
+                <span class="k">if</span> (indegree[it] == <span class="n">0</span>) q.<span class="f">push</span>(it);
+            }
+        }
+
+        <span class="k">if</span> ((<span class="t">int</span>)ans.<span class="f">size</span>() == V) <span class="k">return</span> ans;
+        <span class="k">return</span> {};                          <span class="c">// cycle → impossible</span>
+    }
+};</pre>
+  <p style="font-size:13px;color:#666;margin-top:6px">My first try's bugs: <code>adj[]</code> with no size · missing <code>;</code> · <code>preq</code> vs <code>pre</code> name mismatch · <b>no cycle check</b> (returned a partial order).</p>
+
+  <h3>Dry Run · V = 4, pre = [[1,0],[2,0],[3,1],[3,2]] → [0,1,2,3]</h3>
+  <svg viewBox="0 0 600 200" width="100%" role="img" aria-label="Course graph">
+    <defs><marker id="mb" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2b5fd9"/></marker></defs>
+    <line x1="285" y1="45" x2="222" y2="88" stroke="#2b5fd9" stroke-width="2" marker-end="url(#mb)"/>
+    <line x1="315" y1="45" x2="378" y2="88" stroke="#2b5fd9" stroke-width="2" marker-end="url(#mb)"/>
+    <line x1="222" y1="118" x2="285" y2="160" stroke="#2b5fd9" stroke-width="2" marker-end="url(#mb)"/>
+    <line x1="378" y1="118" x2="315" y2="160" stroke="#2b5fd9" stroke-width="2" marker-end="url(#mb)"/>
+    <circle cx="300" cy="30" r="20" class="win"/><circle cx="210" cy="103" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/>
+    <circle cx="390" cy="103" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/><circle cx="300" cy="175" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/>
+    <g font-size="15" font-weight="700" text-anchor="middle"><text x="300" y="35" fill="#fff">0</text><text x="210" y="108" fill="#2b5fd9">1</text><text x="390" y="108" fill="#2b5fd9">2</text><text x="300" y="180" fill="#2b5fd9">3</text></g>
+    <g font-size="11" fill="#777"><text x="330" y="34">indeg 0 → start</text><text x="330" y="179">indeg 2 (needs 1 and 2)</text></g>
+    <g font-size="12" fill="#333"><text x="10" y="40">adj[0] = [1, 2]</text><text x="10" y="70">adj[1] = [3]</text><text x="10" y="100">adj[2] = [3]</text><text x="10" y="130">adj[3] = [ ]</text><text x="10" y="165">indegree = [0,1,1,2]</text></g>
+  </svg>
+  <table>
+    <tr><th>pop</th><th>ans</th><th>indegree change</th><th>q after</th></tr>
+    <tr class="skip"><td>–</td><td>[ ]</td><td>–</td><td>[0]</td></tr>
+    <tr><td>0</td><td>[0]</td><td>1: 1→0 ✓, 2: 1→0 ✓</td><td>[1, 2]</td></tr>
+    <tr><td>1</td><td>[0, 1]</td><td>3: 2→1</td><td>[2]</td></tr>
+    <tr><td>2</td><td>[0, 1, 2]</td><td>3: 1→0 ✓</td><td>[3]</td></tr>
+    <tr><td>3</td><td>[0, 1, 2, 3]</td><td>–</td><td>[ ]</td></tr>
+    <tr><td colspan="4" class="l">size 4 == V → return <b>[0, 1, 2, 3]</b>. Cycle V = 3, pre = [[1,0],[2,1],[1,2]] → ans = [0] → <span class="bad">size 1 ≠ 3 → return []</span></td></tr>
+  </table>
+
+  <div class="rev">Revise: 2 Dec · 8 Dec · 31 Dec</div>
+</div>
+
+
+<!-- ===================== Q6 ===================== -->
+<div class="day newq">Tue, 1 Dec 2026 · Q6</div>
+
+<div class="q">
+  <h2>994. Rotting Oranges <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/rotting-oranges/">leetcode.com/problems/rotting-oranges</a></div>
+  <p>Grid: <code>0</code> empty, <code>1</code> fresh, <code>2</code> rotten. Every minute, rotten oranges rot their <b>4-direction</b> fresh neighbours. Return the <b>minimum minutes</b> until no fresh orange is left, or <b>−1</b> if some can never rot.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>Put <b>all rotten oranges</b> in the queue at the start with time 0: <code>{{i,j},0}</code>. They all spread <b>at the same time</b> (multi-source BFS).</li>
+      <li>Pop <code>{{r,c},t}</code>. Each fresh neighbour rots at <b>t + 1</b>, so push it with <code>t+1</code> and mark it <code>2</code> in <code>vis</code>.</li>
+      <li>Keep <code>minTime = max(minTime, t)</code>. The total time is the time the <b>last</b> orange rots.</li>
+      <li>After BFS, if any <code>1</code> is left in <code>vis</code>, it could never be reached, so return <b>−1</b>.</li>
+      <li>I copy <code>grid</code> into <code>vis</code> so the input isn't changed.</li>
+    </ol>
+  </div>
+
+  <h3>My Code · Time O(m·n) · Space O(m·n)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="t">bool</span> <span class="f">allowed</span>(<span class="t">int</span> i,<span class="t">int</span> j, <span class="t">int</span> m , <span class="t">int</span> n , <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; vis){
+        <span class="k">if</span>(i&gt;=<span class="n">0</span> &amp;&amp; i&lt;m &amp;&amp; j&gt;=<span class="n">0</span> &amp;&amp; j&lt;n &amp;&amp; vis[i][j]==<span class="n">1</span> &amp;&amp; vis[i][j]!=<span class="n">2</span>)
+        <span class="k">return</span> <span class="k">true</span>;
+
+        <span class="k">else</span> <span class="k">return</span> <span class="k">false</span>;
+
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">orangesRotting</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; grid) {
+        <span class="t">int</span> m =grid.<span class="f">size</span>();
+        <span class="t">int</span> n=grid[<span class="n">0</span>].<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;vis=grid;
+        <span class="t">queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;,<span class="t">int</span>&gt;&gt;q;
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;m;i++){
+            <span class="k">for</span>(<span class="t">int</span> j=<span class="n">0</span>;j&lt;n;j++){
+                <span class="k">if</span>(grid[i][j]==<span class="n">2</span>){
+                    q.<span class="f">push</span>({{i,j},<span class="n">0</span>});
+                }
+            }
+        }
+
+        <span class="t">int</span> drow[]={<span class="n">0</span>,-<span class="n">1</span>,<span class="n">0</span>,<span class="n">1</span>};
+        <span class="t">int</span> dcol[]={-<span class="n">1</span>,<span class="n">0</span>,<span class="n">1</span>,<span class="n">0</span>};
+
+        <span class="t">int</span> minTime=<span class="n">0</span>;
+
+        <span class="k">while</span>(!q.<span class="f">empty</span>()){
+            <span class="t">int</span> r=q.<span class="f">front</span>().first.first;
+            <span class="t">int</span> c=q.<span class="f">front</span>().first.second;
+            <span class="t">int</span> t=q.<span class="f">front</span>().second;
+            minTime=<span class="f">max</span>(minTime,t);
+            q.<span class="f">pop</span>();
+
+            <span class="k">for</span>(<span class="t">int</span> k=<span class="n">0</span>;k&lt;<span class="n">4</span>;k++){
+                <span class="t">int</span> dr=r+drow[k];
+                <span class="t">int</span> cr=c+dcol[k];
+                <span class="k">if</span>(<span class="f">allowed</span>(dr,cr,m,n,vis)){
+                    q.<span class="f">push</span>({{dr,cr},t+<span class="n">1</span>});
+                    vis[dr][cr]=<span class="n">2</span>;
+                }
+            }
+        }
+
+        <span class="k">for</span>(<span class="k">auto</span> it:vis){
+            <span class="k">for</span>(<span class="k">auto</span> itr:it){
+                <span class="k">if</span>(itr==<span class="n">1</span>)<span class="k">return</span> -<span class="n">1</span>;
+            }
+        }
+
+        <span class="k">return</span> minTime;
+        
+    }
+};</pre>
+
+  <h3>Dry Run · grid = [[2,1,1],[1,1,0],[0,1,1]] → 4</h3>
+  <svg viewBox="0 0 600 240" width="100%" role="img" aria-label="Grid diagram">
+    <rect x="60" y="20" width="60" height="60" rx="6" fill="#2b5fd9" stroke="#1a3f99"/><text x="90" y="56" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">t=0</text><rect x="130" y="20" width="60" height="60" rx="6" fill="#cfe0ff" stroke="#2b5fd9"/><text x="160" y="56" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">t=1</text><rect x="200" y="20" width="60" height="60" rx="6" fill="#cfe0ff" stroke="#2b5fd9"/><text x="230" y="56" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">t=2</text><rect x="60" y="90" width="60" height="60" rx="6" fill="#cfe0ff" stroke="#2b5fd9"/><text x="90" y="126" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">t=1</text><rect x="130" y="90" width="60" height="60" rx="6" fill="#cfe0ff" stroke="#2b5fd9"/><text x="160" y="126" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">t=2</text><rect x="200" y="90" width="60" height="60" rx="6" fill="#f3f3f3" stroke="#bbb"/><rect x="60" y="160" width="60" height="60" rx="6" fill="#f3f3f3" stroke="#bbb"/><rect x="130" y="160" width="60" height="60" rx="6" fill="#cfe0ff" stroke="#2b5fd9"/><text x="160" y="196" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">t=3</text><rect x="200" y="160" width="60" height="60" rx="6" fill="#cfe0ff" stroke="#2b5fd9"/><text x="230" y="196" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">t=4</text>
+    <g font-size="12" fill="#333"><text x="300" y="50">dark = rotten at start (t = 0)</text><text x="300" y="80">t = minute that orange rots</text><text x="300" y="110">grey = empty</text>
+    <text x="300" y="160" fill="#2b5fd9" font-weight="700">max t = 4 → answer 4</text></g>
+  </svg>
+  <table>
+    <tr><th>pop</th><th>t</th><th>rots → pushed with t+1</th><th>minTime</th></tr>
+    <tr><td>(0,0)</td><td>0</td><td>(0,1), (1,0) → t=1</td><td>0</td></tr>
+    <tr><td>(0,1)</td><td>1</td><td>(1,1), (0,2) → t=2</td><td>1</td></tr>
+    <tr><td>(1,0)</td><td>1</td><td class="skip">–</td><td>1</td></tr>
+    <tr><td>(1,1)</td><td>2</td><td>(2,1) → t=3</td><td>2</td></tr>
+    <tr><td>(0,2)</td><td>2</td><td class="skip">–</td><td>2</td></tr>
+    <tr><td>(2,1)</td><td>3</td><td>(2,2) → t=4</td><td>3</td></tr>
+    <tr><td>(2,2)</td><td>4</td><td class="skip">–</td><td><b>4</b></td></tr>
+    <tr><td colspan="4" class="l">no <code>1</code> left in vis → return <b>4</b>. If grid = [[2,1,1],[0,1,1],[1,0,1]], bottom-left 1 is walled off → <span class="bad">return −1</span></td></tr>
+  </table>
+
+  <div class="rev">Revise: 2 Dec · 8 Dec · 31 Dec</div>
+</div>
+
+
+<!-- ===================== Q7 ===================== -->
+<div class="day newq">Tue, 1 Dec 2026 · Q7</div>
+
+<div class="q">
+  <h2>200. Number of Islands <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/number-of-islands/">leetcode.com/problems/number-of-islands</a></div>
+  <p>Grid of <code>'1'</code> (land) and <code>'0'</code> (water). Count the <b>islands</b>: groups of land connected <b>up, down, left, right</b> (no diagonals).</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>Loop over every cell. When I find <b>land that isn't visited</b>, it's a <b>new island</b>, so <code>count++</code>.</li>
+      <li>Run <b>BFS</b> from that cell to mark the <b>whole island</b> visited, so none of its cells get counted again.</li>
+      <li>Mark a cell visited <b>when pushing</b> it (not when popping), and mark the start <b>inside</b> bfs so it's self-contained.</li>
+      <li>Only <b>4 directions</b>. The 8-direction loop (−1..1 × −1..1) would join diagonal land, which is wrong here.</li>
+      <li><b>DFS also works</b> (order doesn't matter for counting), but recursion can go m·n deep, so BFS is safer for big grids.</li>
+    </ol>
+  </div>
+
+  <h3>My Code (BFS) · Time O(m·n) · Space O(m·n)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="k">void</span> <span class="f">bfs</span>(<span class="t">int</span> row,  <span class="t">int</span> col, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; vis, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">char</span>&gt;&gt;&amp; grid)
+    {
+        vis[row][col]=<span class="n">1</span>;
+        <span class="t">queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;q;
+        q.<span class="f">push</span>({row,col});
+
+        <span class="k">while</span>(!q.<span class="f">empty</span>()){
+            <span class="t">int</span> row=q.<span class="f">front</span>().first;
+            <span class="t">int</span> col=q.<span class="f">front</span>().second;
+            q.<span class="f">pop</span>();
+
+            <span class="t">int</span> dRow[]={-<span class="n">1</span>,<span class="n">0</span>,<span class="n">1</span>,<span class="n">0</span>};
+            <span class="t">int</span> dCol[]={<span class="n">0</span>,<span class="n">1</span>,<span class="n">0</span>,-<span class="n">1</span>};
+
+            <span class="k">for</span>(<span class="t">int</span> k=<span class="n">0</span>;k&lt;<span class="n">4</span>;k++){
+                    <span class="t">int</span> newRow=row+dRow[k];
+                    <span class="t">int</span> newCol=col+dCol[k];
+                    <span class="k">if</span>(newRow&gt;=<span class="n">0</span> &amp;&amp; newRow&lt;grid.<span class="f">size</span>() &amp;&amp; newCol&gt;=<span class="n">0</span> &amp;&amp; newCol&lt; grid[<span class="n">0</span>].<span class="f">size</span>() &amp;&amp;
+                     grid[newRow][newCol]==&#x27;<span class="n">1</span>&#x27;
+                      &amp;&amp; !vis[newRow][newCol] ){
+                        vis[newRow][newCol]=<span class="n">1</span>;
+                        q.<span class="f">push</span>({newRow,newCol});
+                    }
+            }
+        }
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">numIslands</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">char</span>&gt;&gt;&amp; grid) {
+        <span class="t">int</span> m=grid.<span class="f">size</span>();
+        <span class="t">int</span> n=grid[<span class="n">0</span>].<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;vis(m,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n,<span class="n">0</span>));
+        <span class="t">int</span> count =<span class="n">0</span>;
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;m;i++){
+            <span class="k">for</span>(<span class="t">int</span> j=<span class="n">0</span>;j&lt;n;j++){
+                <span class="k">if</span>(!vis[i][j] &amp;&amp; grid[i][j]==&#x27;<span class="n">1</span>&#x27;){
+                    count++;
+                    <span class="f">bfs</span>(i,j,vis,grid);
+                }
+            }
+        }
+        <span class="k">return</span> count;
+    }
+};</pre>
+
+  <h3>Dry Run · grid = [11000, 11000, 00100, 00011] → 3</h3>
+  <svg viewBox="0 0 600 230" width="100%" role="img" aria-label="Islands grid">
+    <rect x="40" y="15" width="46" height="46" rx="5" fill="#2b5fd9"/><text x="63" y="44" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">1</text><rect x="92" y="15" width="46" height="46" rx="5" fill="#2b5fd9"/><text x="115" y="44" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">1</text><rect x="144" y="15" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="196" y="15" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="248" y="15" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="40" y="67" width="46" height="46" rx="5" fill="#2b5fd9"/><text x="63" y="96" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">1</text><rect x="92" y="67" width="46" height="46" rx="5" fill="#2b5fd9"/><text x="115" y="96" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">1</text><rect x="144" y="67" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="196" y="67" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="248" y="67" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="40" y="119" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="92" y="119" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="144" y="119" width="46" height="46" rx="5" fill="#2e7d32"/><text x="167" y="148" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">2</text><rect x="196" y="119" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="248" y="119" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="40" y="171" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="92" y="171" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="144" y="171" width="46" height="46" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="196" y="171" width="46" height="46" rx="5" fill="#c0561a"/><text x="219" y="200" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">3</text><rect x="248" y="171" width="46" height="46" rx="5" fill="#c0561a"/><text x="271" y="200" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+    <g font-size="12" fill="#333"><text x="330" y="45">number on a cell = which island</text><text x="330" y="75">light cells = water</text>
+    <text x="330" y="120" fill="#2b5fd9" font-weight="700">bfs called 3 times → count = 3</text>
+    <text x="330" y="150" fill="#777">every other land cell is already visited → skipped</text></g>
+  </svg>
+  <table>
+    <tr><th>cell (i,j)</th><th>land &amp; not visited?</th><th>count</th><th class="l">bfs marks</th></tr>
+    <tr><td>(0,0)</td><td>✓</td><td>1</td><td class="l"><span class="lad">(0,0) (0,1) (1,0) (1,1)</span></td></tr>
+    <tr class="skip"><td>(0,1) (1,0) (1,1)</td><td>already visited</td><td>1</td><td class="l">skip</td></tr>
+    <tr><td>(2,2)</td><td>✓</td><td>2</td><td class="l"><span class="lad">(2,2)</span>, a single-cell island</td></tr>
+    <tr><td>(3,3)</td><td>✓</td><td>3</td><td class="l"><span class="lad">(3,3) (3,4)</span></td></tr>
+    <tr class="skip"><td>(3,4)</td><td>already visited</td><td>3</td><td class="l">skip → answer <b>3</b></td></tr>
+  </table>
+
+  <table>
+    <tr><th>complexity</th><th>BFS (mine)</th><th>DFS</th><th class="l">why</th></tr>
+    <tr><td>Time</td><td>O(m·n)</td><td>O(m·n)</td><td class="l">each cell visited once across <b>all</b> bfs calls × 4 neighbours (not (m·n)²)</td></tr>
+    <tr><td>vis</td><td>O(m·n)</td><td>O(m·n)</td><td class="l">one flag per cell</td></tr>
+    <tr><td>queue / stack</td><td>~O(min(m,n))</td><td>O(m·n) worst</td><td class="l">BFS holds a ring; DFS can follow a snake path</td></tr>
+  </table>
+
+  <div class="rev">Revise: 2 Dec · 8 Dec · 31 Dec</div>
+</div>
+
+
+<!-- ===================== Q8 ===================== -->
+<div class="day newq">Tue, 1 Dec 2026 · Q8</div>
+
+<div class="q">
+  <h2>399. Evaluate Division <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#c62828;font-weight:700">· felt Hard for me ⭐</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/evaluate-division/">leetcode.com/problems/evaluate-division</a></div>
+  <p>Given equations like <code>a / b = 2</code>, <code>b / c = 3</code>, answer queries like <code>a / c</code>. If it can't be worked out, return <b>−1.0</b>. (Amazon 2026 asked it as <b>currency conversion</b>.)</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>Variables = <b>nodes</b>. <code>a / b = 2</code> means a = 2b → edge <b>a → b weight 2</b> and the reverse <b>b → a weight 1/2</b>.</li>
+      <li><b>a / c = (a/b) × (b/c)</b>: the b cancels, so <b>multiply the weights along the path</b>.</li>
+      <li>Nodes are <b>strings</b>, so the adjacency list is a <b>map</b>: <code>name → list of (neighbour, weight)</code>.</li>
+      <li>For each query, <b>DFS from src</b> carrying <code>prod</code> (= src / current node). When <code>node == dst</code>, return <code>prod</code>.</li>
+      <li>Missing variable → <b>−1</b>. No path (separate groups) → <b>−1</b>. Fresh <code>vis</code> for every query.</li>
+    </ol>
+  </div>
+
+  <div class="idea" style="background:#eef4ff;border-left-color:#2b5fd9">🧠 <b>What was new for me</b>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li><b>A different kind of adjacency list:</b> <code>unordered_map&lt;string, vector&lt;pair&lt;string,double&gt;&gt;&gt;</code>, with string nodes and a weight on each edge. (Or map each string to an int id, then use a normal <code>vector&lt;vector&lt;pair&lt;int,double&gt;&gt;&gt;</code>.)</li>
+      <li><b>A different kind of DFS:</b> it <b>returns a value</b> and <b>carries a running product</b> down the recursion, instead of just marking cells visited.</li>
+      <li><code>if (res != -1) return res;</code> passes the answer up as soon as one path finds dst.</li>
+    </ol>
+  </div>
+
+  <h3>My Code (DFS) · Time O(Q × (V + E)) · Space O(V + E)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="t">unordered_map</span>&lt;<span class="t">string</span>, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">string</span>,<span class="t">double</span>&gt;&gt;&gt; adj;
+
+    <span class="t">double</span> <span class="f">dfs</span>(<span class="t">string</span> node, <span class="t">string</span> dst, <span class="t">double</span> prod, <span class="t">unordered_set</span>&lt;<span class="t">string</span>&gt;&amp; vis){
+        <span class="k">if</span>(node==dst) <span class="k">return</span> prod;          <span class="c">// reached target → product so far</span>
+
+        vis.<span class="f">insert</span>(node);
+
+        <span class="k">for</span>(<span class="k">auto</span> it:adj[node]){
+            <span class="t">string</span> next=it.first;
+            <span class="t">double</span> w=it.second;
+
+            <span class="k">if</span>(!vis.<span class="f">count</span>(next)){
+                <span class="t">double</span> res=<span class="f">dfs</span>(next,dst,prod*w,vis);
+                <span class="k">if</span>(res!=-<span class="n">1.0</span>) <span class="k">return</span> res;   <span class="c">// found dst through this neighbour</span>
+            }
+        }
+        <span class="k">return</span> -<span class="n">1.0</span>;                        <span class="c">// no neighbour leads to dst</span>
+    }
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">double</span>&gt; <span class="f">calcEquation</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt;&amp; eq, <span class="t">vector</span>&lt;<span class="t">double</span>&gt;&amp; val, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt;&amp; queries) {
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;eq.<span class="f">size</span>();i++){
+            <span class="t">string</span> a=eq[i][<span class="n">0</span>];
+            <span class="t">string</span> b=eq[i][<span class="n">1</span>];
+            adj[a].<span class="f">push_back</span>({b,val[i]});        <span class="c">// a → b = val</span>
+            adj[b].<span class="f">push_back</span>({a,<span class="n">1.0</span>/val[i]});    <span class="c">// b → a = 1/val</span>
+        }
+
+        <span class="t">vector</span>&lt;<span class="t">double</span>&gt;ans;
+        <span class="k">for</span>(<span class="k">auto</span> it:queries){
+            <span class="t">string</span> src=it[<span class="n">0</span>];
+            <span class="t">string</span> dst=it[<span class="n">1</span>];
+
+            <span class="k">if</span>(!adj.<span class="f">count</span>(src) || !adj.<span class="f">count</span>(dst)){
+                ans.<span class="f">push_back</span>(-<span class="n">1.0</span>);
+                <span class="k">continue</span>;
+            }
+
+            <span class="t">unordered_set</span>&lt;<span class="t">string</span>&gt;vis;
+            ans.<span class="f">push_back</span>(<span class="f">dfs</span>(src,dst,<span class="n">1.0</span>,vis));
+        }
+        <span class="k">return</span> ans;
+    }
+};</pre>
+
+  <h3>Dry Run · equations a/b = 2, b/c = 3</h3>
+  <svg viewBox="0 0 600 170" width="100%" role="img" aria-label="Weighted graph">
+    <defs><marker id="ed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2b5fd9"/></marker>
+    <marker id="eg" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#999"/></marker></defs>
+    <path d="M122 50 Q190 20 258 50" fill="none" stroke="#2b5fd9" stroke-width="2" marker-end="url(#ed)"/>
+    <path d="M322 50 Q390 20 458 50" fill="none" stroke="#2b5fd9" stroke-width="2" marker-end="url(#ed)"/>
+    <path d="M258 90 Q190 120 122 90" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#eg)"/>
+    <path d="M458 90 Q390 120 322 90" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#eg)"/>
+    <circle cx="100" cy="70" r="22" class="win"/><circle cx="290" cy="70" r="22" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/><circle cx="480" cy="70" r="22" class="win"/>
+    <g font-size="16" font-weight="700" text-anchor="middle"><text x="100" y="76" fill="#fff">a</text><text x="290" y="76" fill="#2b5fd9">b</text><text x="480" y="76" fill="#fff">c</text></g>
+    <g font-size="12" font-weight="700" text-anchor="middle"><text x="190" y="22" fill="#2b5fd9">×2</text><text x="390" y="22" fill="#2b5fd9">×3</text>
+    <text x="190" y="128" fill="#999">×0.5</text><text x="390" y="128" fill="#999">×0.333</text></g>
+    <text x="300" y="158" font-size="13" font-weight="700" fill="#2b5fd9" text-anchor="middle">a / c = 2 × 3 = 6   (path a → b → c, multiply the weights)</text>
+  </svg>
+  <table>
+    <tr><th colspan="2" class="l">adj after the loop</th></tr>
+    <tr><td>"a"</td><td class="l">[ ("b", 2.0) ]</td></tr>
+    <tr><td>"b"</td><td class="l">[ ("a", 0.5), ("c", 3.0) ]</td></tr>
+    <tr><td>"c"</td><td class="l">[ ("b", 0.333) ]</td></tr>
+  </table>
+
+  <table>
+    <tr><th>call</th><th>node</th><th>prod</th><th class="l">what happens (query a / c)</th></tr>
+    <tr><td>dfs(a)</td><td>a</td><td>1</td><td class="l">≠ c, vis = {a} → go to b with 1 × 2</td></tr>
+    <tr><td>dfs(b)</td><td>b</td><td>2</td><td class="l">≠ c, vis = {a, b} → a visited, skip → go to c with 2 × 3</td></tr>
+    <tr><td>dfs(c)</td><td>c</td><td><b>6</b></td><td class="l"><span class="lad">node == dst → return 6</span>, passed up through b and a</td></tr>
+  </table>
+
+  <table>
+    <tr><th>query</th><th>answer</th><th class="l">why</th></tr>
+    <tr><td>a / c</td><td>6.0</td><td class="l">a → b → c: 2 × 3</td></tr>
+    <tr><td>b / a</td><td>0.5</td><td class="l">reverse edge b → a</td></tr>
+    <tr><td>a / e</td><td class="bad">−1.0</td><td class="l">e not in graph</td></tr>
+    <tr><td>a / a</td><td>1.0</td><td class="l">src == dst → dfs returns prod = 1 right away</td></tr>
+    <tr><td>x / x</td><td class="bad">−1.0</td><td class="l">x not in graph (checked before dfs)</td></tr>
+  </table>
+
+  <p style="font-size:13px;color:#666;margin-top:8px">Follow-up asked at Amazon: "many queries?" → <b>weighted Union-Find</b> (each node stores its ratio to its root) → each query is about O(1).</p>
+
+  <div class="rev">Revise: 2 Dec · 8 Dec · 31 Dec</div>
+</div>
+
+
+<!-- ===================== Q9 ===================== -->
+<div class="day newq">Tue, 1 Dec 2026 · Q9</div>
+
+<div class="q">
+  <h2>752. Open the Lock <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/open-the-lock/">leetcode.com/problems/open-the-lock</a></div>
+  <p>4 wheels (0–9), start at <code>"0000"</code>. One move = turn <b>one wheel ±1</b> (9↔0 wraps). Never land on a <b>deadend</b>. Return the <b>minimum moves</b> to reach <code>target</code>, or <b>−1</b>.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 8px"><b>We store the string in the queue, just like Rotting Oranges. For every index we make the up and down string, and if it's not a deadend and not visited, we push it into the queue with moves + 1. The moment the popped string becomes equal to the target, we return the moves.</b></p>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>Each combination (<code>"0000"</code>) is a <b>node</b>; each single wheel turn is an <b>edge</b> → 8 neighbours per node.</li>
+      <li>Neighbours are <b>generated on the fly</b> (no adjacency list): for wheel <code>i</code>, <code>up[i] = (d+1)%10</code>, <code>down[i] = (d+9)%10</code>.</li>
+      <li><b>Minimum moves</b> on unweighted edges → <b>BFS</b>. The first time the target is popped is the shortest.</li>
+      <li><code>!vis.count(x)</code> = "x is new"; <code>!dead.count(x)</code> = "x is not a deadend". Mark visited <b>on push</b>.</li>
+    </ol>
+  </div>
+
+  <h3>Code (with example on each line) · Time O(10⁴) · Space O(10⁴)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">openLock</span>(<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&amp; deadends, <span class="t">string</span> target) {
+
+        <span class="t">unordered_set</span>&lt;<span class="t">string</span>&gt; dead(deadends.<span class="f">begin</span>(), deadends.<span class="f">end</span>());
+        <span class="c">// dead = {&quot;1000&quot;,&quot;9000&quot;,&quot;0100&quot;,&quot;0900&quot;,&quot;0010&quot;,&quot;0090&quot;} → O(1) lookup</span>
+
+        <span class="k">if</span>(dead.<span class="f">count</span>(&quot;<span class="n">0000</span>&quot;)) <span class="k">return</span> -<span class="n">1</span>;
+        <span class="c">// &quot;0000&quot; is not in dead → continue</span>
+
+        <span class="t">unordered_set</span>&lt;<span class="t">string</span>&gt; vis;
+        <span class="t">queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">string</span>,<span class="t">int</span>&gt;&gt; q;
+        q.<span class="f">push</span>({&quot;<span class="n">0000</span>&quot;,<span class="n">0</span>});            <span class="c">// q = [ (&quot;0000&quot;,0) ]  → (state, moves so far)</span>
+        vis.<span class="f">insert</span>(&quot;<span class="n">0000</span>&quot;);            <span class="c">// vis = {&quot;0000&quot;}</span>
+
+        <span class="k">while</span>(!q.<span class="f">empty</span>()){
+            <span class="t">string</span> s=q.<span class="f">front</span>().first;  <span class="c">// s = &quot;0000&quot;</span>
+            <span class="t">int</span> moves=q.<span class="f">front</span>().second;<span class="c">// moves = 0</span>
+            q.<span class="f">pop</span>();
+
+            <span class="k">if</span>(s==target) <span class="k">return</span> moves;<span class="c">// &quot;0000&quot; != &quot;0002&quot; → keep going</span>
+
+            <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;<span class="n">4</span>;i++){      <span class="c">// i = which wheel (0,1,2,3)</span>
+                <span class="t">string</span> up=s;
+                up[i]=(s[i]-&#x27;<span class="n">0</span>&#x27;+<span class="n">1</span>)%<span class="n">10</span>+&#x27;<span class="n">0</span>&#x27;;
+                <span class="c">// i=3: &#x27;0&#x27; → 0+1=1 → &#x27;1&#x27; → up = &quot;0001&quot;   (&#x27;9&#x27; → 10%10=0 wraps)</span>
+
+                <span class="t">string</span> down=s;
+                down[i]=(s[i]-&#x27;<span class="n">0</span>&#x27;+<span class="n">9</span>)%<span class="n">10</span>+&#x27;<span class="n">0</span>&#x27;;
+                <span class="c">// i=3: &#x27;0&#x27; → 0+9=9 → &#x27;9&#x27; → down = &quot;0009&quot; (+9 same as −1, 0 wraps to 9)</span>
+
+                <span class="k">if</span>(!vis.<span class="f">count</span>(up) &amp;&amp; !dead.<span class="f">count</span>(up)){   <span class="c">// up is new AND not a deadend</span>
+                    vis.<span class="f">insert</span>(up);            <span class="c">// vis gets &quot;0001&quot;</span>
+                    q.<span class="f">push</span>({up,moves+<span class="n">1</span>});      <span class="c">// push (&quot;0001&quot;, 1)</span>
+                }
+                <span class="k">if</span>(!vis.<span class="f">count</span>(down) &amp;&amp; !dead.<span class="f">count</span>(down)){
+                    vis.<span class="f">insert</span>(down);          <span class="c">// vis gets &quot;0009&quot;</span>
+                    q.<span class="f">push</span>({down,moves+<span class="n">1</span>});    <span class="c">// push (&quot;0009&quot;, 1)</span>
+                }
+            }
+        }
+        <span class="k">return</span> -<span class="n">1</span>;                      <span class="c">// queue empty → target never reached</span>
+    }
+};</pre>
+
+  <h3>Dry Run · target = "0002", dead = {1000, 9000, 0100, 0900, 0010, 0090}</h3>
+  <p style="font-size:13px">Before loop: <code>q = [(0000,0)]</code>, <code>vis = {0000}</code></p>
+
+  <p style="margin:12px 0 2px"><b>Pass 1</b> · s = "0000", moves = 0 → not target</p>
+  <table><tr><th>i</th><th>up</th><th>allowed?</th><th>down</th><th>allowed?</th></tr><tr><td>0</td><td>1000</td><td><span class="bad">❌ dead</span></td><td>9000</td><td><span class="bad">❌ dead</span></td></tr><tr><td>1</td><td>0100</td><td><span class="bad">❌ dead</span></td><td>0900</td><td><span class="bad">❌ dead</span></td></tr><tr><td>2</td><td>0010</td><td><span class="bad">❌ dead</span></td><td>0090</td><td><span class="bad">❌ dead</span></td></tr><tr><td>3</td><td>0001</td><td><span class="lad">✅ push</span></td><td>0009</td><td><span class="lad">✅ push</span></td></tr></table>
+  <p style="font-size:13px;margin:4px 0">q = [(0001,1), (0009,1)] · deadends block 6 of 8</p>
+
+  <p style="margin:12px 0 2px"><b>Pass 2</b> · s = "0001", moves = 1 → not target</p>
+  <table><tr><th>i</th><th>up</th><th>allowed?</th><th>down</th><th>allowed?</th></tr><tr><td>0</td><td>1001</td><td><span class="lad">✅ push</span></td><td>9001</td><td><span class="lad">✅ push</span></td></tr><tr><td>1</td><td>0101</td><td><span class="lad">✅ push</span></td><td>0901</td><td><span class="lad">✅ push</span></td></tr><tr><td>2</td><td>0011</td><td><span class="lad">✅ push</span></td><td>0091</td><td><span class="lad">✅ push</span></td></tr><tr><td>3</td><td><b>0002</b></td><td><span class="lad">✅ push</span></td><td>0000</td><td><span class="skip">❌ visited</span></td></tr></table>
+  <p style="font-size:13px;margin:4px 0">q = [(0009,1), (1001,2), (9001,2), (0101,2), (0901,2), (0011,2), (0091,2), (0002,2)] · 0000 skipped (visited)</p>
+
+  <p style="margin:12px 0 2px"><b>Pass 3</b> · s = "0009", moves = 1 → not target</p>
+  <table><tr><th>i</th><th>up</th><th>allowed?</th><th>down</th><th>allowed?</th></tr><tr><td>0</td><td>1009</td><td><span class="lad">✅ push</span></td><td>9009</td><td><span class="lad">✅ push</span></td></tr><tr><td>1</td><td>0109</td><td><span class="lad">✅ push</span></td><td>0909</td><td><span class="lad">✅ push</span></td></tr><tr><td>2</td><td>0019</td><td><span class="lad">✅ push</span></td><td>0099</td><td><span class="lad">✅ push</span></td></tr><tr><td>3</td><td>0000</td><td><span class="skip">❌ visited</span></td><td>0008</td><td><span class="lad">✅ push</span></td></tr></table>
+  <p style="font-size:13px;margin:4px 0">wraparound: "0009" up on wheel 3 → "0000" (visited)</p>
+
+  <p style="margin:12px 0 2px"><b>Passes 4–9</b> · pop 1001, 9001, 0101, 0901, 0011, 0091 (moves = 2) → none is target, each pushes new (·, 3)</p>
+
+  <p style="margin:12px 0 2px"><b>Pass 10</b> · s = "0002", moves = 2 → <span class="lad">s == target → return 2 ✅</span> &nbsp; path 0000 → 0001 → 0002</p>
+
+  <div class="rev">Revise: 2 Dec · 8 Dec · 31 Dec</div>
+</div>
+
+
+<!-- ===================== Q10 ===================== -->
+<div class="day newq">Wed, 2 Dec 2026 · Q10</div>
+
+<div class="q">
+  <h2>130. Surrounded Regions <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/surrounded-regions/">leetcode.com/problems/surrounded-regions</a></div>
+  <p>Board of <code>'X'</code> and <code>'O'</code>. Flip every group of <code>'O'</code> that is <b>completely surrounded by 'X'</b> to <code>'X'</code>. An <code>'O'</code> on the border, or connected to one, can't be surrounded. Change the board in place.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 8px"><b>We keep a <code>con</code> array, all 0. From the boundary, if a cell is 'O', we mark it 1 and start DFS, which marks every connected 'O' as 1. After that, if <code>con</code> is still 0 and the board has 'O', that 'O' was never connected to the boundary, so it's surrounded → change it to 'X'.</b></p>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>Think in <b>reverse</b>: finding surrounded O's is hard; finding the O's that <b>escape</b> (connected to the border) is easy.</li>
+      <li>DFS travels only through <b>'O'</b>. X is the wall. We only ever flip <b>O → X</b>.</li>
+      <li>Mark <code>con = 1</code> <b>before</b> calling dfs, so a cell is never visited twice.</li>
+      <li>Same as Number of Islands, but DFS starts <b>only from border cells</b>.</li>
+    </ol>
+  </div>
+
+  <h3>My Code (DFS) · Time O(n·m) · Space O(n·m)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="k">void</span> <span class="f">dfs</span>(<span class="t">int</span> i, <span class="t">int</span> j,<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp;con,<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">char</span>&gt;&gt;&amp; board,<span class="t">int</span> n,<span class="t">int</span> m){
+        <span class="t">int</span> drow[]={<span class="n">0</span>,-<span class="n">1</span>,<span class="n">0</span>,<span class="n">1</span>};
+        <span class="t">int</span> dcol[]={-<span class="n">1</span>,<span class="n">0</span>,<span class="n">1</span>,<span class="n">0</span>};
+        
+        <span class="k">for</span>(<span class="t">int</span> k=<span class="n">0</span>;k&lt;<span class="n">4</span>;k++){
+            <span class="t">int</span> r=i+drow[k];
+            <span class="t">int</span> c=j+dcol[k];
+            <span class="k">if</span>(r&gt;=<span class="n">0</span> &amp;&amp; c&gt;=<span class="n">0</span> &amp;&amp; r&lt;n&amp;&amp; c&lt;m &amp;&amp; !con[r][c] &amp;&amp; board[r][c]==&#x27;O&#x27;){
+                con[r][c]=<span class="n">1</span>;
+                <span class="f">dfs</span>(r,c,con,board,n,m);
+            }
+        }
+    }
+<span class="k">public</span>:
+    <span class="k">void</span> <span class="f">solve</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">char</span>&gt;&gt;&amp; board) {
+        <span class="t">int</span> n=board.<span class="f">size</span>();
+        <span class="t">int</span> m=board[<span class="n">0</span>].<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;vis(n,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(m,<span class="n">0</span>));
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;con(n,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(m,<span class="n">0</span>));
+
+         <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++){
+            <span class="k">for</span>(<span class="t">int</span> j=<span class="n">0</span>;j&lt;m;j++){
+                <span class="k">if</span>((i==<span class="n">0</span> || j==<span class="n">0</span>  || i==n-<span class="n">1</span> || j==m-<span class="n">1</span>) &amp;&amp; board[i][j]==&#x27;O&#x27;) {
+                    con[i][j]=<span class="n">1</span>;
+                    <span class="f">dfs</span>(i,j,con,board,n,m);
+                }
+            }
+        }
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++){
+            <span class="k">for</span>(<span class="t">int</span> j=<span class="n">0</span>;j&lt;m;j++){
+                  <span class="k">if</span>(con[i][j]!=<span class="n">1</span> &amp;&amp; board[i][j]==&#x27;O&#x27;)
+                  board[i][j]=&#x27;X&#x27;;
+            }
+        }
+    }
+};</pre>
+
+  <h3>Dry Run · 4 × 5 board</h3>
+  <svg viewBox="0 0 600 190" width="100%" role="img" aria-label="Board before and after">
+    <text x="110" y="14" font-size="12" font-weight="700" fill="#444" text-anchor="middle">Before (blue = reached from border, red = captured)</text><rect x="20" y="22" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="37" y="44" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="58" y="22" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="75" y="44" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="96" y="22" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="113" y="44" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="134" y="22" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="151" y="44" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="172" y="22" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="189" y="44" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="20" y="60" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="37" y="82" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="58" y="60" width="34" height="34" rx="4" fill="#fde7e7" stroke="#c62828"/><text x="75" y="82" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle">O</text><rect x="96" y="60" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="113" y="82" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="134" y="60" width="34" height="34" rx="4" fill="#2b5fd9" stroke="#1a3f99"/><text x="151" y="82" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">O</text><rect x="172" y="60" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="189" y="82" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="20" y="98" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="37" y="120" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="58" y="98" width="34" height="34" rx="4" fill="#fde7e7" stroke="#c62828"/><text x="75" y="120" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle">O</text><rect x="96" y="98" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="113" y="120" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="134" y="98" width="34" height="34" rx="4" fill="#2b5fd9" stroke="#1a3f99"/><text x="151" y="120" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">O</text><rect x="172" y="98" width="34" height="34" rx="4" fill="#2b5fd9" stroke="#1a3f99"/><text x="189" y="120" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">O</text><rect x="20" y="136" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="37" y="158" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="58" y="136" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="75" y="158" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="96" y="136" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="113" y="158" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="134" y="136" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="151" y="158" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="172" y="136" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="189" y="158" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text>
+    <text x="300" y="100" font-size="26" fill="#999" text-anchor="middle">→</text>
+    <text x="480" y="14" font-size="12" font-weight="700" fill="#444" text-anchor="middle">After</text><rect x="390" y="22" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="407" y="44" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="428" y="22" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="445" y="44" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="466" y="22" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="483" y="44" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="504" y="22" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="521" y="44" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="542" y="22" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="559" y="44" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="390" y="60" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="407" y="82" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="428" y="60" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="445" y="82" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="466" y="60" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="483" y="82" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="504" y="60" width="34" height="34" rx="4" fill="#2b5fd9" stroke="#1a3f99"/><text x="521" y="82" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">O</text><rect x="542" y="60" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="559" y="82" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="390" y="98" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="407" y="120" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="428" y="98" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="445" y="120" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="466" y="98" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="483" y="120" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="504" y="98" width="34" height="34" rx="4" fill="#2b5fd9" stroke="#1a3f99"/><text x="521" y="120" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">O</text><rect x="542" y="98" width="34" height="34" rx="4" fill="#2b5fd9" stroke="#1a3f99"/><text x="559" y="120" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">O</text><rect x="390" y="136" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="407" y="158" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="428" y="136" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="445" y="158" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="466" y="136" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="483" y="158" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="504" y="136" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="521" y="158" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text><rect x="542" y="136" width="34" height="34" rx="4" fill="#eee" stroke="#bbb"/><text x="559" y="158" font-size="14" font-weight="700" fill="#777" text-anchor="middle">X</text>
+  </svg>
+  <p style="font-size:13px">Direction order: k=0 left · k=1 up · k=2 right · k=3 down. <code>con</code> starts all 0.</p>
+
+  <p style="margin:12px 0 2px"><b>Part 1 · boundary loop</b></p>
+  <table>
+    <tr><th>i</th><th>border cells checked</th><th class="l">result</th></tr>
+    <tr class="skip"><td>0</td><td>(0,0)…(0,4)</td><td class="l">all X → nothing</td></tr>
+    <tr class="skip"><td>1</td><td>(1,0), (1,4)</td><td class="l">X, X → nothing ((1,1), (1,3) are not border)</td></tr>
+    <tr><td>2</td><td>(2,0), (2,4)</td><td class="l"><span class="lad">(2,4) = O → con[2][4] = 1 → dfs(2,4)</span></td></tr>
+    <tr class="skip"><td>3</td><td>(3,0)…(3,4)</td><td class="l">all X → nothing</td></tr>
+  </table>
+
+  <p style="margin:12px 0 2px"><b>Part 2 · DFS calls</b> &nbsp; <span style="font-size:13px;color:#666">stack: dfs(2,4) → dfs(2,3) → dfs(1,3)</span></p>
+  <table>
+    <tr><th>call</th><th>k</th><th>(r,c)</th><th>board</th><th class="l">action</th></tr>
+    <tr><td>dfs(2,4)</td><td>0 left</td><td>(2,3)</td><td>O</td><td class="l"><span class="lad">con = 1 → dfs(2,3)</span> ⬇️</td></tr>
+    <tr><td>&nbsp;&nbsp;dfs(2,3)</td><td>0 left</td><td>(2,2)</td><td>X</td><td class="l skip">skip</td></tr>
+    <tr><td>&nbsp;&nbsp;dfs(2,3)</td><td>1 up</td><td>(1,3)</td><td>O</td><td class="l"><span class="lad">con = 1 → dfs(1,3)</span> ⬇️</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;dfs(1,3)</td><td>0,1,2</td><td>(1,2) (0,3) (1,4)</td><td>X</td><td class="l skip">skip</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;dfs(1,3)</td><td>3 down</td><td>(2,3)</td><td>O</td><td class="l skip">con already 1 → skip · return ⬆️</td></tr>
+    <tr><td>&nbsp;&nbsp;dfs(2,3)</td><td>2 right</td><td>(2,4)</td><td>O</td><td class="l skip">con already 1 → skip</td></tr>
+    <tr><td>&nbsp;&nbsp;dfs(2,3)</td><td>3 down</td><td>(3,3)</td><td>X</td><td class="l skip">skip · return ⬆️</td></tr>
+    <tr><td>dfs(2,4)</td><td>1,2,3</td><td>(1,4) (2,5) (3,4)</td><td>X / out</td><td class="l skip">skip · return to loop</td></tr>
+  </table>
+  <p style="font-size:13px;margin:4px 0">con after: (1,3) = 1, (2,3) = 1, (2,4) = 1, all others 0</p>
+
+  <p style="margin:12px 0 2px"><b>Part 3 · final scan</b> (con != 1 &amp;&amp; board == 'O' → 'X')</p>
+  <table>
+    <tr><th>cell</th><th>board</th><th>con</th><th class="l">action</th></tr>
+    <tr><td>(1,1)</td><td>O</td><td>0</td><td class="l"><span class="bad">→ X (captured)</span></td></tr>
+    <tr><td>(2,1)</td><td>O</td><td>0</td><td class="l"><span class="bad">→ X (captured)</span></td></tr>
+    <tr><td>(1,3) (2,3) (2,4)</td><td>O</td><td>1</td><td class="l"><span class="lad">stay O (safe)</span></td></tr>
+  </table>
+
+  <div class="rev">Revise: 3 Dec · 9 Dec · 1 Jan</div>
+</div>
+
+
+<!-- ===================== Q11 ===================== -->
+<div class="day newq">Wed, 2 Dec 2026 · Q11</div>
+
+<div class="q">
+  <h2>694. Number of Distinct Islands <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://www.geeksforgeeks.org/find-the-number-of-distinct-islands-in-a-2d-matrix/">GFG article</a> · <a href="https://www.naukri.com/code360/problems/distinct-island_630460">Code360 practice</a> · <a href="https://leetcode.com/problems/number-of-distinct-islands/">LeetCode 694 (Premium)</a></div>
+  <p>Grid of 1 (land) and 0 (water). Count islands with <b>different shapes</b>. Two islands are the same if one can be <b>slid</b> onto the other (no rotate / flip).</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 8px"><b>Start from each unvisited 1, do DFS and keep storing every cell in a list after subtracting the base (first) cell. Push that list into a set. The set only keeps unique shapes, so return set.size().</b></p>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>Same as Number of Islands, but instead of <code>count++</code>, record the island's <b>shape</b>.</li>
+      <li>Shape = each cell <b>relative to the base</b>: <code>(r − baseRow, c − baseCol)</code>. (2,3) (2,4) (3,3) (3,4) → (0,0) (0,1) (1,0) (1,1).</li>
+      <li>Same shape always gives the <b>same list in the same order</b>: outer loop always starts at the top-left cell, DFS uses a fixed direction order.</li>
+      <li><code>set&lt;vector&lt;pair&lt;int,int&gt;&gt;&gt;</code> removes duplicate shapes.</li>
+    </ol>
+  </div>
+
+  <h3>Code · Time O(n·m · log K) · Space O(n·m)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="k">void</span> <span class="f">dfs</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; vis, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; grid,
+             <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&amp; vec, <span class="t">int</span> baseRow, <span class="t">int</span> baseCol, <span class="t">int</span> n, <span class="t">int</span> m){
+        <span class="t">int</span> drow[]={<span class="n">0</span>,-<span class="n">1</span>,<span class="n">0</span>,<span class="n">1</span>};
+        <span class="t">int</span> dcol[]={-<span class="n">1</span>,<span class="n">0</span>,<span class="n">1</span>,<span class="n">0</span>};
+
+        vec.<span class="f">push_back</span>({i-baseRow, j-baseCol});
+        <span class="c">// island 2, base (2,3): cell (2,4) → push (0,1)</span>
+
+        <span class="k">for</span>(<span class="t">int</span> k=<span class="n">0</span>;k&lt;<span class="n">4</span>;k++){
+            <span class="t">int</span> r=i+drow[k];
+            <span class="t">int</span> c=j+dcol[k];
+            <span class="k">if</span>(r&gt;=<span class="n">0</span> &amp;&amp; c&gt;=<span class="n">0</span> &amp;&amp; r&lt;n &amp;&amp; c&lt;m &amp;&amp; !vis[r][c] &amp;&amp; grid[r][c]==<span class="n">1</span>){
+                vis[r][c]=<span class="n">1</span>;                         <span class="c">// mark before calling</span>
+                <span class="f">dfs</span>(r,c,vis,grid,vec,baseRow,baseCol,n,m);
+            }
+        }
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">countDistinctIslands</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; grid) {
+        <span class="t">int</span> n=grid.<span class="f">size</span>();                           <span class="c">// n = 4</span>
+        <span class="t">int</span> m=grid[<span class="n">0</span>].<span class="f">size</span>();                        <span class="c">// m = 5</span>
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;vis(n,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(m,<span class="n">0</span>));
+        <span class="t">set</span>&lt;<span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt;st;                <span class="c">// stores each island&#x27;s shape once</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++){
+            <span class="k">for</span>(<span class="t">int</span> j=<span class="n">0</span>;j&lt;m;j++){
+                <span class="k">if</span>(!vis[i][j] &amp;&amp; grid[i][j]==<span class="n">1</span>){
+                    <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;vec;        <span class="c">// fresh list for this island</span>
+                    vis[i][j]=<span class="n">1</span>;
+                    <span class="f">dfs</span>(i,j,vis,grid,vec,i,j,n,m);   <span class="c">// base = (i,j), e.g. (0,0) or (2,3)</span>
+                    st.<span class="f">insert</span>(vec);
+                    <span class="c">// island 1 vec = {(0,0),(1,0),(1,1),(0,1)}</span>
+                    <span class="c">// island 2 vec = same → set ignores the duplicate</span>
+                }
+            }
+        }
+        <span class="k">return</span> st.<span class="f">size</span>();                            <span class="c">// 1</span>
+    }
+};</pre>
+
+  <h3>Dry Run · 2 identical 2×2 islands → 1</h3>
+  <svg viewBox="0 0 600 210" width="100%" role="img" aria-label="Distinct islands grid">
+    <rect x="30" y="20" width="40" height="40" rx="5" fill="#2b5fd9"/><text x="50" y="45" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">0,0</text><rect x="74" y="20" width="40" height="40" rx="5" fill="#2b5fd9"/><text x="94" y="45" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">0,1</text><rect x="118" y="20" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="162" y="20" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="206" y="20" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="30" y="64" width="40" height="40" rx="5" fill="#2b5fd9"/><text x="50" y="89" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1,0</text><rect x="74" y="64" width="40" height="40" rx="5" fill="#2b5fd9"/><text x="94" y="89" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1,1</text><rect x="118" y="64" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="162" y="64" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="206" y="64" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="30" y="108" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="74" y="108" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="118" y="108" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="162" y="108" width="40" height="40" rx="5" fill="#c0561a"/><text x="182" y="133" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">0,0</text><rect x="206" y="108" width="40" height="40" rx="5" fill="#c0561a"/><text x="226" y="133" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">0,1</text><rect x="30" y="152" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="74" y="152" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="118" y="152" width="40" height="40" rx="5" fill="#eef4fb" stroke="#d0dbe8"/><rect x="162" y="152" width="40" height="40" rx="5" fill="#c0561a"/><text x="182" y="177" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1,0</text><rect x="206" y="152" width="40" height="40" rx="5" fill="#c0561a"/><text x="226" y="177" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1,1</text>
+    <g font-size="12" fill="#333"><text x="280" y="40">numbers = (row − baseRow, col − baseCol)</text>
+    <text x="280" y="70" fill="#2b5fd9" font-weight="700">island 1, base (0,0) → {(0,0),(1,0),(1,1),(0,1)}</text>
+    <text x="280" y="100" fill="#c0561a" font-weight="700">island 2, base (2,3) → {(0,0),(1,0),(1,1),(0,1)}</text>
+    <text x="280" y="140">same list → set keeps one → answer 1</text></g>
+  </svg>
+  <p style="margin:12px 0 2px"><b>Island 1</b> · outer loop hits (0,0), base = (0,0)</p>
+  <table>
+    <tr><th>call</th><th>push (i−0, j−0)</th><th>next neighbour</th><th class="l">action</th></tr>
+    <tr><td>dfs(0,0)</td><td>(0,0)</td><td>k=3 down (1,0)</td><td class="l">vis = 1 → dfs(1,0) ⬇️</td></tr>
+    <tr><td>dfs(1,0)</td><td>(1,0)</td><td>k=2 right (1,1)</td><td class="l">vis = 1 → dfs(1,1) ⬇️</td></tr>
+    <tr><td>dfs(1,1)</td><td>(1,1)</td><td>k=1 up (0,1)</td><td class="l">vis = 1 → dfs(0,1) ⬇️</td></tr>
+    <tr><td>dfs(0,1)</td><td>(0,1)</td><td>–</td><td class="l skip">nothing new → return ⬆️</td></tr>
+  </table>
+  <p style="font-size:13px;margin:4px 0">vec = {(0,0),(1,0),(1,1),(0,1)} → st.insert → <b>st size 1</b></p>
+
+  <p style="margin:12px 0 2px"><b>Island 2</b> · outer loop hits (2,3), base = (2,3)</p>
+  <table>
+    <tr><th>call</th><th>push (i−2, j−3)</th><th>next neighbour</th><th class="l">action</th></tr>
+    <tr><td>dfs(2,3)</td><td>(0,0)</td><td>k=3 down (3,3)</td><td class="l">dfs(3,3) ⬇️</td></tr>
+    <tr><td>dfs(3,3)</td><td>(1,0)</td><td>k=2 right (3,4)</td><td class="l">dfs(3,4) ⬇️</td></tr>
+    <tr><td>dfs(3,4)</td><td>(1,1)</td><td>k=1 up (2,4)</td><td class="l">dfs(2,4) ⬇️</td></tr>
+    <tr><td>dfs(2,4)</td><td>(0,1)</td><td>–</td><td class="l skip">return ⬆️</td></tr>
+  </table>
+  <p style="font-size:13px;margin:4px 0">vec = same list → st.insert does nothing → <span class="lad">return st.size() = 1 ✅</span></p>
+
+  <div class="rev">Revise: 3 Dec · 9 Dec · 1 Jan</div>
+</div>
+
+
+<!-- ===================== Q12 ===================== -->
+<div class="day newq">Wed, 2 Dec 2026 · Q12</div>
+
+<div class="q">
+  <h2>785. Is Graph Bipartite? <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/is-graph-bipartite/">leetcode.com/problems/is-graph-bipartite</a></div>
+  <p>Undirected graph, <code>graph[i]</code> = neighbours of i. Can you split the nodes into <b>two teams</b> so that <b>every edge goes between the teams</b> (no two connected nodes on the same team)? (Amazon 2026: "put enemies in different groups".)</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 8px"><b>Keep a color array, all −1 (not coloured). Push the start node and give it colour 0. Pop a node and go through its neighbours: if a neighbour isn't coloured, give it the opposite colour of the current node and push it. If a neighbour's colour is the same as the current node's, return false. Otherwise, return true.</b></p>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>Two teams = two colours (0 / 1). <code>!color[node]</code> flips it: !0 = 1, !1 = 0.</li>
+      <li>The <b>check</b> is where false comes from: neighbour already coloured with the <b>same</b> colour → clash.</li>
+      <li>Fails exactly when there's an <b>odd-length cycle</b> (like a triangle).</li>
+      <li>Graph can be in <b>pieces</b> → outer loop starts a new BFS from every uncoloured node (like Number of Islands).</li>
+    </ol>
+  </div>
+
+  <h3>Code (BFS) · Time O(V + E) · Space O(V)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="t">bool</span> <span class="f">bfs</span>(<span class="t">int</span> start, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; color, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; graph){
+        <span class="t">queue</span>&lt;<span class="t">int</span>&gt;q;
+        q.<span class="f">push</span>(start);                     <span class="c">// q = [0]</span>
+        color[start]=<span class="n">0</span>;                    <span class="c">// color = [0,-1,-1,-1]</span>
+
+        <span class="k">while</span>(!q.<span class="f">empty</span>()){
+            <span class="t">int</span> node=q.<span class="f">front</span>();            <span class="c">// node = 0</span>
+            q.<span class="f">pop</span>();
+
+            <span class="k">for</span>(<span class="k">auto</span> it:graph[node]){      <span class="c">// graph[0] = [1,3]</span>
+                <span class="k">if</span>(color[it]==-<span class="n">1</span>){         <span class="c">// 1 not coloured</span>
+                    color[it]=!color[node];<span class="c">// color[1] = !0 = 1 → color = [0,1,-1,-1]</span>
+                    q.<span class="f">push</span>(it);            <span class="c">// q = [1], then 3 → q = [1,3]</span>
+                }
+                <span class="k">else</span> <span class="k">if</span>(color[it]==color[node]){
+                    <span class="k">return</span> <span class="k">false</span>;          <span class="c">// neighbour has SAME colour as me → clash</span>
+                }
+            }
+        }
+        <span class="k">return</span> <span class="k">true</span>;                       <span class="c">// no clash in this piece</span>
+    }
+<span class="k">public</span>:
+    <span class="t">bool</span> <span class="f">isBipartite</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; graph) {
+        <span class="t">int</span> V=graph.<span class="f">size</span>();                <span class="c">// V = 4</span>
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;color(V,-<span class="n">1</span>);            <span class="c">// color = [-1,-1,-1,-1] → nobody coloured</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;V;i++){              <span class="c">// graph may be in separate pieces</span>
+            <span class="k">if</span>(color[i]==-<span class="n">1</span>){              <span class="c">// i=0 → not coloured → start bfs</span>
+                <span class="k">if</span>(<span class="f">bfs</span>(i,color,graph)==<span class="k">false</span>) <span class="k">return</span> <span class="k">false</span>;
+            }
+        }
+        <span class="k">return</span> <span class="k">true</span>;                       <span class="c">// every piece is fine</span>
+    }
+};</pre>
+
+  <h3>Dry Run</h3>
+  <svg viewBox="0 0 600 200" width="100%" role="img" aria-label="Bipartite examples">
+    <text x="130" y="16" font-size="12" font-weight="700" fill="#2b5fd9" text-anchor="middle">square → true ✅</text>
+    <line x1="70" y1="60" x2="190" y2="60" stroke="#999" stroke-width="2"/><line x1="190" y1="60" x2="190" y2="160" stroke="#999" stroke-width="2"/>
+    <line x1="190" y1="160" x2="70" y2="160" stroke="#999" stroke-width="2"/><line x1="70" y1="160" x2="70" y2="60" stroke="#999" stroke-width="2"/>
+    <circle cx="70" cy="60" r="20" fill="#fde7e7" stroke="#c62828" stroke-width="2"/><text x="70" y="65" font-size="15" font-weight="700" fill="#c62828" text-anchor="middle">0</text><circle cx="190" cy="60" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/><text x="190" y="65" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">1</text><circle cx="190" cy="160" r="20" fill="#fde7e7" stroke="#c62828" stroke-width="2"/><text x="190" y="165" font-size="15" font-weight="700" fill="#c62828" text-anchor="middle">2</text><circle cx="70" cy="160" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/><text x="70" y="165" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">3</text>
+    <text x="450" y="16" font-size="12" font-weight="700" fill="#c62828" text-anchor="middle">triangle 0-1-2 → false ❌</text>
+    <line x1="390" y1="60" x2="510" y2="60" stroke="#999" stroke-width="2"/><line x1="390" y1="60" x2="510" y2="160" stroke="#999" stroke-width="2"/>
+    <line x1="510" y1="60" x2="510" y2="160" stroke="#c62828" stroke-width="3"/><line x1="510" y1="160" x2="390" y2="160" stroke="#999" stroke-width="2"/><line x1="390" y1="160" x2="390" y2="60" stroke="#999" stroke-width="2"/>
+    <circle cx="390" cy="60" r="20" fill="#fde7e7" stroke="#c62828" stroke-width="2"/><text x="390" y="65" font-size="15" font-weight="700" fill="#c62828" text-anchor="middle">0</text><circle cx="510" cy="60" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/><text x="510" y="65" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">1</text><circle cx="510" cy="160" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/><text x="510" y="165" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">2</text><circle cx="390" cy="160" r="20" fill="#cfe0ff" stroke="#2b5fd9" stroke-width="2"/><text x="390" y="165" font-size="15" font-weight="700" fill="#2b5fd9" text-anchor="middle">3</text>
+    <text x="530" y="115" font-size="11" fill="#c62828" font-weight="700">1 &amp; 2 both 🔵</text>
+  </svg>
+  <p style="margin:12px 0 2px"><b>Square</b> · graph = [[1,3],[0,2],[1,3],[0,2]]</p>
+  <table>
+    <tr><th>pass</th><th>node (colour)</th><th class="l">neighbours → action</th><th>color after</th><th>q after</th></tr>
+    <tr class="skip"><td>start</td><td>–</td><td class="l">colour 0 with 0</td><td>[0,−1,−1,−1]</td><td>[0]</td></tr>
+    <tr><td>1</td><td>0 (0)</td><td class="l">1: −1 → <b>1</b>, push · 3: −1 → <b>1</b>, push</td><td>[0,1,−1,1]</td><td>[1, 3]</td></tr>
+    <tr><td>2</td><td>1 (1)</td><td class="l">0: 0 ≠ 1 ✅ · 2: −1 → <b>0</b>, push</td><td>[0,1,0,1]</td><td>[3, 2]</td></tr>
+    <tr><td>3</td><td>3 (1)</td><td class="l">0: 0 ≠ 1 ✅ · 2: 0 ≠ 1 ✅</td><td>same</td><td>[2]</td></tr>
+    <tr><td>4</td><td>2 (0)</td><td class="l">1: 1 ≠ 0 ✅ · 3: 1 ≠ 0 ✅</td><td>same</td><td>[ ]</td></tr>
+    <tr><td colspan="5" class="l"><span class="lad">no clash → bfs true; i = 1, 2, 3 already coloured → return true ✅</span></td></tr>
+  </table>
+
+  <p style="margin:12px 0 2px"><b>Triangle</b> · graph = [[1,2,3],[0,2],[0,1,3],[0,2]]</p>
+  <table>
+    <tr><th>pass</th><th>node (colour)</th><th class="l">neighbours → action</th><th>color after</th></tr>
+    <tr><td>1</td><td>0 (0)</td><td class="l">1, 2, 3: −1 → <b>1</b>, push</td><td>[0,1,1,1]</td></tr>
+    <tr><td>2</td><td>1 (1)</td><td class="l">0: 0 ≠ 1 ✅ · 2: <b>1 == 1</b> → <span class="bad">clash → return false ❌</span></td><td>–</td></tr>
+  </table>
+
+  <table>
+    <tr><th>part</th><th>cost</th><th class="l">why (O(V + E) = normal BFS on an adjacency list)</th></tr>
+    <tr><td>outer loop</td><td>O(V)</td><td class="l">checks each node once</td></tr>
+    <tr><td>queue push / pop</td><td>O(V)</td><td class="l">a node is pushed only when uncoloured → once each</td></tr>
+    <tr><td>for (it : graph[node])</td><td>O(E)</td><td class="l">over all pops, every adjacency entry is read once (2E for undirected, still O(E))</td></tr>
+    <tr><td>space</td><td>O(V)</td><td class="l">color array + queue (graph is given)</td></tr>
+  </table>
+
+  <div class="rev">Revise: 3 Dec · 9 Dec · 1 Jan</div>
+</div>
+
+
+<!-- ===================== Q13 ===================== -->
+<div class="day newq">Thu, 3 Dec 2026 · Q13</div>
+
+<div class="q">
+  <h2>547. Number of Provinces <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/number-of-provinces/">leetcode.com/problems/number-of-provinces</a></div>
+  <p><code>n</code> cities, <code>isConnected[i][j] = 1</code> means city i and j have a direct road. A <b>province</b> = cities connected directly or through others. Return the number of provinces. (Amazon 2026: cities / roads / hospitals → count connected groups.)</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 8px"><b>It's Number of Islands on a graph. Loop over the cities; a city that isn't visited is a new province, so count++, then DFS marks every city connected to it. Return count.</b></p>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>The input is an <b>adjacency matrix</b>: neighbours of a city = the 1s in its row.</li>
+      <li>Diagonal is always 1 (a city to itself); the matrix is symmetric (roads go both ways).</li>
+      <li>⚠️ With a matrix, BFS/DFS is <b>O(n²)</b>, not O(V + E), because finding neighbours means scanning a whole row.</li>
+      <li>Use a <code>vis</code> array <b>per city</b> so each city is DFS'd once. My first version zeroed the matrix instead: correct, but a city could be DFS'd once per edge → O(n³).</li>
+    </ol>
+  </div>
+
+  <h3>My Code (zeroes the matrix) · correct, but O(n³) worst</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>: <span class="k">void</span> <span class="f">dfs</span>(<span class="t">int</span> node,<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; vis){
+        <span class="k">for</span>(<span class="t">int</span> j=<span class="n">0</span>;j&lt;vis.<span class="f">size</span>();j++){
+            <span class="k">if</span>(vis[node][j]!=<span class="n">0</span>){
+                vis[node][j]=<span class="n">0</span>;
+                vis[j][node]=<span class="n">0</span>;
+                <span class="f">dfs</span>(j,vis);
+            }
+        }
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">findCircleNum</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; isConnected) {
+        <span class="t">int</span> n=isConnected.<span class="f">size</span>();
+        <span class="t">int</span> count=<span class="n">0</span>;
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++){
+            <span class="k">for</span>(<span class="t">int</span> j=<span class="n">0</span>;j&lt;n;j++){
+                <span class="k">if</span>(isConnected[i][j]==<span class="n">1</span>){
+                    count++;
+                    isConnected[i][j]=<span class="n">0</span>;
+                    <span class="f">dfs</span>(j,isConnected);
+                }
+            }
+        }
+        <span class="k">return</span> count;
+    }
+};</pre>
+  <p style="font-size:13px;color:#666;margin-top:6px">dfs is called once per <b>edge</b> (up to n²), each call scans a row of n → n³ for a fully connected graph. Also destroys the input.</p>
+
+  <h3>Better: vis per city · Time O(n²) · Space O(n)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="k">void</span> <span class="f">dfs</span>(<span class="t">int</span> node, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; isConnected, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; vis){
+        vis[node]=<span class="n">1</span>;                              <span class="c">// city 0 visited</span>
+        <span class="t">int</span> n=isConnected.<span class="f">size</span>();
+        <span class="k">for</span>(<span class="t">int</span> j=<span class="n">0</span>;j&lt;n;j++){                     <span class="c">// scan row 0: [1,1,0]</span>
+            <span class="k">if</span>(isConnected[node][j]==<span class="n">1</span> &amp;&amp; !vis[j]){
+                <span class="f">dfs</span>(j,isConnected,vis);           <span class="c">// j=1 → connected, not visited → go</span>
+            }
+        }
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">findCircleNum</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; isConnected) {
+        <span class="t">int</span> n=isConnected.<span class="f">size</span>();                 <span class="c">// n = 3</span>
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;vis(n,<span class="n">0</span>);
+        <span class="t">int</span> count=<span class="n">0</span>;
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++){                     <span class="c">// loop over CITIES, not cells</span>
+            <span class="k">if</span>(!vis[i]){                          <span class="c">// i=0 new → count=1; i=2 new → count=2</span>
+                count++;
+                <span class="f">dfs</span>(i,isConnected,vis);
+            }
+        }
+        <span class="k">return</span> count;                             <span class="c">// 2</span>
+    }
+};</pre>
+
+  <h3>Dry Run · isConnected = [[1,1,0],[1,1,0],[0,0,1]] → 2</h3>
+  <svg viewBox="0 0 600 170" width="100%" role="img" aria-label="Provinces">
+    <g font-size="13" fill="#333">
+      <text x="20" y="30" font-weight="700">isConnected</text>
+      <text x="20" y="60">[ 1  1  0 ]  ← city 0</text>
+      <text x="20" y="85">[ 1  1  0 ]  ← city 1</text>
+      <text x="20" y="110">[ 0  0  1 ]  ← city 2</text>
+    </g>
+    <line x1="330" y1="70" x2="430" y2="70" stroke="#2b5fd9" stroke-width="3"/>
+    <circle cx="330" cy="70" r="22" class="win"/><circle cx="430" cy="70" r="22" class="win"/>
+    <circle cx="540" cy="70" r="22" fill="#fff3cd" stroke="#c0561a" stroke-width="2"/>
+    <g font-size="15" font-weight="700" text-anchor="middle"><text x="330" y="76" fill="#fff">0</text><text x="430" y="76" fill="#fff">1</text><text x="540" y="76" fill="#c0561a">2</text></g>
+    <g font-size="12" font-weight="700" text-anchor="middle"><text x="380" y="125" fill="#2b5fd9">province 1</text><text x="540" y="125" fill="#c0561a">province 2</text></g>
+    <text x="440" y="155" font-size="13" font-weight="700" fill="#333" text-anchor="middle">answer = 2</text>
+  </svg>
+  <table>
+    <tr><th>outer i</th><th>vis before</th><th class="l">action</th><th>count</th><th>vis after</th></tr>
+    <tr><td>0</td><td>[0,0,0]</td><td class="l"><span class="lad">not visited → count++ → dfs(0)</span></td><td>1</td><td></td></tr>
+    <tr><td></td><td></td><td class="l">&nbsp;&nbsp;dfs(0): vis[0]=1, row 0 = [1,1,0] → j=1 is 1 &amp; unvisited → dfs(1) ⬇️</td><td></td><td>[1,0,0]</td></tr>
+    <tr><td></td><td></td><td class="l">&nbsp;&nbsp;&nbsp;&nbsp;dfs(1): vis[1]=1, row 1 = [1,1,0] → j=0, j=1 visited → return ⬆️</td><td></td><td>[1,1,0]</td></tr>
+    <tr><td></td><td></td><td class="l">&nbsp;&nbsp;dfs(0): j=2 is 0 → done</td><td></td><td>[1,1,0]</td></tr>
+    <tr class="skip"><td>1</td><td>[1,1,0]</td><td class="l">already visited → skip</td><td>1</td><td></td></tr>
+    <tr><td>2</td><td>[1,1,0]</td><td class="l"><span class="lad">not visited → count++ → dfs(2)</span>: row 2 = [0,0,1], nothing new</td><td>2</td><td>[1,1,1]</td></tr>
+    <tr><td colspan="5" class="l">return <b>2</b> ✅</td></tr>
+  </table>
+
+  <table>
+    <tr><th></th><th>My code</th><th>vis per city</th></tr>
+    <tr><td>outer loop</td><td>all n² cells</td><td>n cities</td></tr>
+    <tr><td>dfs calls</td><td>once per edge</td><td>once per city</td></tr>
+    <tr><td>time</td><td class="bad">O(n³) worst</td><td class="lad">O(n²)</td></tr>
+    <tr><td>input changed?</td><td>yes</td><td>no</td></tr>
+  </table>
+
+  <div class="rev">Revise: 4 Dec · 10 Dec · 2 Jan</div>
+</div>
+
+
+<!-- ===================== Q14 ===================== -->
+<div class="day newq">Thu, 3 Dec 2026 · Q14</div>
+
+<div class="q">
+  <h2>1319. Number of Operations to Make Network Connected <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/number-of-operations-to-make-network-connected/">leetcode.com/problems/number-of-operations-to-make-network-connected</a></div>
+  <p><code>n</code> computers, <code>connections[i] = [a, b]</code> is a cable. One operation = <b>unplug any cable and plug it between any two computers</b>. Minimum operations to connect <b>all</b> computers, or <b>−1</b> if impossible. (Amazon 2026 follow-up: "connect the separate groups".)</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 8px"><b>If there are fewer than n − 1 cables, it's impossible → −1. Otherwise build the adj list (both directions), count the groups exactly like Number of Provinces, and return groups − 1.</b></p>
+    <ol style="margin:6px 0 0; padding-left:20px">
+      <li>Connecting n computers needs at least <b>n − 1</b> cables. That's the <b>only</b> −1 case.</li>
+      <li>With enough cables, there are always spare ones inside the groups (a group of size s needs only s − 1).</li>
+      <li>Joining <b>k groups</b> takes <b>k − 1</b> cables.</li>
+      <li>Input is an <b>edge list</b> → build <code>adj</code> first, add both <code>a → b</code> and <code>b → a</code>.</li>
+    </ol>
+  </div>
+
+  <h3>Code (DFS) · Time O(V + E) · Space O(V + E)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="k">void</span> <span class="f">dfs</span>(<span class="t">int</span> node, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; adj, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; vis){
+        vis[node]=<span class="n">1</span>;                       <span class="c">// computer 0 visited</span>
+        <span class="k">for</span>(<span class="k">auto</span> it:adj[node]){            <span class="c">// adj[0] = [1,2]</span>
+            <span class="k">if</span>(!vis[it]){
+                <span class="f">dfs</span>(it,adj,vis);           <span class="c">// 1 not visited → go</span>
+            }
+        }
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">makeConnected</span>(<span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; connections) {
+        <span class="k">if</span>(connections.<span class="f">size</span>()&lt;n-<span class="n">1</span>) <span class="k">return</span> -<span class="n">1</span>;   <span class="c">// 3 cables, need n-1 = 3 → ok</span>
+
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;adj(n);
+        <span class="k">for</span>(<span class="k">auto</span> it:connections){
+            adj[it[<span class="n">0</span>]].<span class="f">push_back</span>(it[<span class="n">1</span>]);   <span class="c">// [0,1] → adj[0] gets 1</span>
+            adj[it[<span class="n">1</span>]].<span class="f">push_back</span>(it[<span class="n">0</span>]);   <span class="c">//          adj[1] gets 0</span>
+        }
+        <span class="c">// adj: 0→[1,2]  1→[0,2]  2→[0,1]  3→[]</span>
+
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;vis(n,<span class="n">0</span>);
+        <span class="t">int</span> count=<span class="n">0</span>;                       <span class="c">// number of groups</span>
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++){
+            <span class="k">if</span>(!vis[i]){                   <span class="c">// i=0 new → count=1 ; i=3 new → count=2</span>
+                count++;
+                <span class="f">dfs</span>(i,adj,vis);
+            }
+        }
+        <span class="k">return</span> count-<span class="n">1</span>;                    <span class="c">// 2 groups → need 1 cable</span>
+    }
+};</pre>
+
+  <h3>Dry Run · n = 4, connections = [[0,1],[0,2],[1,2]] → 1</h3>
+  <svg viewBox="0 0 600 170" width="100%" role="img" aria-label="Network">
+    <line x1="90" y1="50" x2="210" y2="50" stroke="#2b5fd9" stroke-width="2"/>
+    <line x1="90" y1="50" x2="150" y2="130" stroke="#2b5fd9" stroke-width="2"/>
+    <line x1="210" y1="50" x2="150" y2="130" stroke="#c0561a" stroke-width="3" stroke-dasharray="6 4"/>
+    <line x1="150" y1="130" x2="330" y2="130" stroke="#2e7d32" stroke-width="3" stroke-dasharray="2 4"/>
+    <circle cx="90" cy="50" r="20" class="win"/><circle cx="210" cy="50" r="20" class="win"/><circle cx="150" cy="130" r="20" class="win"/>
+    <circle cx="330" cy="130" r="20" fill="#fff3cd" stroke="#c0561a" stroke-width="2"/>
+    <g font-size="15" font-weight="700" text-anchor="middle"><text x="90" y="55" fill="#fff">0</text><text x="210" y="55" fill="#fff">1</text><text x="150" y="135" fill="#fff">2</text><text x="330" y="135" fill="#c0561a">3</text></g>
+    <g font-size="12"><text x="200" y="100" fill="#c0561a" font-weight="700">spare cable 1–2</text>
+    <text x="215" y="155" fill="#2e7d32" font-weight="700">move it → 2–3</text>
+    <text x="400" y="50" fill="#333">3 cables ≥ n − 1 = 3 ✓</text><text x="400" y="80" fill="#333">groups = 2</text>
+    <text x="400" y="110" fill="#2b5fd9" font-weight="700">answer = 2 − 1 = 1</text></g>
+  </svg>
+  <p style="margin:12px 0 2px"><b>Step 1 · cable check</b> · size = 3, n − 1 = 3 → 3 ≥ 3 ✓</p>
+  <p style="margin:12px 0 2px"><b>Step 2 · build adj</b></p>
+  <table>
+    <tr><th>pair</th><th class="l">adds</th></tr>
+    <tr><td>[0,1]</td><td class="l">adj[0] gets 1, adj[1] gets 0</td></tr>
+    <tr><td>[0,2]</td><td class="l">adj[0] gets 2, adj[2] gets 0</td></tr>
+    <tr><td>[1,2]</td><td class="l">adj[1] gets 2, adj[2] gets 1</td></tr>
+    <tr><td colspan="2" class="l">adj: 0→[1,2] · 1→[0,2] · 2→[0,1] · 3→[ ]</td></tr>
+  </table>
+
+  <p style="margin:12px 0 2px"><b>Step 3 · count groups</b></p>
+  <table>
+    <tr><th>outer i</th><th class="l">action</th><th>count</th><th>vis after</th></tr>
+    <tr><td>0</td><td class="l"><span class="lad">new → count++ → dfs(0)</span></td><td>1</td><td></td></tr>
+    <tr><td></td><td class="l">&nbsp;&nbsp;dfs(0): adj[0]=[1,2] → 1 unvisited → dfs(1) ⬇️</td><td></td><td>[1,0,0,0]</td></tr>
+    <tr><td></td><td class="l">&nbsp;&nbsp;&nbsp;&nbsp;dfs(1): adj[1]=[0,2] → 0 visited, 2 unvisited → dfs(2) ⬇️</td><td></td><td>[1,1,0,0]</td></tr>
+    <tr><td></td><td class="l">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dfs(2): adj[2]=[0,1] → both visited → return ⬆️</td><td></td><td>[1,1,1,0]</td></tr>
+    <tr><td></td><td class="l">&nbsp;&nbsp;dfs(0): 2 already visited → return</td><td></td><td></td></tr>
+    <tr class="skip"><td>1, 2</td><td class="l">already visited → skip</td><td>1</td><td></td></tr>
+    <tr><td>3</td><td class="l"><span class="lad">new → count++ → dfs(3)</span>: adj[3] empty</td><td>2</td><td>[1,1,1,1]</td></tr>
+  </table>
+  <p style="margin:8px 0"><b>Step 4</b> · return 2 − 1 = <b>1</b> ✅ &nbsp;·&nbsp; −1 case: n = 6 with 4 cables → 4 &lt; 5 → <span class="bad">return −1</span> immediately</p>
+
+  <div class="rev">Revise: 4 Dec · 10 Dec · 2 Jan</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · DP</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">DP Notes · recursion → memo → tabulation → space optimised</div>
+<div class="idea" style="background:#eef4ff;border-left-color:#2b5fd9">🔑 <b>Conversion rule:</b> f(i) and dp[i] mean the same thing. <b>Memo</b> = add <code>dp</code> (−1) + check + store. <b>Tabulation</b> = base case becomes starting values, <code>f()</code> becomes <code>dp[]</code>, loop in the <b>reverse</b> direction (fill what dp[i] depends on first). <b>Space opt</b> = keep only the cells the formula looks at.</div>
+
+<!-- ===================== DP1 ===================== -->
+<div class="day newq">Fri, 4 Dec 2026 · DP1</div>
+
+<div class="q">
+  <h2>198. House Robber <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/house-robber/">leetcode.com/problems/house-robber</a></div>
+  <p>Max money from a row of houses; can't rob two adjacent houses.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>At every house I either pick it (take arr[i] and jump to i+2) or don't pick it (go to i+1), and take the max. No houses left → 0.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i) = max( arr[i] + f(i+2), f(i+1) ) &nbsp;·&nbsp; f(i ≥ n) = 0 &nbsp;·&nbsp; answer f(0)</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n (calls f(i+1), f(i+2)), so tabulation goes i = n−1 → 0. Base case i ≥ n → 0 becomes dp[n] = dp[n+1] = 0.</p>
+  </div>
+
+  <h3>1 · Recursion · O(2ⁿ)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i) = max money I can rob from house i to the end</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr){
+        <span class="k">if</span>(i&gt;=arr.<span class="f">size</span>()) <span class="k">return</span> <span class="n">0</span>;          <span class="c">// base: no houses left → 0</span>
+
+        <span class="t">int</span> pick=arr[i]+<span class="f">f</span>(i+<span class="n">2</span>,arr);          <span class="c">// rob i → can&#x27;t rob i+1 → jump to i+2</span>
+        <span class="t">int</span> notpick=<span class="f">f</span>(i+<span class="n">1</span>,arr);              <span class="c">// skip i → next house is i+1</span>
+        <span class="k">return</span> <span class="f">max</span>(pick,notpick);            <span class="c">// &quot;maximum&quot; → take the better choice</span>
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+        <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>,arr);                     <span class="c">// answer = best from house 0</span>
+    }
+};
+<span class="c">// Time O(2^n): every call branches into 2, f(2), f(3)… computed again and again</span>
+<span class="c">// Space O(n): recursion stack</span></pre>
+
+  <h3>2 · Memoization · O(n)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; dp){
+        <span class="k">if</span>(i&gt;=arr.<span class="f">size</span>()) <span class="k">return</span> <span class="n">0</span>;
+        <span class="k">if</span>(dp[i]!=-<span class="n">1</span>) <span class="k">return</span> dp[i];          <span class="c">// NEW: already solved → reuse</span>
+
+        <span class="t">int</span> pick=arr[i]+<span class="f">f</span>(i+<span class="n">2</span>,arr,dp);
+        <span class="t">int</span> notpick=<span class="f">f</span>(i+<span class="n">1</span>,arr,dp);
+        <span class="k">return</span> dp[i]=<span class="f">max</span>(pick,notpick);      <span class="c">// NEW: store before returning</span>
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+        <span class="t">int</span> n=arr.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;dp(n,-<span class="n">1</span>);                 <span class="c">// -1 = not computed yet</span>
+        <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>,arr,dp);
+    }
+};
+<span class="c">// Time O(n): each i solved once · Space O(n) dp + O(n) stack</span></pre>
+
+  <h3>3 · Tabulation · O(n)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+        <span class="t">int</span> n=arr.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;dp(n+<span class="n">2</span>,<span class="n">0</span>);                <span class="c">// dp[i] = f(i); dp[n] = dp[n+1] = 0 → base case</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=n-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){             <span class="c">// dp[i] needs dp[i+1], dp[i+2] → fill right to left</span>
+            <span class="t">int</span> pick=arr[i]+dp[i+<span class="n">2</span>];         <span class="c">// f(i+2) → dp[i+2]</span>
+            <span class="t">int</span> notpick=dp[i+<span class="n">1</span>];             <span class="c">// f(i+1) → dp[i+1]</span>
+            dp[i]=<span class="f">max</span>(pick,notpick);
+        }
+        <span class="k">return</span> dp[<span class="n">0</span>];                        <span class="c">// f(0) → dp[0]</span>
+    }
+};
+<span class="c">// Time O(n) · Space O(n), no recursion stack</span></pre>
+
+  <h3>4 · Space Optimised · O(1) space</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+        <span class="t">int</span> n=arr.<span class="f">size</span>();
+        <span class="t">int</span> next1=<span class="n">0</span>, next2=<span class="n">0</span>, current=<span class="n">0</span>;     <span class="c">// next1 = dp[i+1], next2 = dp[i+2]</span>
+        <span class="k">for</span>(<span class="t">int</span> i=n-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){
+            <span class="t">int</span> pick=arr[i]+next2;
+            <span class="t">int</span> notpick=next1;
+            current=<span class="f">max</span>(pick,notpick);       <span class="c">// current = dp[i]</span>
+            next2=next1;                     <span class="c">// slide left: old dp[i+1] becomes dp[i+2]</span>
+            next1=current;                   <span class="c">//             dp[i] becomes dp[i+1]</span>
+        }
+        <span class="k">return</span> current;
+    }
+};
+<span class="c">// Time O(n) · Space O(1): formula only ever looks at the 2 cells to the right</span></pre>
+
+  <h3>DP Table · arr = [2, 7, 9, 3, 1] → 12</h3>
+  <p style="font-size:13px">dp[i] = best from house i to the end. Filled <b>right to left</b> because dp[i] uses dp[i+1] and dp[i+2].</p>
+  <table>
+    <tr><th>i</th><th>arr[i]</th><th>pick = arr[i] + dp[i+2]</th><th>notpick = dp[i+1]</th><th>dp[i]</th><th class="l">meaning</th></tr>
+    <tr class="skip"><td>6</td><td>–</td><td>–</td><td>–</td><td>0</td><td class="l">base</td></tr>
+    <tr class="skip"><td>5</td><td>–</td><td>–</td><td>–</td><td>0</td><td class="l">base</td></tr>
+    <tr><td>4</td><td>1</td><td>1 + 0 = 1</td><td>0</td><td><b>1</b></td><td class="l">best from [1]</td></tr>
+    <tr><td>3</td><td>3</td><td>3 + 0 = 3</td><td>1</td><td><b>3</b></td><td class="l">best from [3, 1]</td></tr>
+    <tr><td>2</td><td>9</td><td>9 + 1 = 10</td><td>3</td><td><b>10</b></td><td class="l">best from [9, 3, 1]</td></tr>
+    <tr><td>1</td><td>7</td><td>7 + 3 = 10</td><td>10</td><td><b>10</b></td><td class="l">best from [7, 9, 3, 1]</td></tr>
+    <tr><td>0</td><td>2</td><td>2 + 10 = 12</td><td>10</td><td class="lad">12</td><td class="l">best from all → <b>answer</b></td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">Final table: <code>dp = [12, 10, 10, 3, 1, 0, 0]</code> · houses 0, 2, 4 → 2 + 9 + 1</p>
+
+  <div class="rev">Revise: 5 Dec · 11 Dec · 3 Jan</div>
+</div>
+
+
+<!-- ===================== DP2 ===================== -->
+<div class="day newq">Fri, 4 Dec 2026 · DP2</div>
+
+<div class="q">
+  <h2>213. House Robber II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/house-robber-ii/">leetcode.com/problems/house-robber-ii</a></div>
+  <p>Same as House Robber, but houses are in a <b>circle</b>: first and last are neighbours.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>First and last can't both be robbed, so run House Robber twice: once skipping the last house (0..n−2), once skipping the first (1..n−1), and take the max. n == 1 → arr[0].</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i, end) = max( arr[i] + f(i+2, end), f(i+1, end) ) &nbsp;·&nbsp; f(i &gt; end) = 0</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes start → end, so the loop goes end → start. Base case i &gt; end → 0 becomes next1 = next2 = 0.</p>
+  </div>
+
+  <h3>Space Optimised · Time O(n) · Space O(1)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// House Robber on houses start..end only, O(1) space</span>
+    <span class="t">int</span> <span class="f">solve</span>(<span class="t">int</span> start, <span class="t">int</span> end, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr){
+        <span class="t">int</span> next1=<span class="n">0</span>, next2=<span class="n">0</span>, current=<span class="n">0</span>;             <span class="c">// next1 = dp[i+1], next2 = dp[i+2] (past end → 0)</span>
+        <span class="k">for</span>(<span class="t">int</span> i=end;i&gt;=start;i--){                 <span class="c">// right to left</span>
+            <span class="t">int</span> pick=arr[i]+next2;                   <span class="c">// rob i → jump to i+2</span>
+            <span class="t">int</span> notpick=next1;                       <span class="c">// skip i → i+1</span>
+            current=<span class="f">max</span>(pick,notpick);               <span class="c">// current = dp[i]</span>
+            next2=next1;                             <span class="c">// slide left</span>
+            next1=current;
+        }
+        <span class="k">return</span> current;                              <span class="c">// dp[start]</span>
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+        <span class="t">int</span> n=arr.<span class="f">size</span>();
+        <span class="k">if</span>(n==<span class="n">1</span>) <span class="k">return</span> arr[<span class="n">0</span>];                      <span class="c">// one house → rob it</span>
+        <span class="k">return</span> <span class="f">max</span>(<span class="f">solve</span>(<span class="n">0</span>,n-<span class="n">2</span>,arr),                 <span class="c">// case 1: skip the LAST house</span>
+                   <span class="f">solve</span>(<span class="n">1</span>,n-<span class="n">1</span>,arr));                <span class="c">// case 2: skip the FIRST house</span>
+    }
+};
+<span class="c">// Time O(n) · Space O(1)</span></pre>
+
+  <h3>DP Table · arr = [1, 2, 3, 1] → 4</h3>
+  <p style="margin:8px 0 2px"><b>Case 1 · skip last</b> → [1, 2, 3]</p>
+  <table>
+    <tr><th>i</th><th>arr[i]</th><th>pick = arr[i] + dp[i+2]</th><th>notpick = dp[i+1]</th><th>dp[i]</th></tr>
+    <tr><td>2</td><td>3</td><td>3 + 0 = 3</td><td>0</td><td><b>3</b></td></tr>
+    <tr><td>1</td><td>2</td><td>2 + 0 = 2</td><td>3</td><td><b>3</b></td></tr>
+    <tr><td>0</td><td>1</td><td>1 + 3 = 4</td><td>3</td><td class="lad">4</td></tr>
+  </table>
+  <p style="margin:12px 0 2px"><b>Case 2 · skip first</b> → [2, 3, 1]</p>
+  <table>
+    <tr><th>i</th><th>arr[i]</th><th>pick = arr[i] + dp[i+2]</th><th>notpick = dp[i+1]</th><th>dp[i]</th></tr>
+    <tr><td>3</td><td>1</td><td>1 + 0 = 1</td><td>0</td><td><b>1</b></td></tr>
+    <tr><td>2</td><td>3</td><td>3 + 0 = 3</td><td>1</td><td><b>3</b></td></tr>
+    <tr><td>1</td><td>2</td><td>2 + 1 = 3</td><td>3</td><td class="lad">3</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">Answer = max(4, 3) = <b>4</b> ✅ · Why not plain House Robber: [2, 3, 2] would give 2 + 2 = 4, but houses 0 and 2 are neighbours in the circle → correct answer 3.</p>
+
+  <div class="rev">Revise: 5 Dec · 11 Dec · 3 Jan</div>
+</div>
+
+
+<!-- ===================== DP3 ===================== -->
+<div class="day newq">Fri, 4 Dec 2026 · DP3</div>
+
+<div class="q">
+  <h2>322. Coin Change <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· unlimited supply</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/coin-change/">leetcode.com/problems/coin-change</a></div>
+  <p>Fewest coins to make <code>amount</code>, unlimited coins of each type. Impossible → −1.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Classic unlimited supply. At coin i, pick it (+1 coin, amount goes down, STAY at i because I can reuse it) or don't pick (go to i−1). Take the min. At i == 0, if amt divides by coins[0] → amt/coins[0], else impossible.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i, amt) = min( 1 + f(i, amt − coins[i]), f(i−1, amt) ) &nbsp;·&nbsp; f(0, amt) = amt % coins[0] == 0 ? amt / coins[0] : INF</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = n−1 → 0 and amt goes down, so tabulation goes i = 0 → n−1 and a = 0 → amount. Base case becomes <b>row 0</b>, so the main loop starts at i = 1.</p>
+    <p style="margin:6px 0 0">0/1 vs unlimited: after picking, 0/1 moves on; unlimited <b>stays at i</b>. Same pattern: 518 Coin Change II, Rod Cutting, Unbounded Knapsack.</p>
+    <p style="margin:6px 0 0"><b>Sister problems:</b> 518 Coin Change II → count ways: min → +, no "+1", base: divisible → 1 else 0 · Unbounded Knapsack → max value: min → max, +1 → +val[i], base (W / wt[0]) × val[0] · Rod Cutting → same as unbounded knapsack with piece length = i + 1.</p>
+  </div>
+
+  <h3>Tabulation · O(n·amount)</h3>
+<pre><span class="c">// RECURSION: i goes n-1 → 0 (calls f(i-1)), amt goes DOWN (amt - coins[i])</span>
+<span class="c">// TABULATION: so i goes 0 → n-1, a goes 0 → amount</span>
+<span class="c">// BASE CASE: i == 0 → amt divisible by coins[0] ? amt/coins[0] : INF  → becomes ROW 0</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">coinChange</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins, <span class="t">int</span> amount) {
+        <span class="t">int</span> n=coins.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">long</span> <span class="t">long</span>&gt;&gt;dp(n,<span class="t">vector</span>&lt;<span class="t">long</span> <span class="t">long</span>&gt;(amount+<span class="n">1</span>,<span class="n">0</span>));
+
+        <span class="c">// BASE CASE → fill ROW 0 (only coin[0] is available)</span>
+        <span class="k">for</span>(<span class="t">int</span> a=<span class="n">0</span>;a&lt;=amount;a++){
+            <span class="k">if</span>(a%coins[<span class="n">0</span>]==<span class="n">0</span>){
+                dp[<span class="n">0</span>][a]=a/coins[<span class="n">0</span>];        <span class="c">// divides evenly → use only coin[0]</span>
+            }
+            <span class="k">else</span>{
+                dp[<span class="n">0</span>][a]=INT_MAX;           <span class="c">// impossible with coin[0] alone</span>
+            }
+        }
+
+        <span class="c">// MAIN LOOP → rows 1 to n-1 (row 0 already done)</span>
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">1</span>;i&lt;n;i++){
+            <span class="k">for</span>(<span class="t">int</span> a=<span class="n">0</span>;a&lt;=amount;a++){                   <span class="c">// pick needs a smaller a → left to right</span>
+                <span class="t">long</span> <span class="t">long</span> pick=INT_MAX;
+                <span class="k">if</span>(coins[i]&lt;=a){
+                    pick=<span class="n">1</span>+dp[i][a-coins[i]];             <span class="c">// same coin again → SAME row, a-coin</span>
+                }
+                <span class="t">long</span> <span class="t">long</span> notpick=dp[i-<span class="n">1</span>][a];             <span class="c">// skip coin → row ABOVE</span>
+                dp[i][a]=<span class="f">min</span>(pick,notpick);
+            }
+        }
+        <span class="t">long</span> <span class="t">long</span> ans=dp[n-<span class="n">1</span>][amount];
+        <span class="k">if</span>(ans&gt;=INT_MAX) <span class="k">return</span> -<span class="n">1</span>;
+        <span class="k">return</span> ans;
+    }
+};
+<span class="c">// Time O(n·amount) · Space O(n·amount)</span></pre>
+
+  <h3>DP Table · coins = [2, 3], amount = 7 → 3</h3>
+  <p style="font-size:13px">Rows = coins, columns = amount. dp[i][a] = fewest coins for a using coins 0..i. ∞ = impossible.</p>
+  <p style="margin:8px 0 2px"><b>Step 1 · row 0 (base, coin 2):</b> does a divide by 2?</p>
+  <table>
+    <tr><th>a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+    <tr><td>a % 2 == 0?</td><td>yes</td><td>no</td><td>yes</td><td>no</td><td>yes</td><td>no</td><td>yes</td><td>no</td></tr>
+    <tr><td><b>row 0</b></td><td>0</td><td>∞</td><td>1</td><td>∞</td><td>2</td><td>∞</td><td>3</td><td>∞</td></tr>
+  </table>
+  <p style="margin:12px 0 2px"><b>Step 2 · row 1 (coin 3), left to right:</b> notpick = cell above · pick = 1 + same row, 3 columns left</p>
+  <table>
+    <tr><th>a</th><th>notpick (above)</th><th>pick (1 + row 1 at a−3)</th><th>dp[1][a]</th></tr>
+    <tr><td>0</td><td>0</td><td>– (3 &gt; 0)</td><td><b>0</b></td></tr>
+    <tr><td>1</td><td>∞</td><td>– (3 &gt; 1)</td><td><b>∞</b></td></tr>
+    <tr><td>2</td><td>1</td><td>– (3 &gt; 2)</td><td><b>1</b></td></tr>
+    <tr><td>3</td><td>∞</td><td>1 + dp[1][0] = 1</td><td><b>1</b></td></tr>
+    <tr><td>4</td><td>2</td><td>1 + dp[1][1] = ∞</td><td><b>2</b></td></tr>
+    <tr><td>5</td><td>∞</td><td>1 + dp[1][2] = 2</td><td><b>2</b></td></tr>
+    <tr><td>6</td><td>3</td><td>1 + dp[1][3] = 2</td><td><b>2</b></td></tr>
+    <tr><td>7</td><td>∞</td><td>1 + dp[1][4] = 3</td><td><b class="lad">3</b></td></tr>
+  </table>
+  <p style="margin:12px 0 2px"><b>Full table</b></p>
+  <table>
+    <tr><th></th><th>a=0</th><th>a=1</th><th>a=2</th><th>a=3</th><th>a=4</th><th>a=5</th><th>a=6</th><th>a=7</th></tr>
+    <tr><td><b>row 0</b> (coin 2)</td><td>0</td><td>∞</td><td>1</td><td>∞</td><td>2</td><td>∞</td><td>3</td><td>∞</td></tr>
+    <tr><td><b>row 1</b> (coin 3)</td><td>0</td><td>∞</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td><b class="lad">3</b></td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">Answer dp[1][7] = <b>3</b> ✅ (2 + 2 + 3) · notpick comes from <b>straight above</b>, pick from <b>same row, coin steps left</b> → rows top to bottom, each row left to right.</p>
+
+  <div class="rev">Revise: 5 Dec · 11 Dec · 3 Jan</div>
+</div>
+
+
+<!-- ===================== DP4 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP4</div>
+
+<div class="q">
+  <h2>62. Unique Paths <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on grids</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/unique-paths/">leetcode.com/problems/unique-paths</a></div>
+  <p>m × n grid, start top-left, reach bottom-right, move only right or down. Count the unique paths.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>From (i, j) I either go down or go right; paths from (i, j) = paths going down + paths going right. Destination → 1 path, off the grid → 0.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i, j) = f(i+1, j) + f(i, j+1) &nbsp;·&nbsp; f(m−1, n−1) = 1 &nbsp;·&nbsp; f(off grid) = 0 &nbsp;·&nbsp; answer f(0, 0)</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes (0,0) → (m−1, n−1), so tabulation goes (m−1, n−1) → (0,0): i = m−1 → 0, j = n−1 → 0. Base f(m−1, n−1) = 1 becomes dp[m−1][n−1] = 1; off grid = 0 becomes "only add that side if it's inside".</p>
+    <p style="margin:6px 0 0">New vs pick / notpick: the choice is <b>which direction to move</b>, still combined with + because we count.</p>
+  </div>
+
+  <h3>1 · Recursion (top-left → bottom-right)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i, j) = number of paths from (i,j) to the bottom-right</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">int</span> m, <span class="t">int</span> n){
+        <span class="k">if</span>(i&gt;=m || j&gt;=n) <span class="k">return</span> <span class="n">0</span>;                    <span class="c">// off the grid → no path</span>
+        <span class="k">if</span>(i==m-<span class="n">1</span> &amp;&amp; j==n-<span class="n">1</span>) <span class="k">return</span> <span class="n">1</span>;                <span class="c">// reached the destination → 1 path</span>
+
+        <span class="t">int</span> down=<span class="f">f</span>(i+<span class="n">1</span>,j,m,n);                        <span class="c">// move down</span>
+        <span class="t">int</span> right=<span class="f">f</span>(i,j+<span class="n">1</span>,m,n);                       <span class="c">// move right</span>
+        <span class="k">return</span> down+right;                            <span class="c">// count → add</span>
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">uniquePaths</span>(<span class="t">int</span> m, <span class="t">int</span> n) {
+        <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>,<span class="n">0</span>,m,n);                            <span class="c">// start from the top-left</span>
+    }
+};
+<span class="c">// Time O(2^(m+n)) · Space O(m+n) stack</span></pre>
+
+  <h3>3 · Tabulation · O(m·n)</h3>
+<pre><span class="c">// RECURSION: goes (0,0) → (m-1,n-1)  (calls f(i+1), f(j+1))</span>
+<span class="c">// TABULATION: so i goes m-1 → 0, j goes n-1 → 0  (bottom-right to top-left)</span>
+<span class="c">// BASE CASE: f(m-1,n-1) = 1 → dp[m-1][n-1] = 1 ; off grid = 0 → just don&#x27;t add that side</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">uniquePaths</span>(<span class="t">int</span> m, <span class="t">int</span> n) {
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;dp(m,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n,<span class="n">0</span>));
+
+        <span class="k">for</span>(<span class="t">int</span> i=m-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){
+            <span class="k">for</span>(<span class="t">int</span> j=n-<span class="n">1</span>;j&gt;=<span class="n">0</span>;j--){
+                <span class="k">if</span>(i==m-<span class="n">1</span> &amp;&amp; j==n-<span class="n">1</span>){
+                    dp[i][j]=<span class="n">1</span>;                       <span class="c">// base case: destination</span>
+                    <span class="k">continue</span>;
+                }
+                <span class="t">int</span> down=<span class="n">0</span>;
+                <span class="k">if</span>(i+<span class="n">1</span>&lt;m){
+                    down=dp[i+<span class="n">1</span>][j];                  <span class="c">// cell BELOW (already filled)</span>
+                }
+                <span class="t">int</span> right=<span class="n">0</span>;
+                <span class="k">if</span>(j+<span class="n">1</span>&lt;n){
+                    right=dp[i][j+<span class="n">1</span>];                 <span class="c">// cell to the RIGHT (already filled)</span>
+                }
+                dp[i][j]=down+right;
+            }
+        }
+        <span class="k">return</span> dp[<span class="n">0</span>][<span class="n">0</span>];                              <span class="c">// f(0,0) → dp[0][0]</span>
+    }
+};
+<span class="c">// Time O(m·n) · Space O(m·n)</span></pre>
+
+  <h3>DP Table · m = 3, n = 3 → 6</h3>
+  <p style="font-size:13px">dp[i][j] = paths from (i, j) to the bottom-right. Each cell = cell <b>below</b> + cell to the <b>right</b>, so fill from the bottom-right to the top-left.</p>
+  <table>
+    <tr><th>cell</th><th>down (below)</th><th>right</th><th>dp</th></tr>
+    <tr><td>(2,2)</td><td>–</td><td>–</td><td><b>1</b> (base)</td></tr>
+    <tr><td>(2,1)</td><td>0 (off grid)</td><td>dp[2][2] = 1</td><td><b>1</b></td></tr>
+    <tr><td>(2,0)</td><td>0 (off grid)</td><td>dp[2][1] = 1</td><td><b>1</b></td></tr>
+    <tr><td>(1,2)</td><td>dp[2][2] = 1</td><td>0 (off grid)</td><td><b>1</b></td></tr>
+    <tr><td>(1,1)</td><td>dp[2][1] = 1</td><td>dp[1][2] = 1</td><td><b>2</b></td></tr>
+    <tr><td>(1,0)</td><td>dp[2][0] = 1</td><td>dp[1][1] = 2</td><td><b>3</b></td></tr>
+    <tr><td>(0,2)</td><td>dp[1][2] = 1</td><td>0</td><td><b>1</b></td></tr>
+    <tr><td>(0,1)</td><td>dp[1][1] = 2</td><td>dp[0][2] = 1</td><td><b>3</b></td></tr>
+    <tr><td>(0,0)</td><td>dp[1][0] = 3</td><td>dp[0][1] = 3</td><td><b class="lad">6</b></td></tr>
+  </table>
+  <p style="margin:12px 0 2px"><b>Full table</b></p>
+  <table>
+    <tr><th></th><th>j=0</th><th>j=1</th><th>j=2</th></tr>
+    <tr><td><b>i=0</b></td><td><b class="lad">6</b> ← answer</td><td>3</td><td>1</td></tr>
+    <tr><td><b>i=1</b></td><td>3</td><td>2</td><td>1</td></tr>
+    <tr><td><b>i=2</b></td><td>1</td><td>1</td><td>1 ← base</td></tr>
+  </table>
+
+  <p style="font-size:13px;margin-top:8px"><b>Sister problems:</b> 63 Unique Paths II (obstacle cell → 0 paths) · 64 Minimum Path Sum (+ → min, add grid[i][j]) · 120 Triangle · 931 Minimum Falling Path Sum.</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
+
+<!-- ===================== DP5 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP5</div>
+
+<div class="q">
+  <h2>64. Minimum Path Sum <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on grids</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/minimum-path-sum/">leetcode.com/problems/minimum-path-sum</a></div>
+  <p>Grid of numbers, top-left → bottom-right, only right or down. Smallest possible path sum.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Unique Paths, but + becomes min and I add my own cell. From (i, j): grid[i][j] + the cheaper of going down or right. Destination → its own value, off grid → INF so it's never picked.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i, j) = grid[i][j] + min( f(i+1, j), f(i, j+1) ) &nbsp;·&nbsp; f(m−1, n−1) = grid[m−1][n−1] &nbsp;·&nbsp; f(off grid) = INF</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes (0,0) → (m−1, n−1), so tabulation goes i = m−1 → 0, j = n−1 → 0. Base becomes dp[m−1][n−1] = grid[m−1][n−1]; off grid = INF becomes "default 1e9 if that side is outside".</p>
+    <p style="margin:6px 0 0">⚠️ Use <b>1e9</b>, not INT_MAX: grid + INT_MAX overflows.</p>
+  </div>
+
+  <h3>2 · My Memoization · O(m·n)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i, j) = min path sum from (i,j) to the bottom-right</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; grid,<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp;dp){
+        <span class="t">int</span> m=grid.<span class="f">size</span>(), n=grid[<span class="n">0</span>].<span class="f">size</span>();
+        <span class="k">if</span>(i&gt;=m || j&gt;=n) <span class="k">return</span> 1e9;                  <span class="c">// off grid → INF, never picked</span>
+        <span class="k">if</span>(i==m-<span class="n">1</span> &amp;&amp; j==n-<span class="n">1</span>) <span class="k">return</span> dp[i][j]=grid[i][j];   <span class="c">// destination → just its value</span>
+
+        <span class="k">if</span>(dp[i][j]!=-<span class="n">1</span>)<span class="k">return</span> dp[i][j];              <span class="c">// already solved → reuse</span>
+
+        <span class="t">int</span> down=<span class="f">f</span>(i+<span class="n">1</span>,j,grid,dp);
+        <span class="t">int</span> right=<span class="f">f</span>(i,j+<span class="n">1</span>,grid,dp);
+        <span class="k">return</span> dp[i][j]=grid[i][j]+<span class="f">min</span>(down,right);   <span class="c">// my cell + cheaper way onward</span>
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">minPathSum</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; grid) {
+        <span class="t">int</span> m=grid.<span class="f">size</span>();
+        <span class="t">int</span> n=grid[<span class="n">0</span>].<span class="f">size</span>();
+
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;dp(m,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n,-<span class="n">1</span>));
+        <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>,<span class="n">0</span>,grid,dp);
+    }
+};
+<span class="c">// Time O(m·n) · Space O(m·n) + O(m+n) stack</span></pre>
+
+  <h3>3 · Tabulation · O(m·n)</h3>
+<pre><span class="c">// RECURSION: goes (0,0) → (m-1,n-1)  (calls f(i+1), f(j+1))</span>
+<span class="c">// TABULATION: so i goes m-1 → 0, j goes n-1 → 0  (bottom-right to top-left)</span>
+<span class="c">// BASE CASE: f(m-1,n-1) = grid value → dp[m-1][n-1] = grid[m-1][n-1] ; off grid = INF</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">minPathSum</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; grid) {
+        <span class="t">int</span> m=grid.<span class="f">size</span>(), n=grid[<span class="n">0</span>].<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;dp(m,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n,<span class="n">0</span>));
+
+        <span class="k">for</span>(<span class="t">int</span> i=m-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){
+            <span class="k">for</span>(<span class="t">int</span> j=n-<span class="n">1</span>;j&gt;=<span class="n">0</span>;j--){
+                <span class="k">if</span>(i==m-<span class="n">1</span> &amp;&amp; j==n-<span class="n">1</span>){
+                    dp[i][j]=grid[i][j];              <span class="c">// base case: destination</span>
+                    <span class="k">continue</span>;
+                }
+                <span class="t">int</span> down=1e9;
+                <span class="k">if</span>(i+<span class="n">1</span>&lt;m){
+                    down=dp[i+<span class="n">1</span>][j];                  <span class="c">// cell BELOW</span>
+                }
+                <span class="t">int</span> right=1e9;
+                <span class="k">if</span>(j+<span class="n">1</span>&lt;n){
+                    right=dp[i][j+<span class="n">1</span>];                 <span class="c">// cell to the RIGHT</span>
+                }
+                dp[i][j]=grid[i][j]+<span class="f">min</span>(down,right);
+            }
+        }
+        <span class="k">return</span> dp[<span class="n">0</span>][<span class="n">0</span>];
+    }
+};
+<span class="c">// Time O(m·n) · Space O(m·n)</span></pre>
+
+    <h3>4 · My Space Optimised · Time O(m·n) · Space O(n)</h3>
+  <p style="font-size:13px">No INF needed: handle the 3 regions separately (last row → only right, last column → only down, rest → min of both).</p>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">minPathSum</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; g) {
+        <span class="t">int</span> m=g.<span class="f">size</span>();
+        <span class="t">int</span> n=g[<span class="n">0</span>].<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;next(n,<span class="n">0</span>);                          <span class="c">// next = row i+1 (row below)</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i =m-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){
+            <span class="t">vector</span>&lt;<span class="t">int</span>&gt;cur(n,<span class="n">0</span>);                       <span class="c">// cur = row i</span>
+            <span class="k">if</span>(i==m-<span class="n">1</span>)cur[n-<span class="n">1</span>]=g[m-<span class="n">1</span>][n-<span class="n">1</span>];            <span class="c">// base: destination</span>
+            <span class="k">for</span>(<span class="t">int</span> j=n-<span class="n">1</span>;j&gt;=<span class="n">0</span>;j--){
+                <span class="c">// last row → can only go right</span>
+                <span class="k">if</span>(i==m-<span class="n">1</span> &amp;&amp; j&lt;=n-<span class="n">2</span>){
+                cur[j]=g[i][j]+cur[j+<span class="n">1</span>];
+                }
+                <span class="c">// last col → can only go down</span>
+                <span class="k">if</span>(j==n-<span class="n">1</span> &amp;&amp; i&lt;=m-<span class="n">2</span>){
+                cur[j]=g[i][j]+next[j];
+                }
+                <span class="c">// everything else → g + min(right, bottom)</span>
+                <span class="k">if</span>(i&lt;=m-<span class="n">2</span> &amp;&amp; j&lt;=n-<span class="n">2</span>){
+                cur[j]=g[i][j]+<span class="f">min</span>(cur[j+<span class="n">1</span>],next[j]);
+                }
+            }
+            next=cur;                                  <span class="c">// this row becomes &quot;below&quot; for the next i</span>
+        }
+    <span class="k">return</span> next[<span class="n">0</span>];
+    }
+};
+<span class="c">// Time O(m·n) · Space O(n)</span></pre>
+
+  <h3>DP Table · grid = [[1,3,1],[1,5,1],[4,2,1]] → 7</h3>
+  <p style="font-size:13px">dp[i][j] = min sum from (i, j) to the bottom-right · filled bottom-right → top-left</p>
+  <table>
+    <tr><th>cell</th><th>grid</th><th>down (below)</th><th>right</th><th>dp = grid + min</th></tr>
+    <tr><td>(2,2)</td><td>1</td><td>–</td><td>–</td><td><b>1</b> (base)</td></tr>
+    <tr><td>(2,1)</td><td>2</td><td>∞</td><td>1</td><td><b>3</b></td></tr>
+    <tr><td>(2,0)</td><td>4</td><td>∞</td><td>3</td><td><b>7</b></td></tr>
+    <tr><td>(1,2)</td><td>1</td><td>1</td><td>∞</td><td><b>2</b></td></tr>
+    <tr><td>(1,1)</td><td>5</td><td>3</td><td>2</td><td><b>7</b></td></tr>
+    <tr><td>(1,0)</td><td>1</td><td>7</td><td>7</td><td><b>8</b></td></tr>
+    <tr><td>(0,2)</td><td>1</td><td>2</td><td>∞</td><td><b>3</b></td></tr>
+    <tr><td>(0,1)</td><td>3</td><td>7</td><td>3</td><td><b>6</b></td></tr>
+    <tr><td>(0,0)</td><td>1</td><td>8</td><td>6</td><td><b class="lad">7</b></td></tr>
+  </table>
+  <p style="margin:12px 0 2px"><b>Full table</b></p>
+  <table>
+    <tr><th></th><th>j=0</th><th>j=1</th><th>j=2</th></tr>
+    <tr><td><b>i=0</b></td><td><b class="lad">7</b> ← answer</td><td>6</td><td>3</td></tr>
+    <tr><td><b>i=1</b></td><td>8</td><td>7</td><td>2</td></tr>
+    <tr><td><b>i=2</b></td><td>7</td><td>3</td><td>1 ← base</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">Path: 1 → 3 → 1 → 1 → 1 = 7</p>
+
+  <p style="font-size:13px;margin-top:8px"><b>Sister problems:</b> 62 Unique Paths (min → +, no grid value) · 120 Triangle (moves: down, down-right) · 931 Min Falling Path Sum (3 moves: down-left, down, down-right).</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
+
+<!-- ===================== DP6 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP6</div>
+
+<div class="q">
+  <h2>55. Jump Game <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/jump-game/">leetcode.com/problems/jump-game</a></div>
+  <p>nums[i] = max jump from i. Starting at 0, can you reach the last index?</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>DP: from i, try every jump 1..nums[i]; if any reaches the end → true. At / past the end → true; nums[i] = 0 and not at the end → stuck.</b></p>
+    <p style="margin:6px 0 0"><b>Greedy (final answer): keep maxReach = farthest index reachable so far. If I'm ever standing beyond maxReach → false.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i) = f(i+1) || f(i+2) || … || f(i+nums[i]) &nbsp;·&nbsp; f(i ≥ n−1) = true</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n−1, so tabulation goes i = n−1 → 0. Base f(i ≥ n−1) = true becomes dp[n−1] = true (a jump past the end also counts).</p>
+    <p style="margin:6px 0 0">Interview: say the DP idea first, then "it's O(n²); I only need the farthest reachable index → greedy O(n)".</p>
+  </div>
+
+  <h3>3 · Tabulation · O(n²)</h3>
+<pre><span class="c">// RECURSION: i goes 0 → n-1 (calls f(i+jump))</span>
+<span class="c">// TABULATION: so i goes n-1 → 0</span>
+<span class="c">// BASE CASE: f(i &gt;= n-1) = true → dp[n-1] = true ; a jump past the end also counts as true</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">bool</span> <span class="f">canJump</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> n=nums.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">bool</span>&gt;dp(n,<span class="k">false</span>);
+        dp[n-<span class="n">1</span>]=<span class="k">true</span>;                                <span class="c">// base: already at the end</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=n-<span class="n">2</span>;i&gt;=<span class="n">0</span>;i--){
+            <span class="k">for</span>(<span class="t">int</span> jump=<span class="n">1</span>;jump&lt;=nums[i];jump++){
+                <span class="k">if</span>(i+jump&gt;=n-<span class="n">1</span> || dp[i+jump]){       <span class="c">// lands on / past end, or on a good index</span>
+                    dp[i]=<span class="k">true</span>;
+                    <span class="k">break</span>;
+                }
+            }
+        }
+        <span class="k">return</span> dp[<span class="n">0</span>];
+    }
+};
+<span class="c">// Time O(n²) · Space O(n)</span></pre>
+
+  <h3>Greedy · Time O(n) · Space O(1)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">bool</span> <span class="f">canJump</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> maxReach=<span class="n">0</span>;                              <span class="c">// farthest index reachable so far</span>
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;nums.<span class="f">size</span>();i++){
+            <span class="k">if</span>(i&gt;maxReach) <span class="k">return</span> <span class="k">false</span>;             <span class="c">// can&#x27;t even stand here → stuck</span>
+            maxReach=<span class="f">max</span>(maxReach,i+nums[i]);        <span class="c">// extend the reach from here</span>
+        }
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+};
+<span class="c">// Time O(n) · Space O(1)</span></pre>
+
+  <p style="font-size:13px;margin-top:8px"><b>Sister problems:</b> 45 Jump Game II (fewest jumps → greedy by levels, like BFS) · 1306 Jump Game III (jump ±nums[i] → BFS/DFS on indexes).</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
+
+<!-- ===================== DP7 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP7</div>
+
+<div class="q">
+  <h2>45. Jump Game II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/jump-game-ii/">leetcode.com/problems/jump-game-ii</a></div>
+  <p>Same as Jump Game, end is always reachable. Return the <b>minimum number of jumps</b>.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>DP: from i, try every jump 1..nums[i] and take 1 + the min of where I land. At / past the end → 0 jumps.</b></p>
+    <p style="margin:6px 0 0"><b>Greedy (final answer): BFS by levels. end = where the current level ends, farthest = reach of the next level. When i hits end → jumps++, end = farthest.</b></p>
+    <p style="margin:6px 0 0">In plain words: each jump is a round. Scan everything I can reach with the current number of jumps, remember the farthest I could go from any of them; when I finish scanning that range, that's one more jump and my new range ends at farthest. Loop only to n−2 so I don't count an extra jump at the last index.</p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i) = 1 + min( f(i+1), …, f(i+nums[i]) ) &nbsp;·&nbsp; f(i ≥ n−1) = 0</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n−1, so tabulation goes i = n−1 → 0. Base f(i ≥ n−1) = 0 becomes dp[n−1] = 0.</p>
+  </div>
+
+  <h3>1 · Recursion</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i) = min jumps to reach the end from i</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums){
+        <span class="k">if</span>(i&gt;=nums.<span class="f">size</span>()-<span class="n">1</span>) <span class="k">return</span> <span class="n">0</span>;               <span class="c">// at / past end → no more jumps</span>
+
+        <span class="t">int</span> best=1e9;
+        <span class="k">for</span>(<span class="t">int</span> jump=<span class="n">1</span>;jump&lt;=nums[i];jump++){        <span class="c">// try every jump</span>
+            best=<span class="f">min</span>(best,<span class="n">1</span>+<span class="f">f</span>(i+jump,nums));         <span class="c">// this jump + best from where I land</span>
+        }
+        <span class="k">return</span> best;
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">jump</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>,nums);
+    }
+};
+<span class="c">// Time exponential · memo → O(n²) · Space O(n)</span></pre>
+
+  <h3>Call Flow · nums = [2, 3, 1, 1, 4] → 2</h3>
+  <p style="font-size:13px">Each f(i) once, with its value. Arrow = "f(i) calls f(i + jump)". f(i) = 1 + min of the boxes it points to.</p>
+<svg viewBox="0 0 780 355" width="100%" role="img" aria-label="Call flow">
+<defs><marker id="jb" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9z" fill="#2b5fd9"/></marker><marker id="jg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9z" fill="#999"/></marker></defs>
+<line x1="122" y1="170" x2="189" y2="170" stroke="#2b5fd9" stroke-width="3" marker-end="url(#jb)"/>
+<text x="157.5" y="162" font-size="11" fill="#2b5fd9" text-anchor="middle" font-weight="700">+1</text>
+<path d="M80 138 Q235.0 -1.5 390 134" fill="none" stroke="#999" stroke-width="1.8" marker-end="url(#jg)"/>
+<text x="235.0" y="62.25" font-size="11" fill="#999" text-anchor="middle" font-weight="700">f(0) jump +2</text>
+<line x1="277" y1="170" x2="344" y2="170" stroke="#999" stroke-width="1.8" marker-end="url(#jg)"/>
+<text x="312.5" y="162" font-size="11" fill="#999" text-anchor="middle" font-weight="700">+1</text>
+<path d="M235 202 Q390 262 545 206" fill="none" stroke="#999" stroke-width="1.8" marker-end="url(#jg)"/>
+<text x="390" y="226" font-size="11" fill="#999" text-anchor="middle" font-weight="700">f(1) jump +2</text>
+<path d="M235 202 Q467.5 411.25 700 206" fill="none" stroke="#2b5fd9" stroke-width="3" marker-end="url(#jb)"/>
+<text x="467.5" y="320.625" font-size="11" fill="#2b5fd9" text-anchor="middle" font-weight="700">f(1) jump +3</text>
+<line x1="432" y1="170" x2="499" y2="170" stroke="#999" stroke-width="1.8" marker-end="url(#jg)"/>
+<text x="467.5" y="162" font-size="11" fill="#999" text-anchor="middle" font-weight="700">+1</text>
+<line x1="587" y1="170" x2="654" y2="170" stroke="#999" stroke-width="1.8" marker-end="url(#jg)"/>
+<text x="622.5" y="162" font-size="11" fill="#999" text-anchor="middle" font-weight="700">+1</text>
+<rect x="38" y="142" width="84" height="56" rx="10" fill="#2b5fd9" stroke="#1a3f99" stroke-width="2"/>
+<text x="80" y="164" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">f(0)</text>
+<text x="80" y="186" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">= 2</text>
+<rect x="193" y="142" width="84" height="56" rx="10" fill="#2b5fd9" stroke="#1a3f99" stroke-width="2"/>
+<text x="235" y="164" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">f(1)</text>
+<text x="235" y="186" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">= 1</text>
+<rect x="348" y="142" width="84" height="56" rx="10" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
+<text x="390" y="164" font-size="16" font-weight="700" fill="#333" text-anchor="middle">f(2)</text>
+<text x="390" y="186" font-size="13" font-weight="700" fill="#333" text-anchor="middle">= 2</text>
+<rect x="503" y="142" width="84" height="56" rx="10" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
+<text x="545" y="164" font-size="16" font-weight="700" fill="#333" text-anchor="middle">f(3)</text>
+<text x="545" y="186" font-size="13" font-weight="700" fill="#333" text-anchor="middle">= 1</text>
+<rect x="658" y="142" width="84" height="56" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="700" y="164" font-size="16" font-weight="700" fill="#2e7d32" text-anchor="middle">f(4)</text>
+<text x="700" y="186" font-size="13" font-weight="700" fill="#2e7d32" text-anchor="middle">= 0</text>
+<g font-size="11"><rect x="20" y="332" width="14" height="14" fill="#2b5fd9"/><text x="40" y="343">best path f(0) → f(1) → f(4) = 2 jumps</text><rect x="300" y="332" width="14" height="14" fill="#e8f5e9" stroke="#2e7d32"/><text x="320" y="343">base: f(4) = 0</text><text x="540" y="343" fill="#777">values fill right → left: f(4) first</text></g>
+</svg>
+  <table>
+    <tr><th>call</th><th>nums[i]</th><th>calls (jump 1..nums[i])</th><th class="l">returns</th></tr>
+    <tr><td>f(4)</td><td>4</td><td>– (base)</td><td>0</td></tr>
+    <tr><td>f(3)</td><td>1</td><td>f(4)</td><td>1 + 0 = <b>1</b></td></tr>
+    <tr><td>f(2)</td><td>1</td><td>f(3)</td><td>1 + 1 = <b>2</b></td></tr>
+    <tr><td>f(1)</td><td>3</td><td>f(2), f(3), f(4)</td><td>1 + min(2, 1, 0) = <b>1</b></td></tr>
+    <tr><td>f(0)</td><td>2</td><td>f(1), f(2)</td><td>1 + min(1, 2) = <b class="lad">2</b></td></tr>
+  </table>
+
+  <h3>Greedy · Time O(n) · Space O(1)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">jump</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> jumps=<span class="n">0</span>, end=<span class="n">0</span>, farthest=<span class="n">0</span>;
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;nums.<span class="f">size</span>()-<span class="n">1</span>;i++){            <span class="c">// stop before the last index</span>
+            farthest=<span class="f">max</span>(farthest,i+nums[i]);        <span class="c">// best reach for the NEXT jump</span>
+            <span class="k">if</span>(i==end){                              <span class="c">// finished the current level</span>
+                jumps++;                             <span class="c">// must jump now</span>
+                end=farthest;                        <span class="c">// next level ends here</span>
+            }
+        }
+        <span class="k">return</span> jumps;
+    }
+};
+<span class="c">// Time O(n) · Space O(1)</span></pre>
+  <p style="margin:10px 0 2px"><b>Greedy dry run · [2, 3, 1, 1, 4]</b></p>
+  <table>
+    <tr><th>i</th><th>nums[i]</th><th>i + nums[i]</th><th>farthest</th><th>i == end?</th><th>jumps</th><th>end</th></tr>
+    <tr class="skip"><td>start</td><td>–</td><td>–</td><td>0</td><td>–</td><td>0</td><td>0</td></tr>
+    <tr><td>0</td><td>2</td><td>2</td><td>2</td><td><b>yes</b></td><td><b>1</b></td><td><b>2</b></td></tr>
+    <tr><td>1</td><td>3</td><td>4</td><td>4</td><td>no</td><td>1</td><td>2</td></tr>
+    <tr><td>2</td><td>1</td><td>3</td><td>4</td><td><b>yes</b></td><td><b>2</b></td><td><b>4</b></td></tr>
+    <tr><td>3</td><td>1</td><td>4</td><td>4</td><td>no</td><td>2</td><td>4</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">Levels: [0] → [1, 2] → [3, 4] · return <b>2</b></p>
+
+
+  <p style="font-size:13px;margin-top:8px"><b>Sister:</b> 55 Jump Game ("can I reach?" → maxReach; "how many jumps?" → levels).</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
+</body>
+</html>
