@@ -168,18 +168,20 @@
     <p style="margin:6px 0 0;font-family:monospace">f(i, end) = max( arr[i] + f(i+2, end), f(i+1, end) ) &nbsp;·&nbsp; f(i &gt; end) = 0</p>
   </div>
 
-  <h3>Tabulation · O(n)</h3>
+  <h3>Space Optimised · Time O(n) · Space O(1)</h3>
 <pre><span class="k">class</span> <span class="t">Solution</span> {
     <span class="k">private</span>:
-    <span class="c">// House Robber on houses start..end only</span>
+    <span class="c">// House Robber on houses start..end only, O(1) space</span>
     <span class="t">int</span> <span class="f">solve</span>(<span class="t">int</span> start, <span class="t">int</span> end, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr){
-        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;dp(arr.<span class="f">size</span>()+<span class="n">2</span>,<span class="n">0</span>);               <span class="c">// dp[i] = best from i to end; past end → 0 (base)</span>
-        <span class="k">for</span>(<span class="t">int</span> i=end;i&gt;=start;i--){                 <span class="c">// dp[i] needs dp[i+1], dp[i+2] → right to left</span>
-            <span class="t">int</span> pick=arr[i]+dp[i+<span class="n">2</span>];                 <span class="c">// rob i → jump to i+2</span>
-            <span class="t">int</span> notpick=dp[i+<span class="n">1</span>];                     <span class="c">// skip i → i+1</span>
-            dp[i]=<span class="f">max</span>(pick,notpick);
+        <span class="t">int</span> next1=<span class="n">0</span>, next2=<span class="n">0</span>, current=<span class="n">0</span>;             <span class="c">// next1 = dp[i+1], next2 = dp[i+2] (past end → 0)</span>
+        <span class="k">for</span>(<span class="t">int</span> i=end;i&gt;=start;i--){                 <span class="c">// right to left</span>
+            <span class="t">int</span> pick=arr[i]+next2;                   <span class="c">// rob i → jump to i+2</span>
+            <span class="t">int</span> notpick=next1;                       <span class="c">// skip i → i+1</span>
+            current=<span class="f">max</span>(pick,notpick);               <span class="c">// current = dp[i]</span>
+            next2=next1;                             <span class="c">// slide left</span>
+            next1=current;
         }
-        <span class="k">return</span> dp[start];
+        <span class="k">return</span> current;                              <span class="c">// dp[start]</span>
     }
 <span class="k">public</span>:
     <span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
@@ -189,7 +191,7 @@
                    <span class="f">solve</span>(<span class="n">1</span>,n-<span class="n">1</span>,arr));                <span class="c">// case 2: skip the FIRST house</span>
     }
 };
-<span class="c">// Time O(n) · Space O(n)</span></pre>
+<span class="c">// Time O(n) · Space O(1)</span></pre>
 
   <h3>DP Table · arr = [1, 2, 3, 1] → 4</h3>
   <p style="margin:8px 0 2px"><b>Case 1 · skip last</b> → [1, 2, 3]</p>
