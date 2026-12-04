@@ -593,5 +593,132 @@
   <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
 </div>
 
+
+<!-- ===================== DP7 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP7</div>
+
+<div class="q">
+  <h2>45. Jump Game II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/jump-game-ii/">leetcode.com/problems/jump-game-ii</a></div>
+  <p>Same as Jump Game, end is always reachable. Return the <b>minimum number of jumps</b>.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>DP: from i, try every jump 1..nums[i] and take 1 + the min of where I land. At / past the end → 0 jumps.</b></p>
+    <p style="margin:6px 0 0"><b>Greedy (final answer): BFS by levels. end = where the current level ends, farthest = reach of the next level. When i hits end → jumps++, end = farthest.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i) = 1 + min( f(i+1), …, f(i+nums[i]) ) &nbsp;·&nbsp; f(i ≥ n−1) = 0</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n−1, so tabulation goes i = n−1 → 0. Base f(i ≥ n−1) = 0 becomes dp[n−1] = 0.</p>
+  </div>
+
+  <h3>1 · Recursion</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i) = min jumps to reach the end from i</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums){
+        <span class="k">if</span>(i&gt;=nums.<span class="f">size</span>()-<span class="n">1</span>) <span class="k">return</span> <span class="n">0</span>;               <span class="c">// at / past end → no more jumps</span>
+
+        <span class="t">int</span> best=1e9;
+        <span class="k">for</span>(<span class="t">int</span> jump=<span class="n">1</span>;jump&lt;=nums[i];jump++){        <span class="c">// try every jump</span>
+            best=<span class="f">min</span>(best,<span class="n">1</span>+<span class="f">f</span>(i+jump,nums));         <span class="c">// this jump + best from where I land</span>
+        }
+        <span class="k">return</span> best;
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">jump</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>,nums);
+    }
+};
+<span class="c">// Time exponential · memo → O(n²) · Space O(n)</span></pre>
+
+  <h3>Recursion Tree · nums = [2, 3, 1, 1, 4] → 2</h3>
+  <p style="font-size:13px">Each box is a call f(i). Arrows = the jump tried from that index. Values come back <b>up</b>: f(i) = 1 + min(children).</p>
+<svg viewBox="0 0 760 470" width="100%" role="img" aria-label="Recursion tree">
+<rect x="490" y="140" width="250" height="245" rx="10" fill="#fff7ed" stroke="#f0b37e" stroke-dasharray="6 4"/>
+<text x="615" y="400" font-size="11" fill="#c0561a" text-anchor="middle" font-weight="700">repeated work → memo reuses f(2), f(3), f(4)</text>
+<line x1="380" y1="62" x2="220" y2="113" stroke="#2b5fd9" stroke-width="3"/>
+<text x="292.0" y="87.5" font-size="11" fill="#2b5fd9" text-anchor="end" font-weight="700">jump +1</text>
+<line x1="380" y1="62" x2="600" y2="113" stroke="#aaa" stroke-width="1.5"/>
+<text x="498.0" y="87.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +2</text>
+<line x1="220" y1="157" x2="90" y2="208" stroke="#aaa" stroke-width="1.5"/>
+<text x="147.0" y="182.5" font-size="11" fill="#aaa" text-anchor="end" font-weight="700">jump +1</text>
+<line x1="220" y1="157" x2="230" y2="208" stroke="#aaa" stroke-width="1.5"/>
+<text x="233.0" y="182.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +2</text>
+<line x1="220" y1="157" x2="360" y2="208" stroke="#2b5fd9" stroke-width="3"/>
+<text x="298.0" y="182.5" font-size="11" fill="#2b5fd9" text-anchor="start" font-weight="700">jump +3</text>
+<line x1="600" y1="157" x2="600" y2="208" stroke="#aaa" stroke-width="1.5"/>
+<text x="608.0" y="182.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +1</text>
+<line x1="90" y1="252" x2="90" y2="303" stroke="#aaa" stroke-width="1.5"/>
+<text x="98.0" y="277.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +1</text>
+<line x1="230" y1="252" x2="230" y2="303" stroke="#aaa" stroke-width="1.5"/>
+<text x="238.0" y="277.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +1</text>
+<line x1="600" y1="252" x2="600" y2="303" stroke="#aaa" stroke-width="1.5"/>
+<text x="608.0" y="277.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +1</text>
+<line x1="90" y1="347" x2="90" y2="398" stroke="#aaa" stroke-width="1.5"/>
+<text x="98.0" y="372.5" font-size="11" fill="#aaa" text-anchor="start" font-weight="700">jump +1</text>
+<rect x="340" y="18" width="80" height="44" rx="8" fill="#2b5fd9" stroke="#1a3f99" stroke-width="2"/>
+<text x="380" y="37" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">f(0)</text>
+<text x="380" y="55" font-size="11" fill="#fff" text-anchor="middle">= 2</text>
+<rect x="180" y="113" width="80" height="44" rx="8" fill="#2b5fd9" stroke="#1a3f99" stroke-width="2"/>
+<text x="220" y="132" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">f(1)</text>
+<text x="220" y="150" font-size="11" fill="#fff" text-anchor="middle">= 1</text>
+<rect x="560" y="113" width="80" height="44" rx="8" fill="#fde7d4" stroke="#c0561a" stroke-width="2"/>
+<text x="600" y="132" font-size="14" font-weight="700" fill="#c0561a" text-anchor="middle">f(2)</text>
+<text x="600" y="150" font-size="11" fill="#c0561a" text-anchor="middle">= 2</text>
+<rect x="50" y="208" width="80" height="44" rx="8" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
+<text x="90" y="227" font-size="14" font-weight="700" fill="#333" text-anchor="middle">f(2)</text>
+<text x="90" y="245" font-size="11" fill="#333" text-anchor="middle">= 2</text>
+<rect x="190" y="208" width="80" height="44" rx="8" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
+<text x="230" y="227" font-size="14" font-weight="700" fill="#333" text-anchor="middle">f(3)</text>
+<text x="230" y="245" font-size="11" fill="#333" text-anchor="middle">= 1</text>
+<rect x="320" y="208" width="80" height="44" rx="8" fill="#e8f5e9" stroke="#2b5fd9" stroke-width="2"/>
+<text x="360" y="227" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle">f(4)</text>
+<text x="360" y="245" font-size="11" fill="#2e7d32" text-anchor="middle">= 0 · base</text>
+<rect x="560" y="208" width="80" height="44" rx="8" fill="#fde7d4" stroke="#c0561a" stroke-width="2"/>
+<text x="600" y="227" font-size="14" font-weight="700" fill="#c0561a" text-anchor="middle">f(3)</text>
+<text x="600" y="245" font-size="11" fill="#c0561a" text-anchor="middle">= 1</text>
+<rect x="50" y="303" width="80" height="44" rx="8" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
+<text x="90" y="322" font-size="14" font-weight="700" fill="#333" text-anchor="middle">f(3)</text>
+<text x="90" y="340" font-size="11" fill="#333" text-anchor="middle">= 1</text>
+<rect x="190" y="303" width="80" height="44" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="230" y="322" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle">f(4)</text>
+<text x="230" y="340" font-size="11" fill="#2e7d32" text-anchor="middle">= 0 · base</text>
+<rect x="560" y="303" width="80" height="44" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="600" y="322" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle">f(4)</text>
+<text x="600" y="340" font-size="11" fill="#2e7d32" text-anchor="middle">= 0 · base</text>
+<rect x="50" y="398" width="80" height="44" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="90" y="417" font-size="14" font-weight="700" fill="#2e7d32" text-anchor="middle">f(4)</text>
+<text x="90" y="435" font-size="11" fill="#2e7d32" text-anchor="middle">= 0 · base</text>
+<g font-size="11"><rect x="20" y="430" width="14" height="14" fill="#2b5fd9"/><text x="40" y="441">best path 0 → 1 → 4 (2 jumps)</text><rect x="250" y="430" width="14" height="14" fill="#e8f5e9" stroke="#2e7d32"/><text x="270" y="441">base: i ≥ n−1 → 0</text><rect x="420" y="430" width="14" height="14" fill="#fde7d4" stroke="#c0561a"/><text x="440" y="441">already computed on the left → recomputed without memo</text></g>
+</svg>
+  <table>
+    <tr><th>call</th><th>nums[i]</th><th>calls (jump 1..nums[i])</th><th class="l">returns</th></tr>
+    <tr><td>f(4)</td><td>4</td><td>– (base)</td><td>0</td></tr>
+    <tr><td>f(3)</td><td>1</td><td>f(4)</td><td>1 + 0 = <b>1</b></td></tr>
+    <tr><td>f(2)</td><td>1</td><td>f(3)</td><td>1 + 1 = <b>2</b></td></tr>
+    <tr><td>f(1)</td><td>3</td><td>f(2), f(3), f(4)</td><td>1 + min(2, 1, 0) = <b>1</b></td></tr>
+    <tr><td>f(0)</td><td>2</td><td>f(1), f(2)</td><td>1 + min(1, 2) = <b class="lad">2</b></td></tr>
+  </table>
+
+  <h3>Greedy · Time O(n) · Space O(1)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">jump</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> jumps=<span class="n">0</span>, end=<span class="n">0</span>, farthest=<span class="n">0</span>;
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;nums.<span class="f">size</span>()-<span class="n">1</span>;i++){            <span class="c">// stop before the last index</span>
+            farthest=<span class="f">max</span>(farthest,i+nums[i]);        <span class="c">// best reach for the NEXT jump</span>
+            <span class="k">if</span>(i==end){                              <span class="c">// finished the current level</span>
+                jumps++;                             <span class="c">// must jump now</span>
+                end=farthest;                        <span class="c">// next level ends here</span>
+            }
+        }
+        <span class="k">return</span> jumps;
+    }
+};
+<span class="c">// Time O(n) · Space O(1)</span></pre>
+
+  <p style="font-size:13px;margin-top:8px"><b>Sister:</b> 55 Jump Game ("can I reach?" → maxReach; "how many jumps?" → levels).</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
 </body>
 </html>
