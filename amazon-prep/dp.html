@@ -471,6 +471,39 @@
 };
 <span class="c">// Time O(m·n) · Space O(m·n)</span></pre>
 
+    <h3>4 · My Space Optimised · Time O(m·n) · Space O(n)</h3>
+  <p style="font-size:13px">No INF needed: handle the 3 regions separately (last row → only right, last column → only down, rest → min of both).</p>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">minPathSum</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; g) {
+        <span class="t">int</span> m=g.<span class="f">size</span>();
+        <span class="t">int</span> n=g[<span class="n">0</span>].<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;next(n,<span class="n">0</span>);                          <span class="c">// next = row i+1 (row below)</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i =m-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){
+            <span class="t">vector</span>&lt;<span class="t">int</span>&gt;cur(n,<span class="n">0</span>);                       <span class="c">// cur = row i</span>
+            <span class="k">if</span>(i==m-<span class="n">1</span>)cur[n-<span class="n">1</span>]=g[m-<span class="n">1</span>][n-<span class="n">1</span>];            <span class="c">// base: destination</span>
+            <span class="k">for</span>(<span class="t">int</span> j=n-<span class="n">1</span>;j&gt;=<span class="n">0</span>;j--){
+                <span class="c">// last row → can only go right</span>
+                <span class="k">if</span>(i==m-<span class="n">1</span> &amp;&amp; j&lt;=n-<span class="n">2</span>){
+                cur[j]=g[i][j]+cur[j+<span class="n">1</span>];
+                }
+                <span class="c">// last col → can only go down</span>
+                <span class="k">if</span>(j==n-<span class="n">1</span> &amp;&amp; i&lt;=m-<span class="n">2</span>){
+                cur[j]=g[i][j]+next[j];
+                }
+                <span class="c">// everything else → g + min(right, bottom)</span>
+                <span class="k">if</span>(i&lt;=m-<span class="n">2</span> &amp;&amp; j&lt;=n-<span class="n">2</span>){
+                cur[j]=g[i][j]+<span class="f">min</span>(cur[j+<span class="n">1</span>],next[j]);
+                }
+            }
+            next=cur;                                  <span class="c">// this row becomes &quot;below&quot; for the next i</span>
+        }
+    <span class="k">return</span> next[<span class="n">0</span>];
+    }
+};
+<span class="c">// Time O(m·n) · Space O(n)</span></pre>
+
   <h3>DP Table · grid = [[1,3,1],[1,5,1],[4,2,1]] → 7</h3>
   <p style="font-size:13px">dp[i][j] = min sum from (i, j) to the bottom-right · filled bottom-right → top-left</p>
   <table>
