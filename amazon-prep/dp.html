@@ -61,6 +61,7 @@
   <div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>At every house I either pick it (take arr[i] and jump to i+2) or don't pick it (go to i+1), and take the max. No houses left → 0.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i) = max( arr[i] + f(i+2), f(i+1) ) &nbsp;·&nbsp; f(i ≥ n) = 0 &nbsp;·&nbsp; answer f(0)</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n (calls f(i+1), f(i+2)), so tabulation goes i = n−1 → 0. Base case i ≥ n → 0 becomes dp[n] = dp[n+1] = 0.</p>
   </div>
 
   <h3>1 · Recursion · O(2ⁿ)</h3>
@@ -166,6 +167,7 @@
   <div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>First and last can't both be robbed, so run House Robber twice: once skipping the last house (0..n−2), once skipping the first (1..n−1), and take the max. n == 1 → arr[0].</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i, end) = max( arr[i] + f(i+2, end), f(i+1, end) ) &nbsp;·&nbsp; f(i &gt; end) = 0</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes start → end, so the loop goes end → start. Base case i &gt; end → 0 becomes next1 = next2 = 0.</p>
   </div>
 
   <h3>Space Optimised · Time O(n) · Space O(1)</h3>
@@ -209,6 +211,92 @@
     <tr><td>1</td><td>2</td><td>2 + 1 = 3</td><td>3</td><td class="lad">3</td></tr>
   </table>
   <p style="font-size:13px;margin-top:6px">Answer = max(4, 3) = <b>4</b> ✅ · Why not plain House Robber: [2, 3, 2] would give 2 + 2 = 4, but houses 0 and 2 are neighbours in the circle → correct answer 3.</p>
+
+  <div class="rev">Revise: 5 Dec · 11 Dec · 3 Jan</div>
+</div>
+
+
+<!-- ===================== DP3 ===================== -->
+<div class="day newq">Fri, 4 Dec 2026 · DP3</div>
+
+<div class="q">
+  <h2>322. Coin Change <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· unlimited supply</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/coin-change/">leetcode.com/problems/coin-change</a></div>
+  <p>Fewest coins to make <code>amount</code>, unlimited coins of each type. Impossible → −1.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Classic unlimited supply. At coin i, pick it (+1 coin, amount goes down, STAY at i because I can reuse it) or don't pick (go to i−1). Take the min. At i == 0, if amt divides by coins[0] → amt/coins[0], else impossible.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i, amt) = min( 1 + f(i, amt − coins[i]), f(i−1, amt) ) &nbsp;·&nbsp; f(0, amt) = amt % coins[0] == 0 ? amt / coins[0] : INF</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = n−1 → 0 and amt goes down, so tabulation goes i = 0 → n−1 and a = 0 → amount. Base case becomes <b>row 0</b>, so the main loop starts at i = 1.</p>
+    <p style="margin:6px 0 0">0/1 vs unlimited: after picking, 0/1 moves on; unlimited <b>stays at i</b>. Same pattern: 518 Coin Change II, Rod Cutting, Unbounded Knapsack.</p>
+  </div>
+
+  <h3>Tabulation · O(n·amount)</h3>
+<pre><span class="c">// RECURSION: i goes n-1 → 0 (calls f(i-1)), amt goes DOWN (amt - coins[i])</span>
+<span class="c">// TABULATION: so i goes 0 → n-1, a goes 0 → amount</span>
+<span class="c">// BASE CASE: i == 0 → amt divisible by coins[0] ? amt/coins[0] : INF  → becomes ROW 0</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">coinChange</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins, <span class="t">int</span> amount) {
+        <span class="t">int</span> n=coins.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">long</span> <span class="t">long</span>&gt;&gt;dp(n,<span class="t">vector</span>&lt;<span class="t">long</span> <span class="t">long</span>&gt;(amount+<span class="n">1</span>,<span class="n">0</span>));
+
+        <span class="c">// BASE CASE → fill ROW 0 (only coin[0] is available)</span>
+        <span class="k">for</span>(<span class="t">int</span> a=<span class="n">0</span>;a&lt;=amount;a++){
+            <span class="k">if</span>(a%coins[<span class="n">0</span>]==<span class="n">0</span>){
+                dp[<span class="n">0</span>][a]=a/coins[<span class="n">0</span>];        <span class="c">// divides evenly → use only coin[0]</span>
+            }
+            <span class="k">else</span>{
+                dp[<span class="n">0</span>][a]=INT_MAX;           <span class="c">// impossible with coin[0] alone</span>
+            }
+        }
+
+        <span class="c">// MAIN LOOP → rows 1 to n-1 (row 0 already done)</span>
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">1</span>;i&lt;n;i++){
+            <span class="k">for</span>(<span class="t">int</span> a=<span class="n">0</span>;a&lt;=amount;a++){                   <span class="c">// pick needs a smaller a → left to right</span>
+                <span class="t">long</span> <span class="t">long</span> pick=INT_MAX;
+                <span class="k">if</span>(coins[i]&lt;=a){
+                    pick=<span class="n">1</span>+dp[i][a-coins[i]];             <span class="c">// same coin again → SAME row, a-coin</span>
+                }
+                <span class="t">long</span> <span class="t">long</span> notpick=dp[i-<span class="n">1</span>][a];             <span class="c">// skip coin → row ABOVE</span>
+                dp[i][a]=<span class="f">min</span>(pick,notpick);
+            }
+        }
+        <span class="t">long</span> <span class="t">long</span> ans=dp[n-<span class="n">1</span>][amount];
+        <span class="k">if</span>(ans&gt;=INT_MAX) <span class="k">return</span> -<span class="n">1</span>;
+        <span class="k">return</span> ans;
+    }
+};
+<span class="c">// Time O(n·amount) · Space O(n·amount)</span></pre>
+
+  <h3>DP Table · coins = [2, 3], amount = 7 → 3</h3>
+  <p style="font-size:13px">Rows = coins, columns = amount. dp[i][a] = fewest coins for a using coins 0..i. ∞ = impossible.</p>
+  <p style="margin:8px 0 2px"><b>Step 1 · row 0 (base, coin 2):</b> does a divide by 2?</p>
+  <table>
+    <tr><th>a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+    <tr><td>a % 2 == 0?</td><td>yes</td><td>no</td><td>yes</td><td>no</td><td>yes</td><td>no</td><td>yes</td><td>no</td></tr>
+    <tr><td><b>row 0</b></td><td>0</td><td>∞</td><td>1</td><td>∞</td><td>2</td><td>∞</td><td>3</td><td>∞</td></tr>
+  </table>
+  <p style="margin:12px 0 2px"><b>Step 2 · row 1 (coin 3), left to right:</b> notpick = cell above · pick = 1 + same row, 3 columns left</p>
+  <table>
+    <tr><th>a</th><th>notpick (above)</th><th>pick (1 + row 1 at a−3)</th><th>dp[1][a]</th></tr>
+    <tr><td>0</td><td>0</td><td>– (3 &gt; 0)</td><td><b>0</b></td></tr>
+    <tr><td>1</td><td>∞</td><td>– (3 &gt; 1)</td><td><b>∞</b></td></tr>
+    <tr><td>2</td><td>1</td><td>– (3 &gt; 2)</td><td><b>1</b></td></tr>
+    <tr><td>3</td><td>∞</td><td>1 + dp[1][0] = 1</td><td><b>1</b></td></tr>
+    <tr><td>4</td><td>2</td><td>1 + dp[1][1] = ∞</td><td><b>2</b></td></tr>
+    <tr><td>5</td><td>∞</td><td>1 + dp[1][2] = 2</td><td><b>2</b></td></tr>
+    <tr><td>6</td><td>3</td><td>1 + dp[1][3] = 2</td><td><b>2</b></td></tr>
+    <tr><td>7</td><td>∞</td><td>1 + dp[1][4] = 3</td><td><b class="lad">3</b></td></tr>
+  </table>
+  <p style="margin:12px 0 2px"><b>Full table</b></p>
+  <table>
+    <tr><th></th><th>a=0</th><th>a=1</th><th>a=2</th><th>a=3</th><th>a=4</th><th>a=5</th><th>a=6</th><th>a=7</th></tr>
+    <tr><td><b>row 0</b> (coin 2)</td><td>0</td><td>∞</td><td>1</td><td>∞</td><td>2</td><td>∞</td><td>3</td><td>∞</td></tr>
+    <tr><td><b>row 1</b> (coin 3)</td><td>0</td><td>∞</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td><b class="lad">3</b></td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">Answer dp[1][7] = <b>3</b> ✅ (2 + 2 + 3) · notpick comes from <b>straight above</b>, pick from <b>same row, coin steps left</b> → rows top to bottom, each row left to right.</p>
 
   <div class="rev">Revise: 5 Dec · 11 Dec · 3 Jan</div>
 </div>
