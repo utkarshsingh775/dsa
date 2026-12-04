@@ -229,6 +229,7 @@
     <p style="margin:6px 0 0;font-family:monospace">f(i, amt) = min( 1 + f(i, amt − coins[i]), f(i−1, amt) ) &nbsp;·&nbsp; f(0, amt) = amt % coins[0] == 0 ? amt / coins[0] : INF</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = n−1 → 0 and amt goes down, so tabulation goes i = 0 → n−1 and a = 0 → amount. Base case becomes <b>row 0</b>, so the main loop starts at i = 1.</p>
     <p style="margin:6px 0 0">0/1 vs unlimited: after picking, 0/1 moves on; unlimited <b>stays at i</b>. Same pattern: 518 Coin Change II, Rod Cutting, Unbounded Knapsack.</p>
+    <p style="margin:6px 0 0"><b>Sister problems:</b> 518 Coin Change II → count ways: min → +, no "+1", base: divisible → 1 else 0 · Unbounded Knapsack → max value: min → max, +1 → +val[i], base (W / wt[0]) × val[0] · Rod Cutting → same as unbounded knapsack with piece length = i + 1.</p>
   </div>
 
   <h3>Tabulation · O(n·amount)</h3>
@@ -299,6 +300,100 @@
   <p style="font-size:13px;margin-top:6px">Answer dp[1][7] = <b>3</b> ✅ (2 + 2 + 3) · notpick comes from <b>straight above</b>, pick from <b>same row, coin steps left</b> → rows top to bottom, each row left to right.</p>
 
   <div class="rev">Revise: 5 Dec · 11 Dec · 3 Jan</div>
+</div>
+
+
+<!-- ===================== DP4 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP4</div>
+
+<div class="q">
+  <h2>62. Unique Paths <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on grids</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/unique-paths/">leetcode.com/problems/unique-paths</a></div>
+  <p>m × n grid, start top-left, reach bottom-right, move only right or down. Count the unique paths.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>From (i, j) I either go down or go right; paths from (i, j) = paths going down + paths going right. Destination → 1 path, off the grid → 0.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i, j) = f(i+1, j) + f(i, j+1) &nbsp;·&nbsp; f(m−1, n−1) = 1 &nbsp;·&nbsp; f(off grid) = 0 &nbsp;·&nbsp; answer f(0, 0)</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes (0,0) → (m−1, n−1), so tabulation goes (m−1, n−1) → (0,0): i = m−1 → 0, j = n−1 → 0. Base f(m−1, n−1) = 1 becomes dp[m−1][n−1] = 1; off grid = 0 becomes "only add that side if it's inside".</p>
+    <p style="margin:6px 0 0">New vs pick / notpick: the choice is <b>which direction to move</b>, still combined with + because we count.</p>
+  </div>
+
+  <h3>1 · Recursion (top-left → bottom-right)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i, j) = number of paths from (i,j) to the bottom-right</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">int</span> m, <span class="t">int</span> n){
+        <span class="k">if</span>(i&gt;=m || j&gt;=n) <span class="k">return</span> <span class="n">0</span>;                    <span class="c">// off the grid → no path</span>
+        <span class="k">if</span>(i==m-<span class="n">1</span> &amp;&amp; j==n-<span class="n">1</span>) <span class="k">return</span> <span class="n">1</span>;                <span class="c">// reached the destination → 1 path</span>
+
+        <span class="t">int</span> down=<span class="f">f</span>(i+<span class="n">1</span>,j,m,n);                        <span class="c">// move down</span>
+        <span class="t">int</span> right=<span class="f">f</span>(i,j+<span class="n">1</span>,m,n);                       <span class="c">// move right</span>
+        <span class="k">return</span> down+right;                            <span class="c">// count → add</span>
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">uniquePaths</span>(<span class="t">int</span> m, <span class="t">int</span> n) {
+        <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>,<span class="n">0</span>,m,n);                            <span class="c">// start from the top-left</span>
+    }
+};
+<span class="c">// Time O(2^(m+n)) · Space O(m+n) stack</span></pre>
+
+  <h3>3 · Tabulation · O(m·n)</h3>
+<pre><span class="c">// RECURSION: goes (0,0) → (m-1,n-1)  (calls f(i+1), f(j+1))</span>
+<span class="c">// TABULATION: so i goes m-1 → 0, j goes n-1 → 0  (bottom-right to top-left)</span>
+<span class="c">// BASE CASE: f(m-1,n-1) = 1 → dp[m-1][n-1] = 1 ; off grid = 0 → just don&#x27;t add that side</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">uniquePaths</span>(<span class="t">int</span> m, <span class="t">int</span> n) {
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;dp(m,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n,<span class="n">0</span>));
+
+        <span class="k">for</span>(<span class="t">int</span> i=m-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){
+            <span class="k">for</span>(<span class="t">int</span> j=n-<span class="n">1</span>;j&gt;=<span class="n">0</span>;j--){
+                <span class="k">if</span>(i==m-<span class="n">1</span> &amp;&amp; j==n-<span class="n">1</span>){
+                    dp[i][j]=<span class="n">1</span>;                       <span class="c">// base case: destination</span>
+                    <span class="k">continue</span>;
+                }
+                <span class="t">int</span> down=<span class="n">0</span>;
+                <span class="k">if</span>(i+<span class="n">1</span>&lt;m){
+                    down=dp[i+<span class="n">1</span>][j];                  <span class="c">// cell BELOW (already filled)</span>
+                }
+                <span class="t">int</span> right=<span class="n">0</span>;
+                <span class="k">if</span>(j+<span class="n">1</span>&lt;n){
+                    right=dp[i][j+<span class="n">1</span>];                 <span class="c">// cell to the RIGHT (already filled)</span>
+                }
+                dp[i][j]=down+right;
+            }
+        }
+        <span class="k">return</span> dp[<span class="n">0</span>][<span class="n">0</span>];                              <span class="c">// f(0,0) → dp[0][0]</span>
+    }
+};
+<span class="c">// Time O(m·n) · Space O(m·n)</span></pre>
+
+  <h3>DP Table · m = 3, n = 3 → 6</h3>
+  <p style="font-size:13px">dp[i][j] = paths from (i, j) to the bottom-right. Each cell = cell <b>below</b> + cell to the <b>right</b>, so fill from the bottom-right to the top-left.</p>
+  <table>
+    <tr><th>cell</th><th>down (below)</th><th>right</th><th>dp</th></tr>
+    <tr><td>(2,2)</td><td>–</td><td>–</td><td><b>1</b> (base)</td></tr>
+    <tr><td>(2,1)</td><td>0 (off grid)</td><td>dp[2][2] = 1</td><td><b>1</b></td></tr>
+    <tr><td>(2,0)</td><td>0 (off grid)</td><td>dp[2][1] = 1</td><td><b>1</b></td></tr>
+    <tr><td>(1,2)</td><td>dp[2][2] = 1</td><td>0 (off grid)</td><td><b>1</b></td></tr>
+    <tr><td>(1,1)</td><td>dp[2][1] = 1</td><td>dp[1][2] = 1</td><td><b>2</b></td></tr>
+    <tr><td>(1,0)</td><td>dp[2][0] = 1</td><td>dp[1][1] = 2</td><td><b>3</b></td></tr>
+    <tr><td>(0,2)</td><td>dp[1][2] = 1</td><td>0</td><td><b>1</b></td></tr>
+    <tr><td>(0,1)</td><td>dp[1][1] = 2</td><td>dp[0][2] = 1</td><td><b>3</b></td></tr>
+    <tr><td>(0,0)</td><td>dp[1][0] = 3</td><td>dp[0][1] = 3</td><td><b class="lad">6</b></td></tr>
+  </table>
+  <p style="margin:12px 0 2px"><b>Full table</b></p>
+  <table>
+    <tr><th></th><th>j=0</th><th>j=1</th><th>j=2</th></tr>
+    <tr><td><b>i=0</b></td><td><b class="lad">6</b> ← answer</td><td>3</td><td>1</td></tr>
+    <tr><td><b>i=1</b></td><td>3</td><td>2</td><td>1</td></tr>
+    <tr><td><b>i=2</b></td><td>1</td><td>1</td><td>1 ← base</td></tr>
+  </table>
+
+  <p style="font-size:13px;margin-top:8px"><b>Sister problems:</b> 63 Unique Paths II (obstacle cell → 0 paths) · 64 Minimum Path Sum (+ → min, add grid[i][j]) · 120 Triangle · 931 Minimum Falling Path Sum.</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
 </div>
 
 </body>
