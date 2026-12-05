@@ -947,5 +947,87 @@ reverse(ans.begin(),ans.end());</pre>
   <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
 </div>
 
+
+<!-- ===================== DP10 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP10</div>
+
+<div class="q">
+  <h2>115. Distinct Subsequences <span style="font-size:13px;color:#c62828">· Hard</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on strings (counting)</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/distinct-subsequences/">leetcode.com/problems/distinct-subsequences</a></div>
+  <p>Count the ways to pick chars from s (in order) to spell t. "rabbbit" / "rabbit" → 3.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Compare last chars. Match → two options, use it f(i−1, j−1) or skip it f(i−1, j), add them (counting). No match → skip s[i]. t finished → 1 way, s finished first → 0. Check j first.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">match: f(i−1, j−1) + f(i−1, j) &nbsp;·&nbsp; else: f(i−1, j) &nbsp;·&nbsp; f(i, −1) = 1 &nbsp;·&nbsp; f(−1, j ≥ 0) = 0</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> same +1 shift as LCS: i = 1 → n, j = 1 → m. Base j &lt; 0 → 1 becomes column 0 = 1; i &lt; 0 → 0 becomes row 0 = 0.</p>
+    <p style="margin:6px 0 0">vs LCS: in LCS a match always uses the char (1 + diagonal). Here a match is a <b>choice</b> (use + skip), added.</p>
+  </div>
+
+  <h3>1 · Recursion</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i, j) = number of ways to make t[0..j] from s[0..i]</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">string</span>&amp; s, <span class="t">string</span>&amp; t){
+        <span class="k">if</span>(j&lt;<span class="n">0</span>) <span class="k">return</span> <span class="n">1</span>;                            <span class="c">// all of t matched → 1 way</span>
+        <span class="k">if</span>(i&lt;<span class="n">0</span>) <span class="k">return</span> <span class="n">0</span>;                            <span class="c">// s finished, t not → 0 ways</span>
+
+        <span class="k">if</span>(s[i]==t[j]){
+            <span class="k">return</span> <span class="f">f</span>(i-<span class="n">1</span>,j-<span class="n">1</span>,s,t)                    <span class="c">// use s[i] for t[j]</span>
+                 + <span class="f">f</span>(i-<span class="n">1</span>,j,s,t);                     <span class="c">// skip s[i], find another match</span>
+        }
+        <span class="k">return</span> <span class="f">f</span>(i-<span class="n">1</span>,j,s,t);                         <span class="c">// no match → skip s[i]</span>
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">numDistinct</span>(<span class="t">string</span> s, <span class="t">string</span> t) {
+        <span class="k">return</span> <span class="f">f</span>(s.<span class="f">size</span>()-<span class="n">1</span>,t.<span class="f">size</span>()-<span class="n">1</span>,s,t);
+    }
+};</pre>
+
+  <h3>3 · Tabulation · O(n·m)</h3>
+<pre><span class="c">// RECURSION: i goes n-1 → 0, j goes m-1 → 0, base at -1</span>
+<span class="c">// TABULATION: i goes 1 → n, j goes 1 → m, +1 shift (first i of s, first j of t)</span>
+<span class="c">// BASE CASE: j &lt; 0 → 1 becomes column 0 = 1 in every row (empty t → 1 way)</span>
+<span class="c">//            i &lt; 0 → 0 becomes row 0 = 0 for j ≥ 1</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">numDistinct</span>(<span class="t">string</span> s, <span class="t">string</span> t) {
+        <span class="t">int</span> n=s.<span class="f">size</span>(), m=t.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">double</span>&gt;&gt;dp(n+<span class="n">1</span>,<span class="t">vector</span>&lt;<span class="t">double</span>&gt;(m+<span class="n">1</span>,<span class="n">0</span>));  <span class="c">// double: counts get big mid-way</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;=n;i++){
+            dp[i][<span class="n">0</span>]=<span class="n">1</span>;                              <span class="c">// empty t → exactly 1 way</span>
+        }
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">1</span>;i&lt;=n;i++){
+            <span class="k">for</span>(<span class="t">int</span> j=<span class="n">1</span>;j&lt;=m;j++){
+                <span class="k">if</span>(s[i-<span class="n">1</span>]==t[j-<span class="n">1</span>]){
+                    dp[i][j]=dp[i-<span class="n">1</span>][j-<span class="n">1</span>]            <span class="c">// use it (diagonal)</span>
+                            +dp[i-<span class="n">1</span>][j];             <span class="c">// skip it (above)</span>
+                }
+                <span class="k">else</span>{
+                    dp[i][j]=dp[i-<span class="n">1</span>][j];             <span class="c">// skip it (above)</span>
+                }
+            }
+        }
+        <span class="k">return</span> (<span class="t">int</span>)dp[n][m];
+    }
+};
+<span class="c">// Time O(n·m) · Space O(n·m)</span></pre>
+
+  <h3>DP Table · s = "bbb", t = "bb" → 3</h3>
+  <table>
+    <tr><th></th><th>""</th><th>b</th><th>b</th></tr>
+    <tr><td><b>""</b></td><td>1</td><td>0</td><td>0</td></tr>
+    <tr><td><b>b</b></td><td>1</td><td>1</td><td>0</td></tr>
+    <tr><td><b>b</b></td><td>1</td><td>2</td><td>1</td></tr>
+    <tr><td><b>b</b></td><td>1</td><td>3</td><td><b class="lad">3</b></td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">dp[3][2] = use 3rd b (diagonal dp[2][1] = 2) + skip it (above dp[2][2] = 1) = 3 → b₁b₂, b₁b₃, b₂b₃.</p>
+
+  <p style="font-size:13px;margin-top:8px"><b>DP on strings family:</b> LCS family (LCS, substring, LPS, min insertions, A → B, SCS) · 115 Distinct Subsequences (counting: use + skip) · 72 Edit Distance (1 + min of 3) · 44 Wildcard Matching (boolean).</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
 </body>
 </html>
