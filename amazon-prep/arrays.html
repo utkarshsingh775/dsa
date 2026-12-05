@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Arrays</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Array / Subarray Notes</div>
+
+<!-- ===================== A1 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · A1</div>
+
+<div class="q">
+  <h2>53. Maximum Subarray <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Kadane</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/maximum-subarray/">leetcode.com/problems/maximum-subarray</a></div>
+  <p>Contiguous subarray with the largest sum. [-2,1,-3,4,-1,2,1,-5,4] → 6 ([4,-1,2,1]).</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Keep adding to a running sum and track the max. If the sum becomes negative, throw it away and start fresh, because a negative prefix only drags down what comes next.</b></p>
+    <p style="margin:6px 0 0">Update maxi <b>before</b> resetting, so an all-negative array returns its biggest number. DP view: dp[i] = max(nums[i], nums[i] + dp[i−1]); Kadane is that with O(1) space.</p>
+  </div>
+
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">maxSubArray</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> sum=<span class="n">0</span>, maxi=INT_MIN;
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;nums.<span class="f">size</span>();i++){
+            sum+=nums[i];                    <span class="c">// extend the current subarray</span>
+            maxi=<span class="f">max</span>(maxi,sum);              <span class="c">// best so far (BEFORE reset → all-negative works)</span>
+            <span class="k">if</span>(sum&lt;<span class="n">0</span>) sum=<span class="n">0</span>;                 <span class="c">// negative prefix only hurts → start fresh</span>
+        }
+        <span class="k">return</span> maxi;
+    }
+};
+<span class="c">// Time O(n) · Space O(1)</span></pre>
+
+  <h3>Print the subarray</h3>
+<pre><span class="t">int</span> sum=<span class="n">0</span>, maxi=INT_MIN, start=<span class="n">0</span>, ansStart=-<span class="n">1</span>, ansEnd=-<span class="n">1</span>;
+<span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++){
+    <span class="k">if</span>(sum==<span class="n">0</span>) start=i;                      <span class="c">// a fresh subarray starts here</span>
+    sum+=nums[i];
+    <span class="k">if</span>(sum&gt;maxi){ maxi=sum; ansStart=start; ansEnd=i; }
+    <span class="k">if</span>(sum&lt;<span class="n">0</span>) sum=<span class="n">0</span>;
+}
+<span class="c">// subarray = nums[ansStart..ansEnd]</span></pre>
+
+  <p style="font-size:13px;margin-top:8px"><b>Sister problems:</b> 918 Max Circular Subarray · 152 Max Product Subarray (track max and min) · 1749 Max Absolute Sum.</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
+</body>
+</html>
