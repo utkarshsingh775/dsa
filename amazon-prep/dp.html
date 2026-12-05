@@ -1118,5 +1118,184 @@ reverse(ans.begin(),ans.end());</pre>
   <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
 </div>
 
+
+<!-- ===================== DP12 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP12</div>
+
+<div class="q">
+  <h2>300. Longest Increasing Subsequence <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on LIS</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/longest-increasing-subsequence/">leetcode.com/problems/longest-increasing-subsequence</a> · Striver DP 41: <a href="https://www.youtube.com/watch?v=ekcwMsSIzVc">video 1</a>, <a href="https://www.youtube.com/watch?v=IFfYfonAFGc">video 2</a></div>
+  <p>Length of the longest strictly increasing subsequence. [10,9,2,5,3,7,101,18] → 4.</p>
+
+  <div class="idea">💡 <b>Meaning of f</b>
+    <p style="margin:6px 0 0"><b>f(i, prev) = the length of the LIS I can still build from index i to the end, if the last number I picked is nums[prev]</b> (prev = −1 → nothing picked yet).</p>
+    <table style="margin-top:8px">
+      <tr><th>call</th><th>last picked</th><th>numbers available (i → end)</th><th>best I can add</th><th>value</th></tr>
+      <tr><td>f(3, 0)</td><td>10</td><td>[5, 3, 7, 101, 18]</td><td>101</td><td><b>1</b></td></tr>
+      <tr><td>f(3, 2)</td><td>2</td><td>[5, 3, 7, 101, 18]</td><td>5, 7, 101</td><td><b>3</b></td></tr>
+      <tr><td>f(0, −1)</td><td>nothing</td><td>whole array</td><td>2, 3, 7, 18</td><td><b>4</b> = answer</td></tr>
+    </table>
+    <p style="margin:8px 0 0">Same i, different prev → different answer → dp is 2D. f does <b>not</b> count what was already picked; the <code>1 +</code> in pick counts nums[i].</p>
+    <p style="margin:6px 0 0"><b>Base case f(n, prev) = 0:</b> starting at index n is past the end → no numbers left → nothing to add.</p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i, prev) = max( f(i+1, prev), 1 + f(i+1, i) if prev == −1 or nums[i] &gt; nums[prev] ) &nbsp;·&nbsp; f(n, prev) = 0</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> i = n−1 → 0, prev = i−1 → −1. Shift <code>prev+1</code> only when indexing dp. Memo n rows (i = n returns early), tabulation n+1 rows (row n is the base).</p>
+  </div>
+
+  <h3>1 · Recursion</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i, prev) = LIS I can still build from index i to the end,</span>
+    <span class="c">//              if the last number I picked is nums[prev] (-1 = nothing picked)</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> prev, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums){
+        <span class="k">if</span>(i==nums.<span class="f">size</span>()) <span class="k">return</span> <span class="n">0</span>;                 <span class="c">// past the end → nothing to add</span>
+
+        <span class="t">int</span> notpick=<span class="f">f</span>(i+<span class="n">1</span>,prev,nums);                <span class="c">// skip nums[i]</span>
+        <span class="t">int</span> pick=<span class="n">0</span>;
+        <span class="k">if</span>(prev==-<span class="n">1</span> || nums[i]&gt;nums[prev]){          <span class="c">// allowed only if bigger than last pick</span>
+            pick=<span class="n">1</span>+<span class="f">f</span>(i+<span class="n">1</span>,i,nums);                    <span class="c">// take nums[i] → i becomes new prev</span>
+        }
+        <span class="k">return</span> <span class="f">max</span>(pick,notpick);
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">lengthOfLIS</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>,-<span class="n">1</span>,nums);                         <span class="c">// whole array, nothing picked</span>
+    }
+};
+<span class="c">// Memo: dp[i][prev+1] (shift only when reading/writing dp) · n rows × (n+1) cols · O(n²)</span></pre>
+
+  <h3>3 · Tabulation · O(n²)</h3>
+<pre><span class="c">// RECURSION: i = 0 → n, prev = -1 → i-1</span>
+<span class="c">// TABULATION: i = n-1 → 0 (row i needs row i+1), prev = i-1 → -1 (prev is always before i)</span>
+<span class="c">// BASE: f(n, prev) = 0 → row n = 0 → (n+1) rows · ANSWER: f(0,-1) → dp[0][0]</span>
+<span class="c">// CONVERT: f(i+1, prev) → dp[i+1][prev+1] · f(i+1, i) → dp[i+1][i+1]</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">lengthOfLIS</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> n=nums.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;dp(n+<span class="n">1</span>,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n+<span class="n">1</span>,<span class="n">0</span>));   <span class="c">// row n = 0 (base case)</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=n-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){
+            <span class="k">for</span>(<span class="t">int</span> prev=i-<span class="n">1</span>;prev&gt;=-<span class="n">1</span>;prev--){
+                <span class="t">int</span> notpick=dp[i+<span class="n">1</span>][prev+<span class="n">1</span>];
+                <span class="t">int</span> pick=<span class="n">0</span>;
+                <span class="k">if</span>(prev==-<span class="n">1</span> || nums[i]&gt;nums[prev]){
+                    pick=<span class="n">1</span>+dp[i+<span class="n">1</span>][i+<span class="n">1</span>];
+                }
+                dp[i][prev+<span class="n">1</span>]=<span class="f">max</span>(pick,notpick);
+            }
+        }
+        <span class="k">return</span> dp[<span class="n">0</span>][<span class="n">0</span>];                                 <span class="c">// f(0, -1)</span>
+    }
+};
+<span class="c">// Time O(n²) · Space O(n²)</span></pre>
+  <p style="margin:8px 0 2px"><b>Tabulation dry run · nums = [2, 5, 3]</b> (columns = prev + 1, "−" = never filled since prev &lt; i)</p>
+  <table>
+    <tr><th></th><th>prev = −1</th><th>prev = 0 (2)</th><th>prev = 1 (5)</th><th>prev = 2 (3)</th></tr>
+    <tr><td><b>i = 0</b></td><td><b class="lad">2</b> ← answer</td><td>−</td><td>−</td><td>−</td></tr>
+    <tr><td><b>i = 1</b></td><td>1</td><td>1</td><td>−</td><td>−</td></tr>
+    <tr><td><b>i = 2</b></td><td>1</td><td>1</td><td>0 (3 &lt; 5)</td><td>−</td></tr>
+    <tr><td><b>i = 3</b> (base)</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+  </table>
+
+  <h3>4 · Space Optimised · O(n)</h3>
+<pre><span class="c">// read from next (row i+1), WRITE into cur (row i), then next = cur</span>
+<span class="t">vector</span>&lt;<span class="t">int</span>&gt; cur(n+<span class="n">1</span>,<span class="n">0</span>), next(n+<span class="n">1</span>,<span class="n">0</span>);
+<span class="k">for</span>(<span class="t">int</span> i=n-<span class="n">1</span>;i&gt;=<span class="n">0</span>;i--){
+    <span class="k">for</span>(<span class="t">int</span> prev=i-<span class="n">1</span>;prev&gt;=-<span class="n">1</span>;prev--){
+        <span class="t">int</span> notpick=next[prev+<span class="n">1</span>];
+        <span class="t">int</span> pick=<span class="n">0</span>;
+        <span class="k">if</span>(prev==-<span class="n">1</span> || nums[i]&gt;nums[prev]) pick=<span class="n">1</span>+next[i+<span class="n">1</span>];
+        cur[prev+<span class="n">1</span>]=<span class="f">max</span>(pick,notpick);       <span class="c">// write into cur, NOT next</span>
+    }
+    next=cur;
+}
+<span class="k">return</span> next[<span class="n">0</span>];
+<span class="c">// Time O(n²) · Space O(n)</span></pre>
+  <p style="font-size:13px;color:#666;margin-top:6px">My bug: wrote into <code>next</code>, then <code>next = cur</code> wiped it with zeros and <code>return cur[0]</code> gave 0. Rule: read next, write cur, then next = cur.</p>
+
+  <h3>Algorithmic 1D DP · dp[i] = LIS ending at i</h3>
+<pre><span class="c">// dp[i] = length of LIS ENDING at index i</span>
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">lengthOfLIS</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> n=nums.<span class="f">size</span>(), ans=<span class="n">1</span>;
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;dp(n,<span class="n">1</span>);                          <span class="c">// each number alone = length 1</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++){                        <span class="c">// i = where the LIS ends</span>
+            <span class="k">for</span>(<span class="t">int</span> prev=<span class="n">0</span>;prev&lt;i;prev++){           <span class="c">// every index BEFORE i</span>
+                <span class="k">if</span>(nums[i]&gt;nums[prev]){              <span class="c">// nums[i] extends the LIS ending at prev</span>
+                    dp[i]=<span class="f">max</span>(dp[i],<span class="n">1</span>+dp[prev]);
+                }
+            }
+            ans=<span class="f">max</span>(ans,dp[i]);                      <span class="c">// LIS can end anywhere</span>
+        }
+        <span class="k">return</span> ans;
+    }
+};
+<span class="c">// Time O(n²) · Space O(n)</span></pre>
+  <p style="font-size:13px;margin-top:6px">i: 0 → n−1, prev: 0 → i−1. If nums[i] &gt; nums[prev] → dp[i] = max(dp[i], 1 + dp[prev]). Answer = <b>max of dp</b>, not dp[n−1].</p>
+
+  <h3>Printing the LIS · parent array</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">printLIS</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> n=nums.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;dp(n,<span class="n">1</span>), parent(n);
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++) parent[i]=i;                <span class="c">// nothing before me yet</span>
+
+        <span class="t">int</span> maxLen=<span class="n">1</span>, last=<span class="n">0</span>;                            <span class="c">// where the LIS ends</span>
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++){
+            <span class="k">for</span>(<span class="t">int</span> prev=<span class="n">0</span>;prev&lt;i;prev++){
+                <span class="k">if</span>(nums[i]&gt;nums[prev] &amp;&amp; <span class="n">1</span>+dp[prev]&gt;dp[i]){
+                    dp[i]=<span class="n">1</span>+dp[prev];
+                    parent[i]=prev;                      <span class="c">// remember who came before i</span>
+                }
+            }
+            <span class="k">if</span>(dp[i]&gt;maxLen){
+                maxLen=dp[i];
+                last=i;
+            }
+        }
+
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;lis;
+        lis.<span class="f">push_back</span>(nums[last]);
+        <span class="k">while</span>(parent[last]!=last){                       <span class="c">// follow the chain back</span>
+            last=parent[last];
+            lis.<span class="f">push_back</span>(nums[last]);
+        }
+        <span class="f">reverse</span>(lis.begin(),lis.end());                  <span class="c">// collected backwards → flip</span>
+        <span class="k">return</span> lis;
+    }
+};
+<span class="c">// Time O(n²) · Space O(n)</span></pre>
+  <p style="font-size:13px;margin-top:6px">[10,9,2,5,3,7,101,18]: last = 6 (101) → parent 5 (7) → 3 (5) → 2 (2) → stop → reverse → <b>[2, 5, 7, 101]</b>.</p>
+
+  <h3>Binary Search · O(n log n)</h3>
+  <p style="font-size:13px">temp[k] = smallest possible tail of an increasing subsequence of length k+1. A smaller tail is easier to extend. Bigger than all → append; else replace the first ≥ x (lower_bound, because strictly increasing). Answer = temp.size(). temp is <b>not</b> always a real LIS, only its length is right.</p>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">lengthOfLIS</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;temp;                                 <span class="c">// temp[k] = smallest tail of length k+1</span>
+        <span class="k">for</span>(<span class="t">int</span> x:nums){
+            <span class="t">int</span> idx=<span class="f">lower_bound</span>(temp.begin(),temp.end(),x)-temp.begin();   <span class="c">// first value &gt;= x</span>
+            <span class="k">if</span>(idx==temp.<span class="f">size</span>()){
+                temp.<span class="f">push_back</span>(x);                       <span class="c">// bigger than all tails → LIS grows</span>
+            }
+            <span class="k">else</span>{
+                temp[idx]=x;                             <span class="c">// same length, smaller tail</span>
+            }
+        }
+        <span class="k">return</span> temp.<span class="f">size</span>();
+    }
+};
+<span class="c">// Time O(n log n) · Space O(n)</span></pre>
+  <p style="font-size:13px;margin-top:6px">[10] → [9] → [2] → [2,5] → [2,3] → [2,3,7] → [2,3,7,101] → [2,3,7,18] → 4</p>
+
+  <p style="font-size:13px;margin-top:8px"><b>Interview:</b> say f(i, prev) / the 1D dp first, then "for each length keep the smallest tail, it stays sorted → binary search → O(n log n)". <b>Sister problems:</b> 646 Pair Chain · 368 Largest Divisible Subset · 673 Number of LIS · 354 Russian Doll Envelopes · Longest Bitonic Subsequence.</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
 </body>
 </html>
