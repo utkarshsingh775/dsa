@@ -707,5 +707,95 @@
   <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
 </div>
 
+
+<!-- ===================== DP8 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP8</div>
+
+<div class="q">
+  <h2>416. Partition Equal Subset Sum <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· 0/1 knapsack</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/partition-equal-subset-sum/">leetcode.com/problems/partition-equal-subset-sum</a></div>
+  <p>Can the array be split into two groups with equal sums?</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Odd total → false. Otherwise: can I pick numbers that add up to total/2? Subset sum: at each number pick it (target − arr[i], move to i−1 because each is used once) or don't (i−1). Either works → true.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">f(i, t) = f(i−1, t) || f(i−1, t − arr[i]) &nbsp;·&nbsp; f(i, 0) = true &nbsp;·&nbsp; f(0, t) = (arr[0] == t)</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = n−1 → 0 and t goes down, so tabulation goes i = 0 → n−1, t = 0 → target. Base: column 0 = true; row 0: only dp[0][arr[0]] = true. Main loop starts at i = 1.</p>
+  </div>
+
+  <table>
+    <tr><th></th><th>Coin Change (unlimited)</th><th>Subset Sum (0/1)</th></tr>
+    <tr><td>pick reads from</td><td><b>same row</b> dp[i][a − c]</td><td><b>row above</b> dp[i−1][t − arr[i]]</td></tr>
+    <tr><td>combine</td><td>min</td><td>OR (||)</td></tr>
+  </table>
+
+  <h3>2 · My Memoization · O(n·target)</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i, t) = can I make sum t using arr[0..i]?</span>
+    <span class="t">bool</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> t, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp){
+        <span class="k">if</span>(t==<span class="n">0</span>) <span class="k">return</span> <span class="k">true</span>;                        <span class="c">// target made</span>
+        <span class="k">if</span>(i==<span class="n">0</span>) <span class="k">return</span> arr[<span class="n">0</span>]==t;                   <span class="c">// only arr[0] left</span>
+        <span class="k">if</span>(dp[i][t]!=-<span class="n">1</span>) <span class="k">return</span> dp[i][t];            <span class="c">// -1 = not solved, 0 = false, 1 = true</span>
+
+        <span class="t">bool</span> notpick=<span class="f">f</span>(i-<span class="n">1</span>,t,arr,dp);                <span class="c">// skip arr[i]</span>
+        <span class="t">bool</span> pick=<span class="k">false</span>;
+        <span class="k">if</span>(arr[i]&lt;=t) pick=<span class="f">f</span>(i-<span class="n">1</span>,t-arr[i],arr,dp);   <span class="c">// use arr[i] ONCE → i-1</span>
+        <span class="k">return</span> dp[i][t]=(pick || notpick);
+    }
+<span class="k">public</span>:
+    <span class="t">bool</span> <span class="f">canPartition</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> total=<span class="n">0</span>;
+        <span class="k">for</span>(<span class="t">int</span> x:nums) total+=x;
+        <span class="k">if</span>(total%<span class="n">2</span>==<span class="n">1</span>) <span class="k">return</span> <span class="k">false</span>;                 <span class="c">// odd → impossible</span>
+        <span class="t">int</span> n=nums.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;dp(n,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(total/<span class="n">2</span>+<span class="n">1</span>,-<span class="n">1</span>));
+        <span class="k">return</span> <span class="f">f</span>(n-<span class="n">1</span>,total/<span class="n">2</span>,nums,dp);
+    }
+};
+<span class="c">// Time O(n·target) · Space O(n·target) + stack</span></pre>
+  <p style="font-size:13px;color:#666;margin-top:6px">Printing the memo table showed: only the (i, t) states the recursion actually reached get filled (for [1,5,11,5]: dp[1][6], dp[1][11], dp[2][6], dp[2][11], dp[3][11]). Row 0 stays −1 because the base case returns before storing. Tabulation fills every cell.</p>
+
+  <h3>3 · Tabulation · O(n·target)</h3>
+<pre><span class="c">// RECURSION: i goes n-1 → 0 (calls f(i-1)), t goes DOWN (t - arr[i])</span>
+<span class="c">// TABULATION: so i goes 0 → n-1, t goes 0 → target</span>
+<span class="c">// BASE CASE: t == 0 → true → column 0 true in every row</span>
+<span class="c">//            i == 0 → arr[0]==t → row 0: only dp[0][arr[0]] is true</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">bool</span> <span class="f">canPartition</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+        <span class="t">int</span> total=<span class="n">0</span>;
+        <span class="k">for</span>(<span class="t">int</span> x:nums) total+=x;
+        <span class="k">if</span>(total%<span class="n">2</span>==<span class="n">1</span>) <span class="k">return</span> <span class="k">false</span>;
+        <span class="t">int</span> n=nums.<span class="f">size</span>(), target=total/<span class="n">2</span>;
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">bool</span>&gt;&gt;dp(n,<span class="t">vector</span>&lt;<span class="t">bool</span>&gt;(target+<span class="n">1</span>,<span class="k">false</span>));
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++){
+            dp[i][<span class="n">0</span>]=<span class="k">true</span>;                           <span class="c">// sum 0 → pick nothing</span>
+        }
+        <span class="k">if</span>(nums[<span class="n">0</span>]&lt;=target){
+            dp[<span class="n">0</span>][nums[<span class="n">0</span>]]=<span class="k">true</span>;                     <span class="c">// row 0 → only arr[0] itself</span>
+        }
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">1</span>;i&lt;n;i++){                        <span class="c">// row 0 done → start at 1</span>
+            <span class="k">for</span>(<span class="t">int</span> t=<span class="n">1</span>;t&lt;=target;t++){
+                <span class="t">bool</span> notpick=dp[i-<span class="n">1</span>][t];             <span class="c">// row ABOVE, same t</span>
+                <span class="t">bool</span> pick=<span class="k">false</span>;
+                <span class="k">if</span>(nums[i]&lt;=t){
+                    pick=dp[i-<span class="n">1</span>][t-nums[i]];         <span class="c">// row ABOVE, t - arr[i]</span>
+                }
+                dp[i][t]=pick || notpick;
+            }
+        }
+        <span class="k">return</span> dp[n-<span class="n">1</span>][target];
+    }
+};
+<span class="c">// Time O(n·target) · Space O(n·target)</span></pre>
+
+  <p style="font-size:13px;margin-top:8px"><b>Sister problems:</b> 494 Target Sum · Count Subsets with Sum K (GFG) · 0/1 Knapsack (GFG: max(val[i] + f(i−1, W − wt[i]), f(i−1, W))) · Partition with Minimum Difference (GFG).</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
 </body>
 </html>
