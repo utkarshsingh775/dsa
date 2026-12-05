@@ -797,5 +797,102 @@
   <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
 </div>
 
+
+<!-- ===================== DP9 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP9</div>
+
+<div class="q">
+  <h2>1143. Longest Common Subsequence <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on strings</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/longest-common-subsequence/">leetcode.com/problems/longest-common-subsequence</a></div>
+  <p>Length of the longest subsequence present in both strings.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Compare the last chars. Match → 1 + f(i−1, j−1) (move both). No match → max(f(i−1, j), f(i, j−1)) (drop one from either). Empty string → 0.</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">match: 1 + f(i−1, j−1) &nbsp;·&nbsp; else: max(f(i−1, j), f(i, j−1)) &nbsp;·&nbsp; f(i&lt;0 or j&lt;0) = 0</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes (n−1, m−1) → base at −1, so tabulation goes i = 1 → n, j = 1 → m with a <b>+1 shift</b> (dp[i][j] = first i and first j chars). Base −1 becomes row 0 = col 0 = 0; s1[i] becomes s1[i−1].</p>
+  </div>
+
+  <h3>1 · Recursion</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i, j) = LCS of s1[0..i] and s2[0..j]</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">string</span>&amp; s1, <span class="t">string</span>&amp; s2){
+        <span class="k">if</span>(i&lt;<span class="n">0</span> || j&lt;<span class="n">0</span>) <span class="k">return</span> <span class="n">0</span>;                     <span class="c">// one string empty → nothing common</span>
+
+        <span class="k">if</span>(s1[i]==s2[j]){
+            <span class="k">return</span> <span class="n">1</span>+<span class="f">f</span>(i-<span class="n">1</span>,j-<span class="n">1</span>,s1,s2);               <span class="c">// match → count it, move BOTH back</span>
+        }
+        <span class="k">return</span> <span class="f">max</span>(<span class="f">f</span>(i-<span class="n">1</span>,j,s1,s2),                   <span class="c">// drop s1[i]</span>
+                   <span class="f">f</span>(i,j-<span class="n">1</span>,s1,s2));                  <span class="c">// drop s2[j]</span>
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">longestCommonSubsequence</span>(<span class="t">string</span> s1, <span class="t">string</span> s2) {
+        <span class="k">return</span> <span class="f">f</span>(s1.<span class="f">size</span>()-<span class="n">1</span>,s2.<span class="f">size</span>()-<span class="n">1</span>,s1,s2);
+    }
+};</pre>
+
+  <h3>3 · Tabulation · O(n·m)</h3>
+<pre><span class="c">// RECURSION: i goes n-1 → 0, j goes m-1 → 0, base at i = -1 or j = -1</span>
+<span class="c">// TABULATION: i goes 1 → n, j goes 1 → m</span>
+<span class="c">// SHIFT: dp can&#x27;t have index -1 → shift by +1:</span>
+<span class="c">//        dp[i][j] = LCS of first i chars of s1 and first j chars of s2</span>
+<span class="c">//        s1[i] becomes s1[i-1]; base &quot;i &lt; 0&quot; becomes row 0 = 0, column 0 = 0</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">longestCommonSubsequence</span>(<span class="t">string</span> s1, <span class="t">string</span> s2) {
+        <span class="t">int</span> n=s1.<span class="f">size</span>(), m=s2.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;dp(n+<span class="n">1</span>,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(m+<span class="n">1</span>,<span class="n">0</span>));   <span class="c">// row 0, col 0 = 0 (empty string)</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">1</span>;i&lt;=n;i++){
+            <span class="k">for</span>(<span class="t">int</span> j=<span class="n">1</span>;j&lt;=m;j++){
+                <span class="k">if</span>(s1[i-<span class="n">1</span>]==s2[j-<span class="n">1</span>]){
+                    dp[i][j]=<span class="n">1</span>+dp[i-<span class="n">1</span>][j-<span class="n">1</span>];             <span class="c">// match → diagonal + 1</span>
+                }
+                <span class="k">else</span>{
+                    dp[i][j]=<span class="f">max</span>(dp[i-<span class="n">1</span>][j],             <span class="c">// above</span>
+                                 dp[i][j-<span class="n">1</span>]);            <span class="c">// left</span>
+                }
+            }
+        }
+        <span class="k">return</span> dp[n][m];
+    }
+};
+<span class="c">// Time O(n·m) · Space O(n·m)</span></pre>
+
+  <h3>DP Table · "abcde" vs "ace" → 3</h3>
+  <table>
+    <tr><th></th><th>""</th><th>a</th><th>c</th><th>e</th></tr>
+    <tr><td><b>""</b></td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td><b>a</b></td><td>0</td><td><b>1</b> ↖</td><td>1</td><td>1</td></tr>
+    <tr><td><b>b</b></td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+    <tr><td><b>c</b></td><td>0</td><td>1</td><td><b>2</b> ↖</td><td>2</td></tr>
+    <tr><td><b>d</b></td><td>0</td><td>1</td><td>2</td><td>2</td></tr>
+    <tr><td><b>e</b></td><td>0</td><td>1</td><td>2</td><td><b class="lad">3</b> ↖</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">↖ = match → diagonal + 1; every other cell = max(above, left).</p>
+
+  <h3>Printing the LCS · walk back from dp[n][m]</h3>
+<pre><span class="c">// after filling dp exactly as above:</span>
+<span class="t">string</span> ans=&quot;&quot;;
+<span class="t">int</span> i=n, j=m;
+<span class="k">while</span>(i&gt;<span class="n">0</span> &amp;&amp; j&gt;<span class="n">0</span>){
+    <span class="k">if</span>(s1[i-<span class="n">1</span>]==s2[j-<span class="n">1</span>]){                    <span class="c">// match → part of the LCS</span>
+        ans+=s1[i-<span class="n">1</span>];
+        i--; j--;                            <span class="c">// go diagonal</span>
+    }
+    <span class="k">else</span> <span class="k">if</span>(dp[i-<span class="n">1</span>][j]&gt;=dp[i][j-<span class="n">1</span>]){         <span class="c">// value came from above</span>
+        i--;
+    }
+    <span class="k">else</span>{                                    <span class="c">// value came from the left</span>
+        j--;
+    }
+}
+<span class="f">reverse</span>(ans.begin(),ans.end());              <span class="c">// collected backwards → flip</span></pre>
+  <p style="font-size:13px;margin-top:6px">Match → take the char, go diagonal. Else → move to the bigger of up / left. "abcde"/"ace": e (match) → up → c (match) → up → a (match) → "eca" → reverse → <b>"ace"</b>.</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
 </body>
 </html>
