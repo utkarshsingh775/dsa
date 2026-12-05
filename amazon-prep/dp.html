@@ -1029,5 +1029,94 @@ reverse(ans.begin(),ans.end());</pre>
   <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
 </div>
 
+
+<!-- ===================== DP11 ===================== -->
+<div class="day newq">Sat, 5 Dec 2026 · DP11</div>
+
+<div class="q">
+  <h2>72. Edit Distance <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on strings</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/edit-distance/">leetcode.com/problems/edit-distance</a></div>
+  <p>Fewest insert / delete / replace operations to turn word1 into word2. "horse" → "ros" = 3.</p>
+
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Compare last chars. Match → free, move both. No match → 1 + min of the 3 operations. s1 used up → insert the rest of s2 (j+1); s2 used up → delete the rest of s1 (i+1).</b></p>
+    <p style="margin:6px 0 0;font-family:monospace">match: f(i−1, j−1) &nbsp;·&nbsp; else: 1 + min( f(i, j−1), f(i−1, j), f(i−1, j−1) ) &nbsp;·&nbsp; f(−1, j) = j+1 &nbsp;·&nbsp; f(i, −1) = i+1</p>
+    <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> +1 shift, i = 1 → n, j = 1 → m. Base f(−1, j) = j+1 becomes row 0: dp[0][j] = j; f(i, −1) = i+1 becomes column 0: dp[i][0] = i.</p>
+  </div>
+
+  <table>
+    <tr><th>Operation</th><th class="l">What happens</th><th>i</th><th>j</th><th>in dp</th></tr>
+    <tr><td><b>Insert</b> s2[j]</td><td>adds a char to s1 that matches s2's last char</td><td>stays</td><td><b>j−1</b></td><td>LEFT</td></tr>
+    <tr><td><b>Delete</b> s1[i]</td><td>removes s1's last char</td><td><b>i−1</b></td><td>stays</td><td>ABOVE</td></tr>
+    <tr><td><b>Replace</b></td><td>fixes s1's last char to match s2's</td><td><b>i−1</b></td><td><b>j−1</b></td><td>DIAGONAL</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">Insert finishes one char of <b>s2</b>, delete removes one char of <b>s1</b>, replace handles one of each.</p>
+
+  <h3>1 · Recursion</h3>
+<pre><span class="k">class</span> <span class="t">Solution</span> {
+    <span class="k">private</span>:
+    <span class="c">// f(i, j) = min ops to turn s1[0..i] into s2[0..j]</span>
+    <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">string</span>&amp; s1, <span class="t">string</span>&amp; s2){
+        <span class="k">if</span>(i&lt;<span class="n">0</span>) <span class="k">return</span> j+<span class="n">1</span>;                          <span class="c">// s1 empty → insert all j+1 chars of s2</span>
+        <span class="k">if</span>(j&lt;<span class="n">0</span>) <span class="k">return</span> i+<span class="n">1</span>;                          <span class="c">// s2 empty → delete all i+1 chars of s1</span>
+
+        <span class="k">if</span>(s1[i]==s2[j]){
+            <span class="k">return</span> <span class="f">f</span>(i-<span class="n">1</span>,j-<span class="n">1</span>,s1,s2);                 <span class="c">// match → free, move both</span>
+        }
+        <span class="t">int</span> ins=<span class="f">f</span>(i,j-<span class="n">1</span>,s1,s2);                      <span class="c">// insert s2[j] → j moves</span>
+        <span class="t">int</span> del=<span class="f">f</span>(i-<span class="n">1</span>,j,s1,s2);                      <span class="c">// delete s1[i] → i moves</span>
+        <span class="t">int</span> rep=<span class="f">f</span>(i-<span class="n">1</span>,j-<span class="n">1</span>,s1,s2);                    <span class="c">// replace → both move</span>
+        <span class="k">return</span> <span class="n">1</span>+<span class="f">min</span>({ins,del,rep});
+    }
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">minDistance</span>(<span class="t">string</span> word1, <span class="t">string</span> word2) {
+        <span class="k">return</span> <span class="f">f</span>(word1.<span class="f">size</span>()-<span class="n">1</span>,word2.<span class="f">size</span>()-<span class="n">1</span>,word1,word2);
+    }
+};</pre>
+
+  <h3>3 · Tabulation · O(n·m)</h3>
+<pre><span class="c">// RECURSION: i goes n-1 → 0, j goes m-1 → 0, base at -1</span>
+<span class="c">// TABULATION: i goes 1 → n, j goes 1 → m, +1 shift (first i chars of s1, first j of s2)</span>
+<span class="c">// BASE CASE: f(-1, j) = j+1 becomes row 0:    dp[0][j] = j  (insert j chars)</span>
+<span class="c">//            f(i, -1) = i+1 becomes column 0: dp[i][0] = i  (delete i chars)</span>
+
+<span class="k">class</span> <span class="t">Solution</span> {
+<span class="k">public</span>:
+    <span class="t">int</span> <span class="f">minDistance</span>(<span class="t">string</span> s1, <span class="t">string</span> s2) {
+        <span class="t">int</span> n=s1.<span class="f">size</span>(), m=s2.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;dp(n+<span class="n">1</span>,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;(m+<span class="n">1</span>,<span class="n">0</span>));
+
+        <span class="k">for</span>(<span class="t">int</span> j=<span class="n">0</span>;j&lt;=m;j++) dp[<span class="n">0</span>][j]=j;            <span class="c">// empty s1 → insert j chars</span>
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;=n;i++) dp[i][<span class="n">0</span>]=i;            <span class="c">// empty s2 → delete i chars</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">1</span>;i&lt;=n;i++){
+            <span class="k">for</span>(<span class="t">int</span> j=<span class="n">1</span>;j&lt;=m;j++){
+                <span class="k">if</span>(s1[i-<span class="n">1</span>]==s2[j-<span class="n">1</span>]){
+                    dp[i][j]=dp[i-<span class="n">1</span>][j-<span class="n">1</span>];           <span class="c">// match → diagonal, free</span>
+                }
+                <span class="k">else</span>{
+                    dp[i][j]=<span class="n">1</span>+<span class="f">min</span>({dp[i][j-<span class="n">1</span>],      <span class="c">// insert  → LEFT</span>
+                                    dp[i-<span class="n">1</span>][j],      <span class="c">// delete  → ABOVE</span>
+                                    dp[i-<span class="n">1</span>][j-<span class="n">1</span>]});  <span class="c">// replace → DIAGONAL</span>
+                }
+            }
+        }
+        <span class="k">return</span> dp[n][m];
+    }
+};
+<span class="c">// Time O(n·m) · Space O(n·m)</span></pre>
+
+  <table>
+    <tr><th></th><th>LCS</th><th>Edit Distance</th></tr>
+    <tr><td>on a match</td><td><b>1 +</b> diagonal</td><td>diagonal (<b>free</b>)</td></tr>
+    <tr><td>on a mismatch</td><td><b>max</b>(above, left)</td><td><b>1 + min</b>(left, above, diagonal)</td></tr>
+    <tr><td>base row / column</td><td>0</td><td>i or j</td></tr>
+  </table>
+
+  <p style="font-size:13px;margin-top:8px"><b>Sister problems:</b> 583 Delete Operation (only deletes → n + m − 2·LCS) · 44 Wildcard Matching · 10 Regular Expression Matching (harder).</p>
+
+  <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
+</div>
+
 </body>
 </html>
