@@ -891,6 +891,59 @@
 <span class="f">reverse</span>(ans.begin(),ans.end());              <span class="c">// collected backwards → flip</span></pre>
   <p style="font-size:13px;margin-top:6px">Match → take the char, go diagonal. Else → move to the bigger of up / left. "abcde"/"ace": e (match) → up → c (match) → up → a (match) → "eca" → reverse → <b>"ace"</b>.</p>
 
+  
+  <h3>LCS Sister Problems</h3>
+  <table>
+    <tr><th>Problem</th><th class="l">Trick</th><th class="l">Formula / change</th></tr>
+    <tr><td>Longest Common Substring</td><td class="l">continuous → streak breaks on mismatch</td><td class="l">match → 1 + dp[i−1][j−1], <b>mismatch → 0</b>, answer = max over table</td></tr>
+    <tr><td>516 Longest Palindromic Subsequence</td><td class="l">s2 = reverse(s1)</td><td class="l">LCS(s, reverse(s))</td></tr>
+    <tr><td>1312 Min insertions → palindrome</td><td class="l">one string; keep the palindromic part</td><td class="l">n − LPS(s)</td></tr>
+    <tr><td>583 Min insert + delete A → B</td><td class="l">two strings</td><td class="l">(n − LCS) + (m − LCS) = n + m − 2·LCS</td></tr>
+    <tr><td>1092 Shortest Common Supersequence</td><td class="l">both strings, LCS chars once</td><td class="l">length n + m − LCS; print = walk back adding every char</td></tr>
+    <tr><td>115 Distinct Subsequences</td><td class="l">count ways t appears in s</td><td class="l">match → f(i−1, j−1) + f(i−1, j), else f(i−1, j)</td></tr>
+    <tr><td>72 Edit Distance</td><td class="l">insert / delete / replace</td><td class="l">1 + min(3 options)</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">⚠️ Min insertions to make a <b>palindrome</b> (n − LPS) ≠ convert <b>A → B</b> (n + m − 2·LCS). ⚠️ Longest Palindromic <b>Substring</b> (5) is NOT LCS(s, reverse s) → use expand around centre.</p>
+
+  <h3>Longest Common Substring</h3>
+<pre>int longestCommonSubstr(string s1, string s2) {
+    int n=s1.size(), m=s2.size(), ans=0;
+    vector&lt;vector&lt;int&gt;&gt;dp(n+1,vector&lt;int&gt;(m+1,0));
+    for(int i=1;i&lt;=n;i++){
+        for(int j=1;j&lt;=m;j++){
+            if(s1[i-1]==s2[j-1]){
+                dp[i][j]=1+dp[i-1][j-1];         // streak continues
+                ans=max(ans,dp[i][j]);           // best streak anywhere
+            }
+            else{
+                dp[i][j]=0;                      // streak breaks → 0 (NOT max)
+            }
+        }
+    }
+    return ans;
+}</pre>
+
+  <h3>Printing Shortest Common Supersequence</h3>
+  <p style="font-size:13px">Supersequence = shortest string that has <b>both</b> s1 and s2 inside it as subsequences. Write the LCS chars once, and slot every other char of both strings around them in order. "brute" + "groot": LCS "rt" → length 5 + 5 − 2 = 8, e.g. "bgruoote".</p>
+<pre>// after filling the LCS table dp:
+string ans=&quot;&quot;;
+int i=n, j=m;
+while(i&gt;0 &amp;&amp; j&gt;0){
+    if(s1[i-1]==s2[j-1]){                 // common char → add ONCE, go diagonal
+        ans+=s1[i-1]; i--; j--;
+    }
+    else if(dp[i-1][j]&gt;dp[i][j-1]){       // came from above → s1[i-1] is extra, add it
+        ans+=s1[i-1]; i--;
+    }
+    else{                                 // came from left → s2[j-1] is extra, add it
+        ans+=s2[j-1]; j--;
+    }
+}
+while(i&gt;0){ ans+=s1[i-1]; i--; }          // leftovers of s1
+while(j&gt;0){ ans+=s2[j-1]; j--; }          // leftovers of s2
+reverse(ans.begin(),ans.end());</pre>
+  <p style="font-size:13px;margin-top:6px">vs printing LCS: LCS adds a char only on a match; SCS adds a char at <b>every</b> step + the leftovers.</p>
+
   <div class="rev">Revise: 6 Dec · 12 Dec · 4 Jan</div>
 </div>
 
