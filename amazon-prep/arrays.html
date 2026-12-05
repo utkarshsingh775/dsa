@@ -380,5 +380,41 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<!-- ===================== A8 ===================== -->
+<div class="day newq">Sun, 6 Dec 2026 · A8</div>
+
+<div class="q">
+  <h2>238. Product of Array Except Self <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Prefix × suffix product</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/product-of-array-except-self/">leetcode.com/problems/product-of-array-except-self</a></div>
+  <p>For each i, product of all other elements. No division, O(n). [1,2,3,4] → [24,12,8,6].</p>
+
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Everything except i = (product of everything on its left) × (product of everything on its right). One pass from the left, one from the right, multiplying into the same ans array.</b></p>
+    <p style="margin:6px 0 0">Store first, then include: ans[i] *= curr comes before curr *= nums[i], so nums[i] never multiplies itself.</p>
+  </div>
+
+  <h3>My code · Time O(n) · Space O(1) extra</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">productExceptSelf</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+    <span class="t">int</span> n=nums.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt;ans(n,<span class="n">1</span>);
+    <span class="t">int</span> curr=<span class="n">1</span>;
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) {          <span class="c">// left products</span>
+        ans[i] *= curr;
+        curr *= nums[i];
+    }
+    curr = <span class="n">1</span>;
+    <span class="k">for</span>(<span class="t">int</span> i = n - <span class="n">1</span>; i &gt;= <span class="n">0</span>; i--) {     <span class="c">// multiply in right products</span>
+        ans[i] *= curr;
+        curr *= nums[i];
+    }
+    <span class="k">return</span> ans;
+}</pre>
+
+  <h3>Dry run [1,2,3,4]</h3>
+  <p style="font-size:13px">After pass 1 (left products): <b>[1, 1, 2, 6]</b><br>After pass 2 (× right products 24, 12, 4, 1): <b>[24, 12, 8, 6]</b></p>
+
+  <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
