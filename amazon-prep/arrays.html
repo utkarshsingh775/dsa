@@ -192,7 +192,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <p>Count continuous subarrays whose sum is exactly k. [1,2,3], k=3 → 2 ([1,2] and [3]). Negatives allowed, so no sliding window.</p>
 
   <div class="idea">💡 <b>Intuition</b>
-    <p style="margin:6px 0 0"><b>Sum of (i+1..j) = prefix[j] − prefix[i]. For it to be k, I need an earlier prefix equal to currentSum − k. So at each index, add how many times I've already seen currentSum − k, then store currentSum.</b></p>
+    <p style="margin:6px 0 0"><b>Compute the current prefix sum → check how many times (current − k) has appeared → add that frequency to ans → store current in the map.</b></p>
+    <p style="margin:6px 0 0"><b>Why current − k:</b> at every index I ask "which earlier prefix can I chop off from the beginning so the remaining part sums to k?" k = current − previous, so previous = current − k. For [1,2,3] the prefixes are 1, 3, 6. At 6, chop off prefix 3 → remaining [3] = k.</p>
     <p style="margin:6px 0 0">mp[0] = 1 at the start = the empty prefix, so subarrays starting at index 0 count. Check first, store after.</p>
   </div>
 
