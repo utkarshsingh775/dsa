@@ -1272,25 +1272,56 @@ reverse(ans.begin(),ans.end());</pre>
   <p style="font-size:13px;margin-top:6px">[10,9,2,5,3,7,101,18]: last = 6 (101) → parent 5 (7) → 3 (5) → 2 (2) → stop → reverse → <b>[2, 5, 7, 101]</b>.</p>
 
   <h3>Binary Search · O(n log n)</h3>
-  <p style="font-size:13px">temp[k] = smallest possible tail of an increasing subsequence of length k+1. A smaller tail is easier to extend. Bigger than all → append; else replace the first ≥ x (lower_bound, because strictly increasing). Answer = temp.size(). temp is <b>not</b> always a real LIS, only its length is right.</p>
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Keep a temp array, push the first element. For each next element: if it's bigger than temp.back(), push it (LIS grows). If it's smaller, find where it can go with lower_bound and replace that element. Answer = temp.size().</b></p>
+    <p style="margin:6px 0 0">temp[k] = smallest possible tail of an increasing subsequence of length k+1. A smaller tail is easier to extend. temp stays sorted → binary search works. The length only grows on a push; a replace just makes that length end smaller.</p>
+  </div>
 <pre><span class="k">class</span> <span class="t">Solution</span> {
 <span class="k">public</span>:
     <span class="t">int</span> <span class="f">lengthOfLIS</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
-        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;temp;                                 <span class="c">// temp[k] = smallest tail of length k+1</span>
-        <span class="k">for</span>(<span class="t">int</span> x:nums){
-            <span class="t">int</span> idx=<span class="f">lower_bound</span>(temp.begin(),temp.end(),x)-temp.begin();   <span class="c">// first value &gt;= x</span>
-            <span class="k">if</span>(idx==temp.<span class="f">size</span>()){
-                temp.<span class="f">push_back</span>(x);                       <span class="c">// bigger than all tails → LIS grows</span>
+        <span class="t">int</span> n=nums.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;temp;
+        temp.<span class="f">push_back</span>(nums[<span class="n">0</span>]);                     <span class="c">// start with the first element</span>
+
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">1</span>;i&lt;n;i++){
+            <span class="k">if</span>(nums[i]&gt;temp.<span class="f">back</span>()){                 <span class="c">// bigger than the last (largest) tail</span>
+                temp.<span class="f">push_back</span>(nums[i]);             <span class="c">// → LIS gets longer</span>
             }
             <span class="k">else</span>{
-                temp[idx]=x;                             <span class="c">// same length, smaller tail</span>
+                <span class="t">int</span> idx=<span class="f">lower_bound</span>(temp.<span class="f">begin</span>(),temp.<span class="f">end</span>(),nums[i])-temp.<span class="f">begin</span>();
+                temp[idx]=nums[i];                   <span class="c">// replace first element &gt;= nums[i]</span>
             }
         }
         <span class="k">return</span> temp.<span class="f">size</span>();
     }
 };
 <span class="c">// Time O(n log n) · Space O(n)</span></pre>
-  <p style="font-size:13px;margin-top:6px">[10] → [9] → [2] → [2,5] → [2,3] → [2,3,7] → [2,3,7,101] → [2,3,7,18] → 4</p>
+
+  <p style="margin:10px 0 2px"><b>Dry run · [10, 9, 2, 5, 3, 7, 101, 18]</b></p>
+  <table>
+    <tr><th>i</th><th>nums[i]</th><th>&gt; temp.back()?</th><th>action</th><th>lower_bound idx</th><th>temp after</th></tr>
+    <tr><td>start</td><td>10</td><td>–</td><td>push first</td><td>–</td><td>[10]</td></tr>
+    <tr><td>1</td><td>9</td><td>9 &gt; 10 ✗</td><td>replace</td><td>0</td><td>[9]</td></tr>
+    <tr><td>2</td><td>2</td><td>2 &gt; 9 ✗</td><td>replace</td><td>0</td><td>[2]</td></tr>
+    <tr><td>3</td><td>5</td><td>5 &gt; 2 ✓</td><td><b>push</b></td><td>–</td><td>[2, 5]</td></tr>
+    <tr><td>4</td><td>3</td><td>3 &gt; 5 ✗</td><td>replace</td><td>1</td><td>[2, 3]</td></tr>
+    <tr><td>5</td><td>7</td><td>7 &gt; 3 ✓</td><td><b>push</b></td><td>–</td><td>[2, 3, 7]</td></tr>
+    <tr><td>6</td><td>101</td><td>101 &gt; 7 ✓</td><td><b>push</b></td><td>–</td><td>[2, 3, 7, 101]</td></tr>
+    <tr><td>7</td><td>18</td><td>18 &gt; 101 ✗</td><td>replace</td><td>3</td><td>[2, 3, 7, 18]</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">return temp.size() = <b>4</b> ✅ · ⚠️ temp is not always a real LIS: [3, 4, 1] → [3] → [3, 4] → [1, 4] (1 comes after 4), but length 2 is right. To print, use parent[].</p>
+
+  <p style="margin:10px 0 2px"><b>lower_bound</b> = first position with value <b>≥ x</b> in a <b>sorted</b> range (binary search, O(log n)). <code>- temp.begin()</code> turns the iterator into an index; all smaller → returns end (index = size).</p>
+  <table>
+    <tr><th>x in [2, 3, 7, 101]</th><th>lower_bound (≥ x)</th><th>upper_bound (&gt; x)</th></tr>
+    <tr><td>1</td><td>0</td><td>0</td></tr>
+    <tr><td>3</td><td><b>1</b> (lands on 3)</td><td><b>2</b> (skips 3)</td></tr>
+    <tr><td>5</td><td>2</td><td>2</td></tr>
+    <tr><td>18</td><td>3</td><td>3</td></tr>
+    <tr><td>200</td><td>4 (end)</td><td>4 (end)</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:6px">LIS is <b>strictly</b> increasing → equal value must replace, not extend → lower_bound. (Non-decreasing → upper_bound.) Count of x = upper_bound − lower_bound.</p>
+
 
   <p style="font-size:13px;margin-top:8px"><b>Interview:</b> say f(i, prev) / the 1D dp first, then "for each length keep the smallest tail, it stays sorted → binary search → O(n log n)". <b>Sister problems:</b> 646 Pair Chain · 368 Largest Divisible Subset · 673 Number of LIS · 354 Russian Doll Envelopes · Longest Bitonic Subsequence.</p>
 
