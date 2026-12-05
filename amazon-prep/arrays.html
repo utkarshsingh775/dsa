@@ -49,6 +49,59 @@
 
 <div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Array / Subarray Notes</div>
 
+
+<div class="q" style="margin-bottom:30px">
+  <h2>🧰 STL cheat sheet for arrays</h2>
+  <p style="font-size:13px;color:#666">The handy C++ one-liners you keep needing. Every STL range is <b>[begin, end)</b>: add +1 to include the end index.</p>
+<pre>// ---------- SORT / REVERSE ----------
+sort(v.begin(), v.end());                      // ascending
+sort(v.begin(), v.end(), greater&lt;int&gt;());      // descending
+sort(v.begin(), v.end(), [](auto&amp; a, auto&amp; b){ return a[1] &lt; b[1]; });  // custom (e.g. by 2nd value)
+reverse(v.begin(), v.end());
+
+// ---------- MIN / MAX / SUM ----------
+int mx  = *max_element(v.begin(), v.end());
+int idx = max_element(v.begin(), v.end()) - v.begin();   // index of max
+int mn  = *min_element(v.begin(), v.end());
+long long s = accumulate(v.begin(), v.end(), 0LL);        // 0LL → no overflow
+int c = count(v.begin(), v.end(), x);                     // how many x
+
+// ---------- BINARY SEARCH (sorted only) ----------
+int lb = lower_bound(v.begin(), v.end(), x) - v.begin();  // first &gt;= x
+int ub = upper_bound(v.begin(), v.end(), x) - v.begin();  // first &gt;  x
+bool ok = binary_search(v.begin(), v.end(), x);
+int freq = ub - lb;                                       // count of x
+
+// ---------- SUBARRAY / COPY / FILL ----------
+vector&lt;int&gt; sub(v.begin()+l, v.begin()+r+1);   // v[l..r] (end is exclusive → +1)
+fill(v.begin(), v.end(), 0);
+iota(v.begin(), v.end(), 0);                   // 0,1,2,...
+vector&lt;int&gt; pre(n+1,0); for(int i=0;i&lt;n;i++) pre[i+1]=pre[i]+v[i];   // prefix sum: sum(l..r) = pre[r+1]-pre[l]
+
+// ---------- DUPLICATES / PERMUTATIONS ----------
+sort(v.begin(), v.end());
+v.erase(unique(v.begin(), v.end()), v.end());  // remove duplicates
+next_permutation(v.begin(), v.end());          // next lexicographic order (false if last)
+
+// ---------- HASHING ----------
+unordered_map&lt;int,int&gt; mp;  mp[x]++;           // frequency
+if(mp.count(x)) ...                            // exists?
+unordered_set&lt;int&gt; st(v.begin(), v.end());     // unique values, O(1) lookup
+for(auto&amp; [key, val] : mp) ...                 // C++17 loop over map
+
+// ---------- HEAPS ----------
+priority_queue&lt;int&gt; maxH;                                  // max-heap
+priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; minH;       // min-heap
+priority_queue&lt;pair&lt;int,int&gt;, vector&lt;pair&lt;int,int&gt;&gt;, greater&lt;&gt;&gt; pq;  // min by first
+
+// ---------- MISC ----------
+INT_MAX, INT_MIN, LLONG_MAX, 1e9                // INF (use 1e9 when you add to it)
+__gcd(a, b) / gcd(a, b);  lcm(a, b);            // C++17 &lt;numeric&gt;
+swap(a, b);  max({a, b, c});  min({a, b, c});
+string t = s.substr(pos, len);  to_string(x);  stoi(s);
+auto [a, b] = pr;                               // unpack a pair</pre>
+</div>
+
 <!-- ===================== A1 ===================== -->
 <div class="day newq">Sat, 5 Dec 2026 · A1</div>
 
