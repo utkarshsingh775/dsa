@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD #10 · BookMyShow (Movie Ticket Booking)</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#fff; --text:#1f1e1c; --muted:#6b6963; --line:#e4e1d8;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FCEBEB; --purple:#534AB7; --purple-bg:#EEEDFE;
+    --code-bg:#1e1e24; --code-text:#e6e6e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17171a; --card:#202024; --text:#ecebe6; --muted:#a3a19a; --line:#34343a;
+      --blue:#B5D4F4; --blue-bg:#0C2F52; --green:#C0DD97; --green-bg:#203A0A;
+      --red:#F7C1C1; --red-bg:#4a1a1a; --purple:#CECBF6; --purple-bg:#2b2850; --code-bg:#111114;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 6px}
+  .muted{color:var(--muted)}
+  .summary{background:var(--purple-bg);border-left:4px solid var(--purple);padding:12px 16px;margin:18px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:14px}
+
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:680px){.flows{grid-template-columns:1fr}}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .flow h3{margin:0 0 12px}
+  .step{background:var(--blue-bg);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .q{background:var(--card);border:1.5px dashed var(--muted);border-radius:8px;padding:8px 12px;font-size:14px;text-align:center;font-weight:600}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1.3}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .branch .lbl{font-size:12px;text-align:center;color:var(--muted)}
+  .no{background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .done{background:var(--green-bg);color:var(--green);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center;font-weight:600}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+  .order ol{margin:6px 0;padding-left:22px}
+
+  .stephead{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .stephead h3{margin:0}
+  .why{font-size:14px;color:var(--muted);margin:2px 0 6px 40px}
+
+  pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font:13.5px/1.6 Consolas,Menlo,monospace;margin:8px 0}
+  .cm{color:#8fbf7f;font-style:italic}.st{color:#c3e88d}.ty{color:#82aaff}.nu{color:#f78c6c}
+  .outlbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  pre.out{background:#0d1117;color:#9fe1cb}
+  .kw{color:#c792ea}
+
+  .tt{font-size:15px;font-weight:600;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin:4px 0 6px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;font-family:Consolas,Menlo,monospace}
+  th{background:var(--purple-bg);color:var(--purple)}
+  .note{font-size:14px;color:var(--muted);margin:2px 0 12px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;font-weight:600}
+  .say{background:var(--green-bg);border-left:4px solid var(--green);padding:12px 16px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>BookMyShow (Movie Ticket Booking) · LLD</h1>
+<p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan</p>
+
+<div class="summary"><b>The question:</b> "Design a movie ticket booking system like BookMyShow. Users pick a show, choose seats and pay. Two users must never book the same seat, and seats someone picked but didn't pay for must free up again."<br><br>
+<b>In one line:</b> booking is <b>two steps</b>. First, pick seats: lock them all-or-nothing for 5 minutes (temporary hold). Second, pay: confirm only if you still hold every seat, then mark them BOOKED. Seat status lives on the <b>Show</b> (show_seat), not on the screen.</div>
+
+<!-- ======================= 1. FLOW ======================= -->
+<h2>1. Flow</h2>
+<div class="flows">
+<div class="flow">
+<h3>Pick seats → <code>createBooking(user, show, [A1, A2])</code></h3>
+
+<div class="step">Utkarsh selects A1, A2 for Dune 3, 7 PM</div>
+<div class="arrow">↓</div>
+<div class="q">Check ALL seats: each one free, or its lock expired?</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">Any No</div><div class="no">Reject, lock nothing<br><span style="font-size:12px">"seats not available"</span></div></div>
+  <div><div class="lbl">All Yes</div><div class="step">Lock ALL: status = LOCKED, lockedBy = Utkarsh, lockedUntil = now + 5 min</div></div>
+</div>
+<div class="arrow">↓</div>
+<div class="done">Create Booking BK1 = PENDING, go to payment page</div>
+</div><div class="flow">
+<h3>Pay → <code>confirmBooking(BK1)</code></h3>
+
+<div class="step">Payment page submits</div>
+<div class="arrow">↓</div>
+<div class="q">Is every seat still locked by ME and not expired?</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">No</div><div class="no">EXPIRED, "choose seats again"<br><span style="font-size:12px">don't take money</span></div></div>
+  <div><div class="lbl">Yes</div><div class="q">Payment OK?</div></div>
+</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">No</div><div class="no">Stop, lock stays until it times out</div></div>
+  <div><div class="lbl">Yes</div><div class="done">Seats = BOOKED, Booking = CONFIRMED</div></div>
+</div>
+</div>
+</div>
+<p class="muted" style="font-size:14px">The core problem is concurrency: a hundred people clicking A1 at 7 PM. The lock is a short hold that expires by itself, so an abandoned payment page never blocks a seat forever, and checking all seats before locking any means you never hold half of what you asked for.</p>
+
+<!-- ======================= 2. INTERVIEW CODE ======================= -->
+<h2>2. Code to write in the interview</h2>
+<p class="muted">Write it top to bottom: enums → Seat + Show → Booking → SeatLockProvider + PaymentService interfaces → BookingService fields → <code>createBooking()</code> → <code>confirmBooking()</code>. Say Movie / Theatre / Screen exist; don't code them.</p>
+<pre class="java" id="interview"></pre>
+
+<div class="say"><b>Say this when you finish:</b> "The hard part is double-booking, so it's two-phase: a temporary lock with a 5-minute TTL, then confirmation that re-checks I still own the lock. Locking is all-or-nothing: check every seat, then lock every seat, inside one synchronized block. In production that's one SQL transaction with a conditional UPDATE, or Redis SET NX EX, so it works across servers. Expired locks need no cleanup job, because lockedUntil is checked lazily. Payment and lock store are interfaces, so Redis or a new payment gateway is a new class."</div>
+
+<!-- ======================= 3. TABLES ======================= -->
+<h2>3. Database tables</h2>
+<p class="muted">The seat timeline matches the demo output, followed by the database tables. <b>show_seat</b> is the table interviewers want you to get right.</p>
+<div class="tt">Table: seat status over time (lock = 5 min)</div>
+<table>
+<tr><th>Time</th><th>Event</th><th>A1</th><th>A2</th><th>A3</th><th>A4</th></tr>
+<tr><td>t=0</td><td style='font-family:inherit'>Utkarsh locks A1, A2</td><td>LOCKED (U)</td><td>LOCKED (U)</td><td>AVAILABLE</td><td>AVAILABLE</td></tr>
+<tr><td>t=1</td><td style='font-family:inherit'>Riya tries A2, A3 → rejected, nothing locked</td><td>LOCKED (U)</td><td>LOCKED (U)</td><td>AVAILABLE</td><td>AVAILABLE</td></tr>
+<tr><td>t=1–2</td><td style='font-family:inherit'>Riya locks A3, A4 and pays</td><td>LOCKED (U)</td><td>LOCKED (U)</td><td>BOOKED</td><td>BOOKED</td></tr>
+<tr><td>t=5</td><td style='font-family:inherit'>Utkarsh's lock times out</td><td>free</td><td>free</td><td>BOOKED</td><td>BOOKED</td></tr>
+<tr><td>t=6</td><td style='font-family:inherit'>Utkarsh pays → BK1 EXPIRED, no money taken</td><td>free</td><td>free</td><td>BOOKED</td><td>BOOKED</td></tr>
+<tr><td>t=7–8</td><td style='font-family:inherit'>Aman locks A1 and pays</td><td>BOOKED</td><td>free</td><td>BOOKED</td><td>BOOKED</td></tr>
+</table>
+<p class="note">Note the t=1 row: A3 was free but did NOT get locked, because A2 failed. All-or-nothing stops half-bookings.</p>
+<div class="tt">Table: movie</div>
+<table>
+<tr><th>movie_id (PK)</th><th>title</th><th>duration_min</th></tr>
+<tr><td>M1</td><td>Dune 3</td><td>165</td></tr>
+</table>
+<div class="tt">Table: show</div>
+<table>
+<tr><th>show_id (PK)</th><th>movie_id (FK)</th><th>screen_id</th><th>start_time</th></tr>
+<tr><td>S1</td><td>M1</td><td>SCR-2</td><td>7 PM</td></tr>
+</table>
+<div class="tt">Table: show_seat (the important one)</div>
+<table>
+<tr><th>show_id (FK)</th><th>seat_id</th><th>price</th><th>status</th><th>locked_by</th><th>locked_until</th><th>booking_id</th></tr>
+<tr><td>S1</td><td>A1</td><td>200</td><td>BOOKED</td><td>NULL</td><td>NULL</td><td>BK3</td></tr>
+<tr><td>S1</td><td>A2</td><td>200</td><td>AVAILABLE</td><td>NULL</td><td>NULL</td><td>NULL</td></tr>
+<tr><td>S1</td><td>A3</td><td>200</td><td>BOOKED</td><td>NULL</td><td>NULL</td><td>BK2</td></tr>
+<tr><td>S1</td><td>A4</td><td>200</td><td>BOOKED</td><td>NULL</td><td>NULL</td><td>BK2</td></tr>
+</table>
+<p class="note">Primary key (show_id, seat_id). Locking in SQL: <code>UPDATE show_seat SET status='LOCKED', locked_by=?, locked_until=now()+5min WHERE show_id=? AND seat_id IN (?) AND (status='AVAILABLE' OR locked_until &lt; now())</code> in one transaction: if updated rows ≠ seats asked for, roll back. Or Redis <code>SET seat:S1:A1 user NX EX 300</code>.</p>
+<div class="tt">Table: booking</div>
+<table>
+<tr><th>booking_id (PK)</th><th>user_id</th><th>show_id (FK)</th><th>amount</th><th>status</th></tr>
+<tr><td>BK1</td><td>Utkarsh</td><td>S1</td><td>400</td><td>EXPIRED</td></tr>
+<tr><td>BK2</td><td>Riya</td><td>S1</td><td>400</td><td>CONFIRMED</td></tr>
+<tr><td>BK3</td><td>Aman</td><td>S1</td><td>200</td><td>CONFIRMED</td></tr>
+</table>
+
+<!-- ======================= 4. COMPLETE CODE ======================= -->
+<h2>4. Complete code</h2>
+<details>
+<summary>Show complete runnable code (BookMyShowDemo.java) with input and output</summary>
+<pre class="java" id="full"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">t=0  Utkarsh picks A1, A2
+  Seats: A1=LOCKED(Utkarsh)  A2=LOCKED(Utkarsh)  A3=AVAILABLE  A4=AVAILABLE  
+t=1  Riya picks A2, A3 (A2 is locked)
+  Riya: seats [A2, A3] not available
+t=1  Riya picks A3, A4 and pays at t=2
+  Riya paid Rs 400
+  Seats: A1=LOCKED(Utkarsh)  A2=LOCKED(Utkarsh)  A3=BOOKED  A4=BOOKED  
+t=6  Utkarsh tries to pay (lock ended at t=5)
+  BK1: lock expired, please choose seats again
+t=7  Aman picks A1 (old lock expired, so it's free)
+  Aman paid Rs 200
+  Seats: A1=BOOKED  A2=AVAILABLE(lock expired)  A3=BOOKED  A4=BOOKED  
+  BK1=EXPIRED, BK2=CONFIRMED, BK3=CONFIRMED</pre>
+</details>
+
+</div>
+
+<script type="text/plain" id="src-interview">// 1. Enums
+enum SeatStatus { AVAILABLE, LOCKED, BOOKED }
+enum BookingStatus { PENDING, CONFIRMED, EXPIRED }
+
+// 2. Entities (Movie, Theatre, Screen are plain data, mention them, don't code them)
+class Seat {
+    String id;                  // "A1"
+    int price;                  // 200
+    SeatStatus status;          // AVAILABLE
+    String lockedBy;            // "Utkarsh"
+    long lockedUntil;           // now + 5 min
+}
+
+class Show {
+    String id;                  // "S1"
+    Movie movie;                // Dune 3
+    String time;                // "7 PM"
+    Map<String, Seat> seats;    // seat status is PER SHOW, not per screen
+}
+
+// 3. Booking
+class Booking {
+    String id;                  // "BK1"
+    String userId;
+    Show show;
+    List<Seat> seats;           // [A1, A2]
+    int amount;                 // 400
+    BookingStatus status = BookingStatus.PENDING;
+}
+
+// 4. Interfaces: lock store and payment are swappable (in-memory now, Redis later)
+interface SeatLockProvider {
+    boolean lock(Show show, List<String> seatIds, String userId, long now);   // all or nothing
+    boolean isLockedBy(Seat seat, String userId, long now);
+}
+interface PaymentService { boolean pay(String userId, int amount); }
+
+// 5. BookingService: the boss
+class BookingService {
+    SeatLockProvider lockProvider;              // injected
+    PaymentService payment;                     // injected
+    Map<String, Booking> bookings;
+
+    // 6. step 1: choose seats -> hold them for 5 minutes
+    Booking createBooking(String userId, Show show, List<String> seatIds, long now) {
+        if (!lockProvider.lock(show, seatIds, userId, now))           // A2 held by someone -> fail
+            throw new RuntimeException("Seats not available");
+        Booking b = new Booking(newId(), userId, show, seatsOf(show, seatIds));   // PENDING
+        bookings.put(b.id, b);
+        return b;
+    }
+
+    // 7. step 2: pay -> confirm only if I still hold every seat
+    synchronized Booking confirmBooking(String bookingId, long now) {
+        Booking b = bookings.get(bookingId);
+        for (Seat s : b.seats) {
+            if (!lockProvider.isLockedBy(s, b.userId, now)) {         // paid too late
+                b.status = BookingStatus.EXPIRED;
+                throw new RuntimeException("Lock expired");
+            }
+        }
+        if (!payment.pay(b.userId, b.amount)) throw new RuntimeException("Payment failed");
+        for (Seat s : b.seats) s.status = SeatStatus.BOOKED;
+        b.status = BookingStatus.CONFIRMED;
+        return b;
+    }
+}
+
+// lock(): synchronized; first loop CHECKS every seat, second loop LOCKS every seat</script>
+<script type="text/plain" id="src-full">import java.util.*;
+
+// 1. Enums
+enum SeatStatus { AVAILABLE, LOCKED, BOOKED }
+enum BookingStatus { PENDING, CONFIRMED, EXPIRED }
+
+// 2. Movie, Seat, Show
+class Movie {
+    String id;
+    String title;
+
+    Movie(String id, String title) {
+        this.id = id;
+        this.title = title;
+    }
+}
+
+class Seat {
+    String id;
+    int price;
+    SeatStatus status = SeatStatus.AVAILABLE;
+    String lockedBy;
+    long lockedUntil;
+
+    Seat(String id, int price) {
+        this.id = id;
+        this.price = price;
+    }
+}
+
+class Show {
+    String id;
+    Movie movie;
+    String screen;
+    String time;
+    Map<String, Seat> seats = new LinkedHashMap<>();
+
+    Show(String id, Movie movie, String screen, String time) {
+        this.id = id;
+        this.movie = movie;
+        this.screen = screen;
+        this.time = time;
+    }
+}
+
+// 3. Booking
+class Booking {
+    String id;
+    String userId;
+    Show show;
+    List<Seat> seats;
+    int amount;
+    BookingStatus status = BookingStatus.PENDING;
+
+    Booking(String id, String userId, Show show, List<Seat> seats) {
+        this.id = id;
+        this.userId = userId;
+        this.show = show;
+        this.seats = seats;
+        for (Seat s : seats) {
+            amount += s.price;
+        }
+    }
+}
+
+// 4. Interfaces
+interface SeatLockProvider {
+    boolean lock(Show show, List<String> seatIds, String userId, long now);
+    boolean isLockedBy(Seat seat, String userId, long now);
+}
+
+interface PaymentService {
+    boolean pay(String userId, int amount);
+}
+
+// 5. In-memory lock with timeout (Redis SETNX + TTL in production)
+class InMemorySeatLock implements SeatLockProvider {
+    long ttlMs;
+
+    InMemorySeatLock(long ttlMs) {
+        this.ttlMs = ttlMs;
+    }
+
+    public synchronized boolean lock(Show show, List<String> seatIds, String userId, long now) {
+        // check ALL first, then lock ALL (no half-locked bookings)
+        for (String id : seatIds) {
+            Seat s = show.seats.get(id);
+            if (s == null || s.status == SeatStatus.BOOKED) {
+                return false;
+            }
+            if (s.status == SeatStatus.LOCKED && now < s.lockedUntil && !s.lockedBy.equals(userId)) {
+                return false; // someone else holds a live lock
+            }
+        }
+        for (String id : seatIds) {
+            Seat s = show.seats.get(id);
+            s.status = SeatStatus.LOCKED;
+            s.lockedBy = userId;
+            s.lockedUntil = now + ttlMs;
+        }
+        return true;
+    }
+
+    public synchronized boolean isLockedBy(Seat s, String userId, long now) {
+        return s.status == SeatStatus.LOCKED && userId.equals(s.lockedBy) && now < s.lockedUntil;
+    }
+}
+
+class UpiPayment implements PaymentService {
+    public boolean pay(String userId, int amount) {
+        System.out.println("  " + userId + " paid Rs " + amount);
+        return true;
+    }
+}
+
+// 6. BookingService: the boss
+class BookingService {
+    SeatLockProvider lockProvider;
+    PaymentService payment;
+    Map<String, Booking> bookings = new HashMap<>();
+    int counter = 0;
+
+    BookingService(SeatLockProvider lockProvider, PaymentService payment) {
+        this.lockProvider = lockProvider;
+        this.payment = payment;
+    }
+
+    // 7. step 1: choose seats -> lock them for 5 min
+    Booking createBooking(String userId, Show show, List<String> seatIds, long now) {
+        if (!lockProvider.lock(show, seatIds, userId, now)) {
+            throw new RuntimeException(userId + ": seats " + seatIds + " not available");
+        }
+        List<Seat> seats = new ArrayList<>();
+        for (String id : seatIds) {
+            seats.add(show.seats.get(id));
+        }
+        counter++;
+        Booking b = new Booking("BK" + counter, userId, show, seats);
+        bookings.put(b.id, b);
+        return b;
+    }
+
+    // 8. step 2: pay -> confirm only if the lock is still ours
+    synchronized Booking confirmBooking(String bookingId, long now) {
+        Booking b = bookings.get(bookingId);
+        for (Seat s : b.seats) {
+            if (!lockProvider.isLockedBy(s, b.userId, now)) {
+                b.status = BookingStatus.EXPIRED;
+                throw new RuntimeException(b.id + ": lock expired, please choose seats again");
+            }
+        }
+        if (!payment.pay(b.userId, b.amount)) {
+            throw new RuntimeException("Payment failed");
+        }
+        for (Seat s : b.seats) {
+            s.status = SeatStatus.BOOKED;
+        }
+        b.status = BookingStatus.CONFIRMED;
+        return b;
+    }
+}
+
+// Demo: input + output (time in minutes, lock = 5 min)
+public class BookMyShowDemo {
+    static void print(Show show, long now) {
+        StringBuilder sb = new StringBuilder("  Seats: ");
+        for (Seat s : show.seats.values()) {
+            if (s.status == SeatStatus.LOCKED && now >= s.lockedUntil) {
+                sb.append(s.id).append("=AVAILABLE(lock expired)");
+            } else {
+                sb.append(s.id).append("=").append(s.status);
+                if (s.status == SeatStatus.LOCKED) {
+                    sb.append("(").append(s.lockedBy).append(")");
+                }
+            }
+            sb.append("  ");
+        }
+        System.out.println(sb);
+    }
+
+    public static void main(String[] args) {
+        long MIN = 60_000;
+        Show show = new Show("S1", new Movie("M1", "Dune 3"), "Screen 2", "7 PM");
+        for (String id : new String[]{"A1", "A2", "A3", "A4"}) {
+            show.seats.put(id, new Seat(id, 200));
+        }
+        BookingService service = new BookingService(new InMemorySeatLock(5 * MIN), new UpiPayment());
+
+        System.out.println("t=0  Utkarsh picks A1, A2");
+        Booking b1 = service.createBooking("Utkarsh", show, Arrays.asList("A1", "A2"), 0);
+        print(show, 0);
+
+        System.out.println("t=1  Riya picks A2, A3 (A2 is locked)");
+        try {
+            service.createBooking("Riya", show, Arrays.asList("A2", "A3"), 1 * MIN);
+        } catch (RuntimeException e) {
+            System.out.println("  " + e.getMessage());
+        }
+
+        System.out.println("t=1  Riya picks A3, A4 and pays at t=2");
+        Booking b2 = service.createBooking("Riya", show, Arrays.asList("A3", "A4"), 1 * MIN);
+        service.confirmBooking(b2.id, 2 * MIN);
+        print(show, 2 * MIN);
+
+        System.out.println("t=6  Utkarsh tries to pay (lock ended at t=5)");
+        try {
+            service.confirmBooking(b1.id, 6 * MIN);
+        } catch (RuntimeException e) {
+            System.out.println("  " + e.getMessage());
+        }
+
+        System.out.println("t=7  Aman picks A1 (old lock expired, so it's free)");
+        Booking b3 = service.createBooking("Aman", show, Arrays.asList("A1"), 7 * MIN);
+        service.confirmBooking(b3.id, 8 * MIN);
+        print(show, 8 * MIN);
+        System.out.println("  " + b1.id + "=" + b1.status + ", " + b2.id + "=" + b2.status + ", " + b3.id + "=" + b3.status);
+    }
+}
+</script>
+<script>
+function hl(src) {
+  var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays|SeatStatus|BookingStatus|Movie|Seat|Show|Booking|SeatLockProvider|PaymentService|InMemorySeatLock|UpiPayment|BookingService|BookMyShowDemo|LinkedHashMap|StringBuilder)\b/g;
+  return src.split('\n').map(function(line) {
+    var i = line.search(/\/\/|\/\*/), code = line, cm = '';
+    if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
+    var parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    var h = parts.map(function(p, k) {
+      if (k % 2) return '<span class="st">' + esc(p) + '</span>';
+      return esc(p).replace(kw, '<span class="kw">$1</span>').replace(ty, '<span class="ty">$1</span>');
+    }).join('');
+    if (cm) h += '<span class="cm">' + esc(cm) + '</span>';
+    return h;
+  }).join('\n');
+}
+document.getElementById('interview').innerHTML = hl(document.getElementById('src-interview').textContent);
+document.getElementById('full').innerHTML = hl(document.getElementById('src-full').textContent);
+</script>
+</body>
+</html>

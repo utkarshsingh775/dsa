@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD #8 · Rate Limiter</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#fff; --text:#1f1e1c; --muted:#6b6963; --line:#e4e1d8;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FCEBEB; --purple:#534AB7; --purple-bg:#EEEDFE;
+    --code-bg:#1e1e24; --code-text:#e6e6e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17171a; --card:#202024; --text:#ecebe6; --muted:#a3a19a; --line:#34343a;
+      --blue:#B5D4F4; --blue-bg:#0C2F52; --green:#C0DD97; --green-bg:#203A0A;
+      --red:#F7C1C1; --red-bg:#4a1a1a; --purple:#CECBF6; --purple-bg:#2b2850; --code-bg:#111114;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 6px}
+  .muted{color:var(--muted)}
+  .summary{background:var(--purple-bg);border-left:4px solid var(--purple);padding:12px 16px;margin:18px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:14px}
+
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:680px){.flows{grid-template-columns:1fr}}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .flow h3{margin:0 0 12px}
+  .step{background:var(--blue-bg);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .q{background:var(--card);border:1.5px dashed var(--muted);border-radius:8px;padding:8px 12px;font-size:14px;text-align:center;font-weight:600}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1.3}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .branch .lbl{font-size:12px;text-align:center;color:var(--muted)}
+  .no{background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .done{background:var(--green-bg);color:var(--green);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center;font-weight:600}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+  .order ol{margin:6px 0;padding-left:22px}
+
+  .stephead{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .stephead h3{margin:0}
+  .why{font-size:14px;color:var(--muted);margin:2px 0 6px 40px}
+
+  pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font:13.5px/1.6 Consolas,Menlo,monospace;margin:8px 0}
+  .cm{color:#8fbf7f;font-style:italic}.st{color:#c3e88d}.ty{color:#82aaff}.nu{color:#f78c6c}
+  .outlbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  pre.out{background:#0d1117;color:#9fe1cb}
+  .kw{color:#c792ea}
+
+  .tt{font-size:15px;font-weight:600;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin:4px 0 6px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;font-family:Consolas,Menlo,monospace}
+  th{background:var(--purple-bg);color:var(--purple)}
+  .note{font-size:14px;color:var(--muted);margin:2px 0 12px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;font-weight:600}
+  .say{background:var(--green-bg);border-left:4px solid var(--green);padding:12px 16px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Rate Limiter · LLD</h1>
+<p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan</p>
+
+<div class="summary"><b>The question:</b> "Design a rate limiter that allows each user at most N requests per time window on an API, and returns 429 when they go over. Different APIs can have different limits."<br><br>
+<b>In one line:</b> a <code>RateLimiter</code> interface with one method <code>allow(user, now)</code>. <b>Token bucket</b>: each user has a bucket refilled at a fixed rate, and every request takes a token. <b>Sliding window</b>: keep each user's recent timestamps and allow only if fewer than N are in the last window. A gateway picks the limiter for each API.</div>
+
+<!-- ======================= 1. FLOW ======================= -->
+<h2>1. Flow</h2>
+<div class="flows">
+<div class="flow">
+<h3>Request → <code>gateway.handle(api, user)</code></h3>
+
+<div class="step">GET /login from user u1</div>
+<div class="arrow">↓</div>
+<div class="q">Is there a limiter for /login?</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">No</div><div class="done">200 OK</div></div>
+  <div><div class="lbl">Yes</div><div class="q">limiter.allow(u1, now)?</div></div>
+</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">No</div><div class="no">429 Too Many Requests</div></div>
+  <div><div class="lbl">Yes</div><div class="done">200 OK → pass to the service</div></div>
+</div>
+</div><div class="flow">
+<h3>Inside <code>allow()</code>: token bucket</h3>
+
+<div class="step">Get u1's bucket (new user → full: 3 tokens)</div>
+<div class="arrow">↓</div>
+<div class="step">Refill: tokens += (now − lastRefill) × rate<br><span style="font-size:12px">never above capacity</span></div>
+<div class="arrow">↓</div>
+<div class="q">tokens ≥ 1?</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">No</div><div class="no">BLOCK</div></div>
+  <div><div class="lbl">Yes</div><div class="done">tokens −1, ALLOW</div></div>
+</div>
+<p class="muted" style="font-size:13px;margin:10px 0 0"><b>Sliding window instead:</b> drop timestamps older than the window from the front of u1's queue. If the queue size is below the limit, add now and allow; otherwise block.</p>
+</div>
+</div>
+<p class="muted" style="font-size:14px">Refill is lazy: there is no timer filling buckets. Tokens are worked out from the time since the last request, only when a request comes. That's O(1) and needs no background thread.</p>
+
+<!-- ======================= 2. INTERVIEW CODE ======================= -->
+<h2>2. Code to write in the interview</h2>
+<p class="muted">Write it top to bottom: RateLimiter interface → TokenBucketLimiter → SlidingWindowLimiter → ApiGateway. If short on time, write token bucket fully and only describe sliding window.</p>
+<pre class="java" id="interview"></pre>
+
+<div class="say"><b>Say this when you finish:</b> "RateLimiter is an interface, so the algorithm per API is a config choice (Strategy). Token bucket allows bursts up to capacity and then a steady rate. It stores two numbers per user and refills lazily, so allow() is O(1). Sliding window log is exact but stores N timestamps per user. allow() is synchronized here. With many gateway servers, I'd keep the counters in Redis and update them atomically with a Lua script, otherwise each server counts separately and a user gets N × servers requests."</div>
+
+<!-- ======================= 3. TABLES ======================= -->
+<h2>3. Tables</h2>
+<p class="muted">The two traces match the demo output, followed by the algorithm comparison and the config table.</p>
+<div class="tt">Table: token bucket trace (capacity 3, refill 1 token/sec, user u1)</div>
+<table>
+<tr><th>Time</th><th>Tokens before</th><th>Refill since last</th><th>Result</th><th>Tokens after</th></tr>
+<tr><td>0 ms</td><td>3.0 (new)</td><td>0</td><td>ALLOWED</td><td>2.0</td></tr>
+<tr><td>100 ms</td><td>2.0</td><td>+0.1</td><td>ALLOWED</td><td>1.1</td></tr>
+<tr><td>200 ms</td><td>1.1</td><td>+0.1</td><td>ALLOWED</td><td>0.2</td></tr>
+<tr><td>300 ms</td><td>0.2</td><td>+0.1</td><td>BLOCKED (0.3 &lt; 1)</td><td>0.3</td></tr>
+<tr><td>1300 ms</td><td>0.3</td><td>+1.0</td><td>ALLOWED</td><td>0.3</td></tr>
+<tr><td>1400 ms</td><td>0.3</td><td>+0.1</td><td>BLOCKED</td><td>0.4</td></tr>
+<tr><td>4500 ms</td><td>0.4</td><td>+3.1 → capped at 3</td><td>ALLOWED</td><td>2.0</td></tr>
+</table>
+<div class="tt">Table: sliding window trace (max 2 per 1000 ms)</div>
+<table>
+<tr><th>Time</th><th>Queue after dropping old</th><th>Result</th><th>Queue after</th></tr>
+<tr><td>0</td><td>[]</td><td>ALLOWED</td><td>[0]</td></tr>
+<tr><td>400</td><td>[0]</td><td>ALLOWED</td><td>[0, 400]</td></tr>
+<tr><td>800</td><td>[0, 400]</td><td>BLOCKED (2 in window)</td><td>[0, 400]</td></tr>
+<tr><td>1000</td><td>[400] (0 is 1000 old)</td><td>ALLOWED</td><td>[400, 1000]</td></tr>
+<tr><td>1300</td><td>[400, 1000]</td><td>BLOCKED</td><td>[400, 1000]</td></tr>
+<tr><td>1450</td><td>[1000] (400 dropped)</td><td>ALLOWED</td><td>[1000, 1450]</td></tr>
+</table>
+<div class="tt">Table: which algorithm when</div>
+<table>
+<tr><th>Algorithm</th><th>Memory per user</th><th>Allows bursts?</th><th>Accuracy</th><th>Use for</th></tr>
+<tr><td style='font-family:inherit'>Token bucket</td><td style='font-family:inherit'>2 numbers</td><td style='font-family:inherit'>Yes, up to capacity</td><td style='font-family:inherit'>Good</td><td style='font-family:inherit'>Public APIs (Amazon API Gateway uses it)</td></tr>
+<tr><td style='font-family:inherit'>Sliding window log</td><td style='font-family:inherit'>N timestamps</td><td style='font-family:inherit'>No</td><td style='font-family:inherit'>Exact</td><td style='font-family:inherit'>Login / OTP, where exactness matters</td></tr>
+<tr><td style='font-family:inherit'>Fixed window counter</td><td style='font-family:inherit'>1 counter</td><td style='font-family:inherit'>Up to 2× at window edges</td><td style='font-family:inherit'>Rough</td><td style='font-family:inherit'>Simple dashboards</td></tr>
+<tr><td style='font-family:inherit'>Sliding window counter</td><td style='font-family:inherit'>2 counters</td><td style='font-family:inherit'>Smoothed</td><td style='font-family:inherit'>Close</td><td style='font-family:inherit'>High traffic, low memory</td></tr>
+</table>
+<div class="tt">Table: rate_limit_rule (database: config, read at startup)</div>
+<table>
+<tr><th>api (PK)</th><th>algorithm</th><th>limit</th><th>window_ms</th><th>per</th></tr>
+<tr><td>/login</td><td>SLIDING_WINDOW</td><td>2</td><td>1000</td><td>USER</td></tr>
+<tr><td>/search</td><td>TOKEN_BUCKET</td><td>100</td><td>1000</td><td>USER</td></tr>
+<tr><td>/orders</td><td>TOKEN_BUCKET</td><td>1000</td><td>1000</td><td>API_KEY</td></tr>
+</table>
+<p class="note">The counters/buckets themselves live in Redis, not a SQL table: key <code>rl:/login:u1</code> → tokens + timestamp, with a TTL, updated atomically with a Lua script so all gateway servers share one count.</p>
+
+<!-- ======================= 4. COMPLETE CODE ======================= -->
+<h2>4. Complete code</h2>
+<details>
+<summary>Show complete runnable code (RateLimiterDemo.java) with input and output</summary>
+<pre class="java" id="full"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">Token bucket: capacity 3, refill 1 token/sec
+  t=   0ms  ALLOWED  tokens left 2.0
+  t= 100ms  ALLOWED  tokens left 1.1
+  t= 200ms  ALLOWED  tokens left 0.2
+  t= 300ms  BLOCKED  tokens left 0.3
+  t=1300ms  ALLOWED  tokens left 0.3
+  t=1400ms  BLOCKED  tokens left 0.4
+  t=4500ms  ALLOWED  tokens left 2.0
+Sliding window: max 2 requests per 1000ms
+  t=   0ms  ALLOWED  in window 1
+  t= 400ms  ALLOWED  in window 2
+  t= 800ms  BLOCKED  in window 2
+  t=1000ms  ALLOWED  in window 2
+  t=1300ms  BLOCKED  in window 2
+  t=1450ms  ALLOWED  in window 2
+Gateway: /login uses sliding window (2/sec), each user separate
+  u1 200 OK
+  u1 200 OK
+  u1 429 Too Many Requests
+  u2 200 OK
+  /search (no limit) 200 OK</pre>
+</details>
+
+</div>
+
+<script type="text/plain" id="src-interview">// 1. Interface: one method, many algorithms (token bucket, sliding window, fixed window...)
+interface RateLimiter {
+    boolean allow(String userId, long nowMs);
+}
+
+// 2. Token bucket: allows short bursts up to capacity, then a steady rate
+class TokenBucketLimiter implements RateLimiter {
+    int capacity;                                    // 3 tokens max (burst size)
+    double refillPerMs;                              // 1 token/sec = 0.001 per ms
+    Map<String, double[]> buckets = new HashMap<>(); // "u1" -> [tokens, lastRefillMs]
+
+    public synchronized boolean allow(String userId, long nowMs) {
+        double[] b = buckets.computeIfAbsent(userId, k -> new double[]{capacity, nowMs});  // new user = full
+        b[0] = Math.min(capacity, b[0] + (nowMs - b[1]) * refillPerMs);   // refill for the time passed
+        b[1] = nowMs;
+        if (b[0] >= 1) {                             // have a token -> spend it
+            b[0] -= 1;
+            return true;
+        }
+        return false;                                // empty -> 429
+    }
+}
+
+// 3. Sliding window log: exact "max N requests in any window"
+class SlidingWindowLimiter implements RateLimiter {
+    int maxRequests;                                 // 2
+    long windowMs;                                   // 1000
+    Map<String, Deque<Long>> logs = new HashMap<>(); // "u1" -> [0, 400]
+
+    public synchronized boolean allow(String userId, long nowMs) {
+        Deque<Long> q = logs.computeIfAbsent(userId, k -> new ArrayDeque<>());
+        while (!q.isEmpty() && nowMs - q.peekFirst() >= windowMs) q.pollFirst();   // drop old ones
+        if (q.size() < maxRequests) {
+            q.addLast(nowMs);
+            return true;
+        }
+        return false;
+    }
+}
+
+// 4. ApiGateway: different limiter per API
+class ApiGateway {
+    Map<String, RateLimiter> limiterPerApi;          // "/login" -> SlidingWindow(2/sec)
+
+    String handle(String api, String userId, long nowMs) {
+        RateLimiter limiter = limiterPerApi.get(api);
+        if (limiter != null && !limiter.allow(userId, nowMs)) return "429 Too Many Requests";
+        return "200 OK";
+    }
+}</script>
+<script type="text/plain" id="src-full">import java.util.*;
+
+// 1. RateLimiter interface: one method, many algorithms
+interface RateLimiter {
+    boolean allow(String userId, long nowMs);
+}
+
+// 2. Token bucket: bucket of tokens, refilled at a fixed rate, each request takes 1
+class TokenBucketLimiter implements RateLimiter {
+    int capacity;
+    double refillPerMs;
+    Map<String, double[]> buckets = new HashMap<>(); // user -> [tokens, lastRefillMs]
+
+    TokenBucketLimiter(int capacity, int refillPerSecond) {
+        this.capacity = capacity;
+        this.refillPerMs = refillPerSecond / 1000.0;
+    }
+
+    public synchronized boolean allow(String userId, long nowMs) {
+        double[] b = buckets.get(userId);
+        if (b == null) {
+            b = new double[]{capacity, nowMs}; // new user starts full
+            buckets.put(userId, b);
+        }
+        double refill = (nowMs - b[1]) * refillPerMs;
+        b[0] = Math.min(capacity, b[0] + refill);
+        b[1] = nowMs;
+        if (b[0] >= 1) {
+            b[0] -= 1;
+            return true;
+        }
+        return false;
+    }
+
+    double tokens(String userId) {
+        return buckets.get(userId)[0];
+    }
+}
+
+// 3. Sliding window log: keep timestamps of the last window, allow if count < limit
+class SlidingWindowLimiter implements RateLimiter {
+    int maxRequests;
+    long windowMs;
+    Map<String, Deque<Long>> logs = new HashMap<>();
+
+    SlidingWindowLimiter(int maxRequests, long windowMs) {
+        this.maxRequests = maxRequests;
+        this.windowMs = windowMs;
+    }
+
+    public synchronized boolean allow(String userId, long nowMs) {
+        Deque<Long> q = logs.computeIfAbsent(userId, k -> new ArrayDeque<>());
+        while (!q.isEmpty() && nowMs - q.peekFirst() >= windowMs) {
+            q.pollFirst(); // drop requests older than the window
+        }
+        if (q.size() < maxRequests) {
+            q.addLast(nowMs);
+            return true;
+        }
+        return false;
+    }
+
+    int count(String userId) {
+        return logs.get(userId).size();
+    }
+}
+
+// 4. ApiGateway: picks the limiter per API, rejects with 429
+class ApiGateway {
+    Map<String, RateLimiter> limiterPerApi = new HashMap<>();
+
+    void register(String api, RateLimiter limiter) {
+        limiterPerApi.put(api, limiter);
+    }
+
+    String handle(String api, String userId, long nowMs) {
+        RateLimiter limiter = limiterPerApi.get(api);
+        if (limiter != null && !limiter.allow(userId, nowMs)) {
+            return "429 Too Many Requests";
+        }
+        return "200 OK";
+    }
+}
+
+// Demo: input + output
+public class RateLimiterDemo {
+    public static void main(String[] args) {
+        System.out.println("Token bucket: capacity 3, refill 1 token/sec");
+        TokenBucketLimiter tb = new TokenBucketLimiter(3, 1);
+        long[] times = {0, 100, 200, 300, 1300, 1400, 4500};
+        for (long t : times) {
+            String result = "BLOCKED";
+            if (tb.allow("u1", t)) {
+                result = "ALLOWED";
+            }
+            System.out.printf("  t=%4dms  %-8s tokens left %.1f%n", t, result, tb.tokens("u1"));
+        }
+
+        System.out.println("Sliding window: max 2 requests per 1000ms");
+        SlidingWindowLimiter sw = new SlidingWindowLimiter(2, 1000);
+        long[] times2 = {0, 400, 800, 1000, 1300, 1450};
+        for (long t : times2) {
+            String result = "BLOCKED";
+            if (sw.allow("u1", t)) {
+                result = "ALLOWED";
+            }
+            System.out.printf("  t=%4dms  %-8s in window %d%n", t, result, sw.count("u1"));
+        }
+
+        System.out.println("Gateway: /login uses sliding window (2/sec), each user separate");
+        ApiGateway gw = new ApiGateway();
+        gw.register("/login", new SlidingWindowLimiter(2, 1000));
+        System.out.println("  u1 " + gw.handle("/login", "u1", 0));
+        System.out.println("  u1 " + gw.handle("/login", "u1", 10));
+        System.out.println("  u1 " + gw.handle("/login", "u1", 20));
+        System.out.println("  u2 " + gw.handle("/login", "u2", 20));
+        System.out.println("  /search (no limit) " + gw.handle("/search", "u1", 30));
+    }
+}
+</script>
+<script>
+function hl(src) {
+  var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays|RateLimiter|TokenBucketLimiter|SlidingWindowLimiter|ApiGateway|RateLimiterDemo|Deque|ArrayDeque|Long|Math)\b/g;
+  return src.split('\n').map(function(line) {
+    var i = line.search(/\/\/|\/\*/), code = line, cm = '';
+    if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
+    var parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    var h = parts.map(function(p, k) {
+      if (k % 2) return '<span class="st">' + esc(p) + '</span>';
+      return esc(p).replace(kw, '<span class="kw">$1</span>').replace(ty, '<span class="ty">$1</span>');
+    }).join('');
+    if (cm) h += '<span class="cm">' + esc(cm) + '</span>';
+    return h;
+  }).join('\n');
+}
+document.getElementById('interview').innerHTML = hl(document.getElementById('src-interview').textContent);
+document.getElementById('full').innerHTML = hl(document.getElementById('src-full').textContent);
+</script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD #7 · Vending Machine</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#fff; --text:#1f1e1c; --muted:#6b6963; --line:#e4e1d8;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FCEBEB; --purple:#534AB7; --purple-bg:#EEEDFE;
+    --code-bg:#1e1e24; --code-text:#e6e6e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17171a; --card:#202024; --text:#ecebe6; --muted:#a3a19a; --line:#34343a;
+      --blue:#B5D4F4; --blue-bg:#0C2F52; --green:#C0DD97; --green-bg:#203A0A;
+      --red:#F7C1C1; --red-bg:#4a1a1a; --purple:#CECBF6; --purple-bg:#2b2850; --code-bg:#111114;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 6px}
+  .muted{color:var(--muted)}
+  .summary{background:var(--purple-bg);border-left:4px solid var(--purple);padding:12px 16px;margin:18px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:14px}
+
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:680px){.flows{grid-template-columns:1fr}}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .flow h3{margin:0 0 12px}
+  .step{background:var(--blue-bg);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .q{background:var(--card);border:1.5px dashed var(--muted);border-radius:8px;padding:8px 12px;font-size:14px;text-align:center;font-weight:600}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1.3}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .branch .lbl{font-size:12px;text-align:center;color:var(--muted)}
+  .no{background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .done{background:var(--green-bg);color:var(--green);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center;font-weight:600}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+  .order ol{margin:6px 0;padding-left:22px}
+
+  .stephead{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .stephead h3{margin:0}
+  .why{font-size:14px;color:var(--muted);margin:2px 0 6px 40px}
+
+  pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font:13.5px/1.6 Consolas,Menlo,monospace;margin:8px 0}
+  .cm{color:#8fbf7f;font-style:italic}.st{color:#c3e88d}.ty{color:#82aaff}.nu{color:#f78c6c}
+  .outlbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  pre.out{background:#0d1117;color:#9fe1cb}
+  .kw{color:#c792ea}
+
+  .tt{font-size:15px;font-weight:600;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin:4px 0 6px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;font-family:Consolas,Menlo,monospace}
+  th{background:var(--purple-bg);color:var(--purple)}
+  .note{font-size:14px;color:var(--muted);margin:2px 0 12px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;font-weight:600}
+  .say{background:var(--green-bg);border-left:4px solid var(--green);padding:12px 16px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Vending Machine · LLD</h1>
+<p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan</p>
+
+<div class="summary"><b>The question:</b> "Design a vending machine. Users insert coins, pick a product, get the product and their change, or cancel for a refund. Handle not enough money, out of stock, and an empty machine."<br><br>
+<b>In one line:</b> the <b>State pattern</b>. The machine is always in one state (Idle, HasMoney or SoldOut), and every button is passed to the current state object, which does the right thing and switches to the next state. There's no big if-else on the state anywhere.</div>
+
+<!-- ======================= 1. FLOW ======================= -->
+<h2>1. Flow</h2>
+<div class="flows">
+<div class="flow">
+<h3>Buttons → <code>state.handle()</code></h3>
+
+<div class="step">User presses a button: insert coin / select A1 / cancel</div>
+<div class="arrow">↓</div>
+<div class="step">VendingMachine doesn't decide anything.<br>It calls <code>state.insertCoin(this, coin)</code> etc.</div>
+<div class="arrow">↓</div>
+<div class="q">Which state is it in?</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">Idle</div><div class="step">coin → add balance, go to HasMoney<br>select → "insert money first"</div></div>
+  <div><div class="lbl">SoldOut</div><div class="no">coin → return it<br>select → "sold out"</div></div>
+</div>
+<div class="arrow">↓</div>
+<div class="step">HasMoney: coin → add · cancel → refund, go to Idle · select → see right</div>
+</div><div class="flow">
+<h3>Select in HasMoney → <code>selectProduct("A1")</code></h3>
+
+<div class="q">Product exists and in stock?</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">No</div><div class="no">"Not available", stay in HasMoney</div></div>
+  <div><div class="lbl">Yes</div><div class="q">balance ≥ price?</div></div>
+</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">No</div><div class="no">"Insert 5 more", stay in HasMoney</div></div>
+  <div><div class="lbl">Yes</div>
+    <div class="step">stock−1, dispense, return change, balance = 0</div><div class="arrow">↓</div>
+    <div class="q">Machine empty now?</div></div>
+</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">Yes</div><div class="done">go to SoldOut</div></div>
+  <div><div class="lbl">No</div><div class="done">go to Idle</div></div>
+</div>
+</div>
+</div>
+<p class="muted" style="font-size:14px">Why State and not if-else: with if-else, every button method has to check the state (<code>if idle … else if hasMoney … else if soldOut</code>), so a new state means editing every method. With the State pattern, a new state like Maintenance is just one new class.</p>
+
+<!-- ======================= 2. INTERVIEW CODE ======================= -->
+<h2>2. Code to write in the interview</h2>
+<p class="muted">Write it top to bottom: Coin + Product → Inventory → State interface → the 3 state classes → VendingMachine. Draw the state table (section 3) on the board first; each row becomes one class.</p>
+<pre class="java" id="interview"></pre>
+
+<div class="say"><b>Say this when you finish:</b> "Each state is a class implementing the same three buttons, and VendingMachine just delegates to whichever state it holds, so there are no if-else chains on the state. Adding Maintenance or a card payment state is a new class (open/closed). Buttons are synchronized so two presses can't both spend the same balance. Extensions: return change in the fewest coins (a greedy over coin values), admin refill moves SoldOut → Idle, and a Dispensing state if dispensing takes time."</div>
+
+<!-- ======================= 3. TABLES ======================= -->
+<h2>3. Database tables</h2>
+<p class="muted">First the state table: it is the design itself. Then the database tables, with sample data after the demo run.</p>
+<div class="tt">Table: state transitions (current state × button → what happens)</div>
+<table>
+<tr><th>State</th><th>insertCoin</th><th>selectProduct</th><th>cancel</th></tr>
+<tr><td>Idle</td><td style='font-family:inherit'>add balance → <b>HasMoney</b></td><td style='font-family:inherit'>"Insert money first"</td><td style='font-family:inherit'>nothing</td></tr>
+<tr><td>HasMoney</td><td style='font-family:inherit'>add balance (stay)</td><td style='font-family:inherit'>enough money → dispense → <b>Idle</b> (or <b>SoldOut</b> if empty)<br>not enough → "insert X more" (stay)</td><td style='font-family:inherit'>refund → <b>Idle</b></td></tr>
+<tr><td>SoldOut</td><td style='font-family:inherit'>return coin</td><td style='font-family:inherit'>"Sold out"</td><td style='font-family:inherit'>nothing</td></tr>
+<tr><td>(admin refill)</td><td style='font-family:inherit'></td><td style='font-family:inherit'></td><td style='font-family:inherit'>SoldOut → <b>Idle</b></td></tr>
+</table>
+<p class="note">This table IS the design: one row per State class, one column per method. Draw it first in the interview, then the code writes itself.</p>
+<div class="tt">Table: product</div>
+<table>
+<tr><th>product_code (PK)</th><th>name</th><th>price</th></tr>
+<tr><td>A1</td><td>Coke</td><td>25</td></tr>
+<tr><td>B1</td><td>Chips</td><td>10</td></tr>
+</table>
+<div class="tt">Table: slot_inventory</div>
+<table>
+<tr><th>machine_id</th><th>product_code (FK)</th><th>quantity</th></tr>
+<tr><td>VM-1</td><td>A1</td><td>0</td></tr>
+<tr><td>VM-1</td><td>B1</td><td>5</td></tr>
+</table>
+<p class="note">After the demo: Coke sold out, Chips refilled to 5.</p>
+<div class="tt">Table: transaction</div>
+<table>
+<tr><th>txn_id (PK)</th><th>machine_id</th><th>product_code</th><th>amount_paid</th><th>change</th><th>status</th></tr>
+<tr><td>T1</td><td>VM-1</td><td>A1</td><td>30</td><td>5</td><td>SUCCESS</td></tr>
+<tr><td>T2</td><td>VM-1</td><td>NULL</td><td>5</td><td>5</td><td>REFUNDED</td></tr>
+<tr><td>T3</td><td>VM-1</td><td>B1</td><td>10</td><td>0</td><td>SUCCESS</td></tr>
+</table>
+
+<!-- ======================= 4. COMPLETE CODE ======================= -->
+<h2>4. Complete code</h2>
+<details>
+<summary>Show complete runnable code (VendingMachineDemo.java) with input and output</summary>
+<pre class="java" id="full"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">1) Select without money
+  Insert money first
+2) Insert 10 + 10, buy Coke (25)
+  Inserted 10, balance 10
+  [state -&gt; HasMoneyState]
+  Inserted 10, balance 20
+  Coke costs 25, insert 5 more
+  Inserted 10, balance 30
+  Dispensed Coke, change 5
+  [state -&gt; IdleState]
+3) Insert 5, cancel
+  Inserted 5, balance 5
+  [state -&gt; HasMoneyState]
+  Refunded 5
+  [state -&gt; IdleState]
+4) Coke is gone; buy Chips with 10
+  Inserted 10, balance 10
+  [state -&gt; HasMoneyState]
+  A1 not available, pick another or cancel
+  Dispensed Chips, change 0
+  [state -&gt; SoldOutState]
+5) Machine is empty
+  Sold out, coin 2 returned
+6) Admin refills Chips
+  [state -&gt; IdleState]</pre>
+</details>
+
+</div>
+
+<script type="text/plain" id="src-interview">// 1. Coin + Product
+enum Coin { ONE(1), TWO(2), FIVE(5), TEN(10); int value; }
+
+class Product {
+    String code;            // "A1"
+    String name;            // "Coke"
+    int price;              // 25
+}
+
+// 2. Inventory
+class Inventory {
+    Map<String, Product> products;      // "A1" -> Coke
+    Map<String, Integer> stock;         // "A1" -> 1
+}
+
+// 3. State: same 3 buttons, each state answers differently (no if-else on state anywhere)
+interface State {
+    void insertCoin(VendingMachine vm, Coin coin);
+    void selectProduct(VendingMachine vm, String code);
+    void cancel(VendingMachine vm);
+}
+
+// 4. States
+class IdleState implements State {
+    public void insertCoin(VendingMachine vm, Coin coin) {
+        vm.balance += coin.value;                    // 0 -> 10
+        vm.setState(new HasMoneyState());
+    }
+    public void selectProduct(VendingMachine vm, String code) { print("Insert money first"); }
+    public void cancel(VendingMachine vm) { }
+}
+
+class HasMoneyState implements State {
+    public void insertCoin(VendingMachine vm, Coin coin) { vm.balance += coin.value; }   // 10 -> 20
+
+    public void selectProduct(VendingMachine vm, String code) {
+        Product p = vm.inventory.products.get(code);
+        if (p == null || !vm.inventory.inStock(code)) { print("Not available"); return; }
+        if (vm.balance < p.price) { print("Insert " + (p.price - vm.balance) + " more"); return; }  // 20 < 25
+        vm.inventory.reduce(code);
+        print("Dispensed " + p.name + ", change " + (vm.balance - p.price));                // 30 - 25 = 5
+        vm.balance = 0;
+        if (vm.inventory.isEmpty()) vm.setState(new SoldOutState());
+        else vm.setState(new IdleState());
+    }
+
+    public void cancel(VendingMachine vm) {
+        print("Refunded " + vm.balance);
+        vm.balance = 0;
+        vm.setState(new IdleState());
+    }
+}
+
+class SoldOutState implements State {
+    public void insertCoin(VendingMachine vm, Coin coin) { print("Sold out, coin returned"); }
+    public void selectProduct(VendingMachine vm, String code) { print("Sold out"); }
+    public void cancel(VendingMachine vm) { }
+}
+
+// 5. VendingMachine: holds data, every button just delegates to the current state
+class VendingMachine {
+    Inventory inventory;
+    int balance = 0;
+    State state = new IdleState();
+
+    void setState(State s) { state = s; }
+    synchronized void insertCoin(Coin c)        { state.insertCoin(this, c); }
+    synchronized void selectProduct(String code) { state.selectProduct(this, code); }
+    synchronized void cancel()                   { state.cancel(this); }
+}</script>
+<script type="text/plain" id="src-full">import java.util.*;
+
+// 1. Coin + Product
+enum Coin {
+    ONE(1), TWO(2), FIVE(5), TEN(10);
+    int value;
+    Coin(int value) {
+        this.value = value;
+    }
+}
+
+class Product {
+    String code;
+    String name;
+    int price;
+
+    Product(String code, String name, int price) {
+        this.code = code;
+        this.name = name;
+        this.price = price;
+    }
+}
+
+// 2. Inventory: code -> product, code -> count
+class Inventory {
+    Map<String, Product> products = new HashMap<>();
+    Map<String, Integer> stock = new HashMap<>();
+
+    void add(Product p, int count) {
+        products.put(p.code, p);
+        stock.put(p.code, stock.getOrDefault(p.code, 0) + count);
+    }
+
+    boolean inStock(String code) {
+        return stock.getOrDefault(code, 0) > 0;
+    }
+
+    void reduce(String code) {
+        stock.put(code, stock.get(code) - 1);
+    }
+
+    boolean isEmpty() {
+        for (int c : stock.values()) {
+            if (c > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+// 3. State interface: same buttons, different behaviour per state
+interface State {
+    void insertCoin(VendingMachine vm, Coin coin);
+    void selectProduct(VendingMachine vm, String code);
+    void cancel(VendingMachine vm);
+}
+
+// 4. States
+class IdleState implements State {
+    public void insertCoin(VendingMachine vm, Coin coin) {
+        vm.balance += coin.value;
+        System.out.println("  Inserted " + coin.value + ", balance " + vm.balance);
+        vm.setState(new HasMoneyState());
+    }
+
+    public void selectProduct(VendingMachine vm, String code) {
+        System.out.println("  Insert money first");
+    }
+
+    public void cancel(VendingMachine vm) {
+        System.out.println("  Nothing to cancel");
+    }
+}
+
+class HasMoneyState implements State {
+    public void insertCoin(VendingMachine vm, Coin coin) {
+        vm.balance += coin.value;
+        System.out.println("  Inserted " + coin.value + ", balance " + vm.balance);
+    }
+
+    public void selectProduct(VendingMachine vm, String code) {
+        Product p = vm.inventory.products.get(code);
+        if (p == null || !vm.inventory.inStock(code)) {
+            System.out.println("  " + code + " not available, pick another or cancel");
+            return;
+        }
+        if (vm.balance < p.price) {
+            System.out.println("  " + p.name + " costs " + p.price + ", insert " + (p.price - vm.balance) + " more");
+            return;
+        }
+        vm.inventory.reduce(code);
+        int change = vm.balance - p.price;
+        vm.balance = 0;
+        System.out.println("  Dispensed " + p.name + ", change " + change);
+        if (vm.inventory.isEmpty()) {
+            vm.setState(new SoldOutState());
+        } else {
+            vm.setState(new IdleState());
+        }
+    }
+
+    public void cancel(VendingMachine vm) {
+        System.out.println("  Refunded " + vm.balance);
+        vm.balance = 0;
+        vm.setState(new IdleState());
+    }
+}
+
+class SoldOutState implements State {
+    public void insertCoin(VendingMachine vm, Coin coin) {
+        System.out.println("  Sold out, coin " + coin.value + " returned");
+    }
+
+    public void selectProduct(VendingMachine vm, String code) {
+        System.out.println("  Sold out");
+    }
+
+    public void cancel(VendingMachine vm) {
+        System.out.println("  Nothing to cancel");
+    }
+}
+
+// 5. VendingMachine: holds data, delegates every button to the current state
+class VendingMachine {
+    Inventory inventory = new Inventory();
+    int balance = 0;
+    State state = new IdleState();
+
+    void setState(State s) {
+        state = s;
+        System.out.println("  [state -> " + s.getClass().getSimpleName() + "]");
+    }
+
+    synchronized void insertCoin(Coin c) { state.insertCoin(this, c); }
+    synchronized void selectProduct(String code) { state.selectProduct(this, code); }
+    synchronized void cancel() { state.cancel(this); }
+
+    // admin refill: SoldOut -> Idle
+    synchronized void refill(Product p, int count) {
+        inventory.add(p, count);
+        if (state instanceof SoldOutState) {
+            setState(new IdleState());
+        }
+    }
+}
+
+// Demo: input + output
+public class VendingMachineDemo {
+    public static void main(String[] args) {
+        VendingMachine vm = new VendingMachine();
+        Product coke = new Product("A1", "Coke", 25);
+        Product chips = new Product("B1", "Chips", 10);
+        vm.refill(coke, 1);
+        vm.refill(chips, 1);
+
+        System.out.println("1) Select without money");
+        vm.selectProduct("A1");
+
+        System.out.println("2) Insert 10 + 10, buy Coke (25)");
+        vm.insertCoin(Coin.TEN);
+        vm.insertCoin(Coin.TEN);
+        vm.selectProduct("A1");
+        vm.insertCoin(Coin.TEN);
+        vm.selectProduct("A1");
+
+        System.out.println("3) Insert 5, cancel");
+        vm.insertCoin(Coin.FIVE);
+        vm.cancel();
+
+        System.out.println("4) Coke is gone; buy Chips with 10");
+        vm.insertCoin(Coin.TEN);
+        vm.selectProduct("A1");
+        vm.selectProduct("B1");
+
+        System.out.println("5) Machine is empty");
+        vm.insertCoin(Coin.TWO);
+
+        System.out.println("6) Admin refills Chips");
+        vm.refill(chips, 5);
+    }
+}
+</script>
+<script>
+function hl(src) {
+  var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays|Coin|Product|Inventory|State|IdleState|HasMoneyState|SoldOutState|VendingMachine|VendingMachineDemo|Integer)\b/g;
+  return src.split('\n').map(function(line) {
+    var i = line.search(/\/\/|\/\*/), code = line, cm = '';
+    if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
+    var parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    var h = parts.map(function(p, k) {
+      if (k % 2) return '<span class="st">' + esc(p) + '</span>';
+      return esc(p).replace(kw, '<span class="kw">$1</span>').replace(ty, '<span class="ty">$1</span>');
+    }).join('');
+    if (cm) h += '<span class="cm">' + esc(cm) + '</span>';
+    return h;
+  }).join('\n');
+}
+document.getElementById('interview').innerHTML = hl(document.getElementById('src-interview').textContent);
+document.getElementById('full').innerHTML = hl(document.getElementById('src-full').textContent);
+</script>
+</body>
+</html>

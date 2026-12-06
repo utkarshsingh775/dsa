@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD #9 · Snake and Ladder</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#fff; --text:#1f1e1c; --muted:#6b6963; --line:#e4e1d8;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FCEBEB; --purple:#534AB7; --purple-bg:#EEEDFE;
+    --code-bg:#1e1e24; --code-text:#e6e6e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17171a; --card:#202024; --text:#ecebe6; --muted:#a3a19a; --line:#34343a;
+      --blue:#B5D4F4; --blue-bg:#0C2F52; --green:#C0DD97; --green-bg:#203A0A;
+      --red:#F7C1C1; --red-bg:#4a1a1a; --purple:#CECBF6; --purple-bg:#2b2850; --code-bg:#111114;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 6px}
+  .muted{color:var(--muted)}
+  .summary{background:var(--purple-bg);border-left:4px solid var(--purple);padding:12px 16px;margin:18px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:14px}
+
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:680px){.flows{grid-template-columns:1fr}}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .flow h3{margin:0 0 12px}
+  .step{background:var(--blue-bg);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .q{background:var(--card);border:1.5px dashed var(--muted);border-radius:8px;padding:8px 12px;font-size:14px;text-align:center;font-weight:600}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1.3}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .branch .lbl{font-size:12px;text-align:center;color:var(--muted)}
+  .no{background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .done{background:var(--green-bg);color:var(--green);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center;font-weight:600}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+  .order ol{margin:6px 0;padding-left:22px}
+
+  .stephead{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .stephead h3{margin:0}
+  .why{font-size:14px;color:var(--muted);margin:2px 0 6px 40px}
+
+  pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font:13.5px/1.6 Consolas,Menlo,monospace;margin:8px 0}
+  .cm{color:#8fbf7f;font-style:italic}.st{color:#c3e88d}.ty{color:#82aaff}.nu{color:#f78c6c}
+  .outlbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  pre.out{background:#0d1117;color:#9fe1cb}
+  .kw{color:#c792ea}
+
+  .tt{font-size:15px;font-weight:600;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin:4px 0 6px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;font-family:Consolas,Menlo,monospace}
+  th{background:var(--purple-bg);color:var(--purple)}
+  .note{font-size:14px;color:var(--muted);margin:2px 0 12px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;font-weight:600}
+  .say{background:var(--green-bg);border-left:4px solid var(--green);padding:12px 16px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Snake and Ladder · LLD</h1>
+<p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan</p>
+
+<div class="summary"><b>The question:</b> "Design Snake and Ladder for N players on a board of size 100. Players take turns rolling a dice; a ladder takes you up, a snake takes you down. You must land exactly on 100 to win."<br><br>
+<b>In one line:</b> a <code>Board</code> with one map of <b>jumps</b> (snake head → tail, ladder bottom → top, same thing to the code), a <code>Dice</code> interface, and a <code>Game</code> that keeps players in a <b>queue</b>: poll, roll, move, jump, and add back to the queue unless they won.</div>
+
+<!-- ======================= 1. FLOW ======================= -->
+<h2>1. Flow</h2>
+<div class="flows">
+<div class="flow">
+<h3>Game loop → <code>play()</code></h3>
+
+<div class="step">Players in a queue: [Utkarsh, Riya]</div>
+<div class="arrow">↓</div>
+<div class="step">Take the player at the front</div>
+<div class="arrow">↓</div>
+<div class="step">playTurn() (see right)</div>
+<div class="arrow">↓</div>
+<div class="q">Reached the last square exactly?</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">Yes</div><div class="done">Winner, game over</div></div>
+  <div><div class="lbl">No</div><div class="step">Put the player at the back of the queue, loop</div></div>
+</div>
+</div><div class="flow">
+<h3>One turn → <code>playTurn()</code></h3>
+
+<div class="step">roll = dice.roll() → 5</div>
+<div class="arrow">↓</div>
+<div class="step">next = position + roll → 22 + 5 = 27</div>
+<div class="arrow">↓</div>
+<div class="q">next &gt; board size?</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">Yes</div><div class="no">Stay put (need exact roll)</div></div>
+  <div><div class="lbl">No</div><div class="q">Snake or ladder at next?</div></div>
+</div>
+<div class="arrow">↓</div>
+<div class="branch">
+  <div><div class="lbl">Yes</div><div class="step">Jump: 27 → 1 (snake)<br>3 → 22 (ladder)</div></div>
+  <div><div class="lbl">No</div><div class="step">Stay on next</div></div>
+</div>
+<div class="arrow">↓</div>
+<div class="done">Update position</div>
+</div>
+</div>
+<p class="muted" style="font-size:14px">Two simplifications interviewers like: (1) snakes and ladders are one map, because the logic is the same, and (2) a queue gives turns in order with no index maths. Dice as an interface makes the game testable with a fixed sequence, which is exactly how the demo below is deterministic.</p>
+
+<!-- ======================= 2. INTERVIEW CODE ======================= -->
+<h2>2. Code to write in the interview</h2>
+<p class="muted">Write it top to bottom: Player → Board (with jumps map) → Dice interface → Game with <code>playTurn()</code> and <code>play()</code>. Small question, so finish fast and spend the time on extensions.</p>
+<pre class="java" id="interview"></pre>
+
+<div class="say"><b>Say this when you finish:</b> "Snakes and ladders are both jumps, so one Map handles them. Players sit in a Queue for round-robin turns. Dice is an interface: RandomDice in production, FixedDice in tests, and 2 dice or a loaded dice is a new class. Validation when building the board: no jump starts at the last square, and a chain like 3→22 where 22 is a snake head should be rejected or resolved in a loop. Extensions: multiple dice, six gives an extra turn, three sixes cancels the turn, and saving moves for replay."</div>
+
+<!-- ======================= 3. TABLES ======================= -->
+<h2>3. Database tables</h2>
+<p class="muted">The turn-by-turn table matches the demo output exactly, followed by the database tables to save a game.</p>
+<div class="tt">Table: turn by turn (board 30, ladders 3→22, 11→26, snakes 27→1, 21→9)</div>
+<table>
+<tr><th>Turn</th><th>Player</th><th>Roll</th><th>From</th><th>Lands</th><th>Jump</th><th>Ends on</th></tr>
+<tr><td>1</td><td>Utkarsh</td><td>3</td><td>0</td><td>3</td><td>ladder ↑</td><td>22</td></tr>
+<tr><td>2</td><td>Riya</td><td>5</td><td>0</td><td>5</td><td>—</td><td>5</td></tr>
+<tr><td>3</td><td>Utkarsh</td><td>5</td><td>22</td><td>27</td><td>snake ↓</td><td>1</td></tr>
+<tr><td>4</td><td>Riya</td><td>6</td><td>5</td><td>11</td><td>ladder ↑</td><td>26</td></tr>
+<tr><td>5</td><td>Utkarsh</td><td>4</td><td>1</td><td>5</td><td>—</td><td>5</td></tr>
+<tr><td>6</td><td>Riya</td><td>6</td><td>26</td><td>32 &gt; 30</td><td>stays</td><td>26</td></tr>
+<tr><td>7</td><td>Utkarsh</td><td>6</td><td>5</td><td>11</td><td>ladder ↑</td><td>26</td></tr>
+<tr><td>8</td><td>Riya</td><td>4</td><td>26</td><td>30</td><td>—</td><td>30 → WINS</td></tr>
+</table>
+<div class="tt">Table: game</div>
+<table>
+<tr><th>game_id (PK)</th><th>board_size</th><th>status</th><th>winner_id</th></tr>
+<tr><td>G1</td><td>30</td><td>FINISHED</td><td>P2</td></tr>
+</table>
+<div class="tt">Table: board_jump</div>
+<table>
+<tr><th>game_id (FK)</th><th>from_square</th><th>to_square</th><th>type</th></tr>
+<tr><td>G1</td><td>3</td><td>22</td><td>LADDER</td></tr>
+<tr><td>G1</td><td>11</td><td>26</td><td>LADDER</td></tr>
+<tr><td>G1</td><td>27</td><td>1</td><td>SNAKE</td></tr>
+<tr><td>G1</td><td>21</td><td>9</td><td>SNAKE</td></tr>
+</table>
+<p class="note">type is only for display: the game logic treats both the same (from → to). A snake is just a jump where to &lt; from.</p>
+<div class="tt">Table: player_in_game</div>
+<table>
+<tr><th>game_id (FK)</th><th>player_id</th><th>name</th><th>turn_order</th><th>position</th></tr>
+<tr><td>G1</td><td>P1</td><td>Utkarsh</td><td>1</td><td>26</td></tr>
+<tr><td>G1</td><td>P2</td><td>Riya</td><td>2</td><td>30</td></tr>
+</table>
+<div class="tt">Table: move (for replay / undo)</div>
+<table>
+<tr><th>move_id</th><th>game_id</th><th>player_id</th><th>roll</th><th>from</th><th>to</th></tr>
+<tr><td>1</td><td>G1</td><td>P1</td><td>3</td><td>0</td><td>22</td></tr>
+<tr><td>2</td><td>G1</td><td>P2</td><td>5</td><td>0</td><td>5</td></tr>
+<tr><td>3</td><td>G1</td><td>P1</td><td>5</td><td>22</td><td>1</td></tr>
+<tr><td>…</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+
+<!-- ======================= 4. COMPLETE CODE ======================= -->
+<h2>4. Complete code</h2>
+<details>
+<summary>Show complete runnable code (SnakeLadderDemo.java) with input and output</summary>
+<pre class="java" id="full"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">Board 30 | ladders 3-&gt;22, 11-&gt;26 | snakes 27-&gt;1, 21-&gt;9
+  Utkarsh rolls 3: 0 -&gt; 3 -&gt; ladder! up to 22
+  Riya rolls 5: 0 -&gt; 5
+  Utkarsh rolls 5: 22 -&gt; 27 -&gt; snake! down to 1
+  Riya rolls 6: 5 -&gt; 11 -&gt; ladder! up to 26
+  Utkarsh rolls 4: 1 -&gt; 5
+  Riya rolls 6: 26 -&gt; stays (needs exact 4)
+  Utkarsh rolls 6: 5 -&gt; 11 -&gt; ladder! up to 26
+  Riya rolls 4: 26 -&gt; 30
+Winner: Riya</pre>
+</details>
+
+</div>
+
+<script type="text/plain" id="src-interview">// 1. Player
+class Player {
+    String name;                // "Utkarsh"
+    int position = 0;           // 0 = not on board yet
+}
+
+// 2. Board: snakes and ladders are the SAME thing -> a jump from one square to another
+class Board {
+    int size;                                   // 100 (30 in demo)
+    Map<Integer, Integer> jumps = new HashMap<>();   // 27 -> 1 (snake), 3 -> 22 (ladder)
+
+    int finalPosition(int pos) {
+        if (jumps.containsKey(pos)) return jumps.get(pos);   // land on 27 -> go to 1
+        return pos;
+    }
+}
+
+// 3. Dice: interface so tests can use a fixed sequence
+interface Dice {
+    int roll();
+}
+class RandomDice implements Dice {
+    public int roll() { return random.nextInt(6) + 1; }      // 1..6
+}
+
+// 4. Game: queue gives round-robin turns for free
+class Game {
+    Board board;
+    Dice dice;
+    Queue<Player> players;                       // [Utkarsh, Riya]
+    Player winner;
+
+    void playTurn() {
+        Player p = players.poll();               // whose turn
+        int next = p.position + dice.roll();     // 22 + 5 = 27
+        if (next <= board.size) {                // overshoot -> stay
+            p.position = board.finalPosition(next);  // 27 -> snake -> 1
+        }
+        if (p.position == board.size) {
+            winner = p;
+            return;
+        }
+        players.add(p);                          // back of the line
+    }
+
+    Player play() {
+        while (winner == null) playTurn();
+        return winner;
+    }
+}</script>
+<script type="text/plain" id="src-full">import java.util.*;
+
+// 1. Player
+class Player {
+    String name;
+    int position = 0; // 0 = not on board yet
+
+    Player(String name) {
+        this.name = name;
+    }
+}
+
+// 2. Board: size + jumps (snake head -> tail, ladder bottom -> top)
+class Board {
+    int size;
+    Map<Integer, Integer> jumps = new HashMap<>();
+
+    Board(int size) {
+        this.size = size;
+    }
+
+    void addSnake(int head, int tail) {
+        jumps.put(head, tail);
+    }
+
+    void addLadder(int bottom, int top) {
+        jumps.put(bottom, top);
+    }
+
+    int finalPosition(int pos) {
+        if (jumps.containsKey(pos)) {
+            return jumps.get(pos);
+        }
+        return pos;
+    }
+}
+
+// 3. Dice interface: random in real game, fixed in tests
+interface Dice {
+    int roll();
+}
+
+class RandomDice implements Dice {
+    Random random = new Random();
+    public int roll() {
+        return random.nextInt(6) + 1;
+    }
+}
+
+class FixedDice implements Dice {
+    Queue<Integer> rolls = new LinkedList<>();
+
+    FixedDice(int... values) {
+        for (int v : values) {
+            rolls.add(v);
+        }
+    }
+
+    public int roll() {
+        return rolls.poll();
+    }
+}
+
+// 4. Game: queue of players, one turn = roll, move, jump, check win
+class Game {
+    Board board;
+    Dice dice;
+    Queue<Player> players = new LinkedList<>();
+    Player winner = null;
+
+    Game(Board board, Dice dice, List<Player> list) {
+        this.board = board;
+        this.dice = dice;
+        players.addAll(list);
+    }
+
+    void playTurn() {
+        Player p = players.poll();
+        int roll = dice.roll();
+        int next = p.position + roll;
+        String msg = p.name + " rolls " + roll + ": " + p.position;
+        if (next > board.size) {
+            msg += " -> stays (needs exact " + (board.size - p.position) + ")";
+        } else {
+            int afterJump = board.finalPosition(next);
+            msg += " -> " + next;
+            if (afterJump < next) {
+                msg += " -> snake! down to " + afterJump;
+            } else if (afterJump > next) {
+                msg += " -> ladder! up to " + afterJump;
+            }
+            p.position = afterJump;
+        }
+        System.out.println("  " + msg);
+        if (p.position == board.size) {
+            winner = p;
+            return;
+        }
+        players.add(p); // back of the queue
+    }
+
+    Player play() {
+        while (winner == null) {
+            playTurn();
+        }
+        return winner;
+    }
+}
+
+// Demo: input + output (board of 30 so the game is short)
+public class SnakeLadderDemo {
+    public static void main(String[] args) {
+        Board board = new Board(30);
+        board.addLadder(3, 22);
+        board.addLadder(11, 26);
+        board.addSnake(27, 1);
+        board.addSnake(21, 9);
+
+        Dice dice = new FixedDice(3, 5, 5, 6, 4, 6, 6, 4);
+        Game game = new Game(board, dice, Arrays.asList(new Player("Utkarsh"), new Player("Riya")));
+        System.out.println("Board 30 | ladders 3->22, 11->26 | snakes 27->1, 21->9");
+        Player w = game.play();
+        System.out.println("Winner: " + w.name);
+    }
+}
+</script>
+<script>
+function hl(src) {
+  var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays|Player|Board|Dice|RandomDice|FixedDice|Game|SnakeLadderDemo|Queue|LinkedList|Integer|Random)\b/g;
+  return src.split('\n').map(function(line) {
+    var i = line.search(/\/\/|\/\*/), code = line, cm = '';
+    if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
+    var parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    var h = parts.map(function(p, k) {
+      if (k % 2) return '<span class="st">' + esc(p) + '</span>';
+      return esc(p).replace(kw, '<span class="kw">$1</span>').replace(ty, '<span class="ty">$1</span>');
+    }).join('');
+    if (cm) h += '<span class="cm">' + esc(cm) + '</span>';
+    return h;
+  }).join('\n');
+}
+document.getElementById('interview').innerHTML = hl(document.getElementById('src-interview').textContent);
+document.getElementById('full').innerHTML = hl(document.getElementById('src-full').textContent);
+</script>
+</body>
+</html>
