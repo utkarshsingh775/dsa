@@ -485,5 +485,141 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · T8</div>
+<div class="q">
+  <h2>863. All Nodes Distance K in Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/">leetcode.com/problems/all-nodes-distance-k-in-binary-tree</a></div>
+  <p>All nodes exactly k edges from target, moving up or down. target 5, k 2 → [7, 4, 1].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>A tree only goes down. Store each node's parent, so every node has 3 neighbours (left, right, parent) — now it's a graph. BFS k levels from target.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> 1) BFS the tree once, parent[child] = node. 2) BFS from target with vis; push unvisited left, right, parent. 3) When dist == k, the queue is the answer.</p>
+  </div>
+<div class="vk" id="vk">
+<style>
+.vk{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vk svg{width:100%;height:auto;display:block}
+.vk .panel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:40px}
+.vk .chip{font:13px monospace;padding:4px 8px;border-radius:6px;border:1px solid #534AB7;background:#EEEDFE;color:#26215C;transition:opacity .4s,transform .4s}
+.vk .chip.in{opacity:0;transform:translateY(-10px)}
+.vk .chip.hot{background:#FAC775;border-color:#854F0B;color:#412402}
+.vk .qq{display:flex;gap:6px;align-items:center;min-height:46px;padding:0 8px;border:2px solid #888;border-left:none;border-right:none;border-radius:4px;min-width:60px}
+.vk .b{width:46px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid #185FA5;border-radius:8px;background:#E6F1FB;color:#042C53;font:14px monospace;transition:transform .45s,opacity .45s,background .3s;flex:none}
+.vk .b.in{transform:translateX(50px);opacity:0}.vk .b.out{transform:translateX(-60px);opacity:0}.vk .b.cur{background:#B5D4F4}
+.vk .lab{font-size:13px;color:#666;width:84px;flex:none}
+.vk .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vk button,.vk input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · 863</b>
+<label style="font-size:13px;color:#666;margin-left:auto">tree</label><input class="kT" value="3,5,1,6,2,0,8,null,null,7,4" style="width:190px">
+<label style="font-size:13px;color:#666">target</label><input class="kG" value="5" style="width:40px">
+<label style="font-size:13px;color:#666">k</label><input class="kK" value="2" style="width:40px">
+<button class="kRun">▶ Run</button><button class="kPause">⏸ Pause</button>
+<input class="kSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<svg class="kSvg" viewBox="0 0 640 280"></svg>
+<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="lab">parent map</span><div class="panel kMap"></div></div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="lab">vis</span><div class="panel kVis"></div></div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="lab">queue<br><small>front →</small></span><div class="qq kQ"></div></div>
+<div class="msg kMsg"></div>
+<div style="font-size:15px">phase: <b class="kPh">–</b> &nbsp;·&nbsp; dist = <b class="kD">–</b> &nbsp;·&nbsp; answer = <b class="kA">–</b> <span class="kErr" style="font-size:13px;color:#a32d2d;margin-left:10px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:8px">dashed purple arrow = parent link stored · orange = target · blue = being expanded · number badge = distance from target · green = answer (distance k)</div>
+<script>
+(function(){
+var R=document.getElementById('vk');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',nodes=[],acts=[],ai=0,timer=null,qEl=[],T,K;
+function delay(){return [0,3200,2200,1400,850,400][+q('.kSp').value];}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function parse(str){var a=str.split(',').map(function(t){t=t.trim();return(t===''||t==='null')?null:Number(t);});
+if(a[0]===null||a.some(function(x){return x!==null&&isNaN(x);}))return null;
+nodes=[];var root={v:a[0],id:0};nodes.push(root);var qu=[root],i=1;
+while(qu.length&&i<a.length){var n=qu.shift();
+if(i<a.length&&a[i]!==null){n.l={v:a[i],id:nodes.length};nodes.push(n.l);qu.push(n.l);}i++;
+if(i<a.length&&a[i]!==null){n.r={v:a[i],id:nodes.length};nodes.push(n.r);qu.push(n.r);}i++;}
+return nodes.length>15?null:root;}
+function layout(root){var md=0;(function f(n,d,lo,hi){if(!n)return;n.d=d;md=Math.max(md,d);n.fx=(lo+hi)/2;f(n.l,d+1,lo,n.fx);f(n.r,d+1,n.fx,hi);})(root,0,0,1);
+var dy=(280-60)/Math.max(md,1);nodes.forEach(function(n){n.px=30+n.fx*580;n.py=28+n.d*dy;});}
+function draw(root){var s=q('.kSvg');s.innerHTML='';var df=el('defs',{});var mk=el('marker',{id:'km',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto'});mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:'#534AB7'}));df.appendChild(mk);s.appendChild(df);
+(function f(n){if(!n)return;[n.l,n.r].forEach(function(c){if(c){s.appendChild(el('line',{x1:n.px,y1:n.py,x2:c.px,y2:c.py,stroke:'#ddd','stroke-width':2}));
+var dx=n.px-c.px,dy=n.py-c.py,L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L,nx=-uy*10,ny=ux*10;
+s.appendChild(el('line',{x1:c.px+ux*20+nx,y1:c.py+uy*20+ny,x2:n.px-ux*22+nx,y2:n.py-uy*22+ny,stroke:'#534AB7','stroke-width':2,'stroke-dasharray':'5 4','marker-end':'url(#km)',id:'kp'+c.id,opacity:0}));}});f(n.l);f(n.r);})(root);
+nodes.forEach(function(n){var g=el('g',{id:'kn'+n.id});g.appendChild(el('circle',{cx:n.px,cy:n.py,r:17,fill:'#F1EFE8',stroke:'#888780','stroke-width':2}));
+var t=el('text',{x:n.px,y:n.py+5,'text-anchor':'middle','font-size':15,fill:'#2C2C2A'});t.textContent=n.v;g.appendChild(t);
+var b=el('g',{id:'kb'+n.id,opacity:0});b.appendChild(el('circle',{cx:n.px+16,cy:n.py-16,r:9,fill:'#185FA5'}));var bt=el('text',{x:n.px+16,y:n.py-12,'text-anchor':'middle','font-size':11,fill:'#fff'});b.appendChild(bt);g.appendChild(b);s.appendChild(g);});}
+function plan(root){acts=[];var par={};
+acts.push({t:'ph',ph:'1 · build parent map',m:'Phase 1: BFS the whole tree once and store parent[child] = node.'});
+var qu=[root];while(qu.length){var n=qu.shift();[n.l,n.r].forEach(function(c){if(c){par[c.id]=n;qu.push(c);acts.push({t:'par',c:c,p:n,m:'parent['+c.v+'] = '+n.v});}});}
+var tgt=nodes.filter(function(n){return n.v===T;})[0];
+acts.push({t:'ph',ph:'2 · BFS from target',m:'Phase 2: BFS from target '+T+'. Neighbours = left, right, parent.'});
+var vis={};vis[tgt.id]=1;qu=[tgt];acts.push({t:'start',n:tgt,m:'Push target '+T+', mark visited. dist = 0.'});var dist=0;
+while(qu.length){if(dist===K){acts.push({t:'ans',ns:qu.slice(),m:'dist == k → everything in the queue is the answer: ['+qu.map(function(x){return x.v;}).join(', ')+'].'});break;}
+var size=qu.length;dist++;acts.push({t:'lvl',d:dist,m:'Level '+dist+': expand the '+size+' node(s) in the queue.'});
+for(var i=0;i<size;i++){var n=qu.shift();var got=[];
+acts.push({t:'pop',n:n,m:'Pop '+n.v+'. Check left, right, parent.'});
+[[n.l,'left'],[n.r,'right'],[par[n.id],'parent']].forEach(function(x){var c=x[0];if(!c)return;
+if(vis[c.id]){acts.push({t:'skip',n:n,c:c,m:x[1]+' '+c.v+' already visited → skip.'});return;}
+vis[c.id]=1;qu.push(c);acts.push({t:'push',c:c,d:dist,m:x[1]+' '+c.v+' → not visited: mark and push (distance '+dist+').'});});}}
+if(dist<K||(!qu.length&&dist!==K))acts.push({t:'ans',ns:[],m:'Queue ran out before distance k → answer [].'});}
+function setC(n,f,s){var c=q('#kn'+n.id+' circle');c.setAttribute('fill',f);c.setAttribute('stroke',s);}
+function chip(panel,txt){var d=document.createElement('span');d.className='chip in';d.textContent=txt;q(panel).appendChild(d);void d.offsetWidth;d.classList.remove('in');R.querySelectorAll(panel+' .chip.hot').forEach(function(x){if(x!==d)x.classList.remove('hot');});d.classList.add('hot');return d;}
+function qpush(n){var d=document.createElement('div');d.className='b in';d.textContent=n.v;q('.kQ').appendChild(d);qEl.push(d);void d.offsetWidth;d.classList.remove('in');}
+function badge(n,d){var b=q('#kb'+n.id);b.querySelector('text').textContent=d;b.setAttribute('opacity',1);}
+var cur=null;
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}
+var a=acts[ai++];q('.kMsg').textContent=a.m;
+if(cur){setC(cur,'#F1EFE8','#888780');cur=null;}
+if(a.t==='ph')q('.kPh').textContent=a.ph;
+if(a.t==='par'){q('#kp'+a.c.id).setAttribute('opacity',1);chip('.kMap',a.c.v+' → '+a.p.v);}
+if(a.t==='start'){R.querySelectorAll('[id^=kp]').forEach(function(e){e.setAttribute('opacity',0.25);});R.querySelectorAll('.kMap .chip.hot').forEach(function(x){x.classList.remove('hot');});setC(a.n,'#FAC775','#854F0B');badge(a.n,0);chip('.kVis',a.n.v);qpush(a.n);q('.kD').textContent=0;}
+if(a.t==='lvl')q('.kD').textContent=a.d;
+if(a.t==='pop'){var e=qEl.shift();e.classList.add('cur');setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove();},450);},Math.min(450,delay()/2));if(a.n.v!==T){setC(a.n,'#B5D4F4','#185FA5');cur=a.n;}}
+if(a.t==='skip'){if(a.n.v!==T){setC(a.n,'#B5D4F4','#185FA5');cur=a.n;}}
+if(a.t==='push'){chip('.kVis',a.c.v);qpush(a.c);badge(a.c,a.d);}
+if(a.t==='ans'){a.ns.forEach(function(n){setC(n,'#C0DD97','#3B6D11');});q('.kA').textContent='['+a.ns.map(function(n){return n.v;}).join(', ')+']';q('.kPh').textContent='done';}
+timer=setTimeout(step,delay());}
+function start(){var er=q('.kErr');er.textContent='';var root=parse(q('.kT').value);if(!root){er.textContent='Enter a level-order tree (up to 15 nodes)';return;}
+T=Number(q('.kG').value);K=Number(q('.kK').value);
+if(nodes.filter(function(n){return n.v===T;}).length!==1){er.textContent='target must be one value in the tree';return;}
+if(isNaN(K)||K<0){er.textContent='k must be 0 or more';return;}
+clearTimeout(timer);layout(root);draw(root);['.kMap','.kVis','.kQ'].forEach(function(p){q(p).innerHTML='';});qEl=[];plan(root);ai=0;cur=null;
+q('.kD').textContent='–';q('.kA').textContent='–';q('.kPause').textContent='⏸ Pause';step();}
+q('.kRun').onclick=start;
+q('.kPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.kPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.kPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">distanceK</span>(<span class="t">TreeNode</span>* root, <span class="t">TreeNode</span>* target, <span class="t">int</span> k) {
+    <span class="t">unordered_map</span>&lt;<span class="t">TreeNode</span>*,<span class="t">TreeNode</span>*&gt;parent;      <span class="c">// 1. parent links</span>
+    <span class="t">queue</span>&lt;<span class="t">TreeNode</span>*&gt;q;
+    q.<span class="f">push</span>(root);
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="t">TreeNode</span>* node=q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+        <span class="k">if</span>(node-&gt;left){ parent[node-&gt;left]=node; q.<span class="f">push</span>(node-&gt;left); }
+        <span class="k">if</span>(node-&gt;right){ parent[node-&gt;right]=node; q.<span class="f">push</span>(node-&gt;right); }
+    }
+    <span class="t">unordered_map</span>&lt;<span class="t">TreeNode</span>*,<span class="t">bool</span>&gt;vis;            <span class="c">// 2. BFS from target</span>
+    q.<span class="f">push</span>(target); vis[target]=<span class="k">true</span>;
+    <span class="t">int</span> dist=<span class="n">0</span>;
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="k">if</span>(dist==k)<span class="k">break</span>;                          <span class="c">// queue = distance-k nodes</span>
+        <span class="t">int</span> size=q.<span class="f">size</span>(); dist++;
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;size;i++){
+            <span class="t">TreeNode</span>* node=q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+            <span class="k">if</span>(node-&gt;left &amp;&amp; !vis[node-&gt;left]){ vis[node-&gt;left]=<span class="k">true</span>; q.<span class="f">push</span>(node-&gt;left); }
+            <span class="k">if</span>(node-&gt;right &amp;&amp; !vis[node-&gt;right]){ vis[node-&gt;right]=<span class="k">true</span>; q.<span class="f">push</span>(node-&gt;right); }
+            <span class="k">if</span>(parent[node] &amp;&amp; !vis[parent[node]]){ vis[parent[node]]=<span class="k">true</span>; q.<span class="f">push</span>(parent[node]); }
+        }
+    }
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt;ans;                                  <span class="c">// 3. collect</span>
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){ ans.<span class="f">push_back</span>(q.<span class="f">front</span>()-&gt;val); q.<span class="f">pop</span>(); }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">dist 0: [5] → dist 1: [6, 2, 3] → dist 2: [7, 4, 1] ✅</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
