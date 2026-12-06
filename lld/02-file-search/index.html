@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD #2 · File Search (Unix find)</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#fff; --text:#1f1e1c; --muted:#6b6963; --line:#e4e1d8;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FCEBEB; --purple:#534AB7; --purple-bg:#EEEDFE;
+    --code-bg:#1e1e24; --code-text:#e6e6e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17171a; --card:#202024; --text:#ecebe6; --muted:#a3a19a; --line:#34343a;
+      --blue:#B5D4F4; --blue-bg:#0C2F52; --green:#C0DD97; --green-bg:#203A0A;
+      --red:#F7C1C1; --red-bg:#4a1a1a; --purple:#CECBF6; --purple-bg:#2b2850; --code-bg:#111114;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 6px}
+  .muted{color:var(--muted)}
+  .summary{background:var(--purple-bg);border-left:4px solid var(--purple);padding:12px 16px;margin:18px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:14px}
+
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:680px){.flows{grid-template-columns:1fr}}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .flow h3{margin:0 0 12px}
+  .step{background:var(--blue-bg);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .q{background:var(--card);border:1.5px dashed var(--muted);border-radius:8px;padding:8px 12px;font-size:14px;text-align:center;font-weight:600}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1.3}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .branch .lbl{font-size:12px;text-align:center;color:var(--muted)}
+  .no{background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .done{background:var(--green-bg);color:var(--green);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center;font-weight:600}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+  .order ol{margin:6px 0;padding-left:22px}
+
+  .stephead{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .stephead h3{margin:0}
+  .why{font-size:14px;color:var(--muted);margin:2px 0 6px 40px}
+
+  pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font:13.5px/1.6 Consolas,Menlo,monospace;margin:8px 0}
+  .cm{color:#8fbf7f;font-style:italic}.st{color:#c3e88d}.ty{color:#82aaff}.nu{color:#f78c6c}
+  .outlbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  pre.out{background:#0d1117;color:#9fe1cb}
+  .kw{color:#c792ea}
+
+  .tt{font-size:15px;font-weight:600;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin:4px 0 6px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;font-family:Consolas,Menlo,monospace}
+  th{background:var(--purple-bg);color:var(--purple)}
+  .note{font-size:14px;color:var(--muted);margin:2px 0 12px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;font-weight:600}
+  .say{background:var(--green-bg);border-left:4px solid var(--green);padding:12px 16px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>File Search (Unix <code>find</code>) · LLD</h1>
+<p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan</p>
+
+<div class="summary"><b>The question:</b> "Design a file search like Unix <code>find</code>. Users should be able to search by extension, size and name, and combine conditions with AND / OR. New conditions will be added later."<br><br>
+<b>In one line:</b> folders and files form a tree, each condition is a <code>Filter</code> class, and AND/OR are also filters that hold other filters. A DFS walks the tree and keeps every file where <code>filter.apply(file)</code> is true.</div>
+
+<!-- ======================= 1. FLOW ======================= -->
+<h2>1. Flow</h2>
+<div class="flows">
+  <div class="flow">
+    <h3>Build the query</h3>
+    <div class="step">User asks: "files &gt; 5MB AND .xml"</div>
+    <div class="arrow">↓</div>
+    <div class="step">Make one filter per condition<br><span style="font-size:12px">MinSizeFilter(5), ExtensionFilter("xml")</span></div>
+    <div class="arrow">↓</div>
+    <div class="q">More than one condition?</div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">No</div><div class="done">Use that single filter</div></div>
+      <div><div class="lbl">Yes</div><div class="done">Wrap them in AndFilter / OrFilter</div></div>
+    </div>
+  </div>
+  <div class="flow">
+    <h3>Search → <code>search(root, filter)</code></h3>
+    <div class="step">Start DFS at root/</div>
+    <div class="arrow">↓</div>
+    <div class="q">Is it a folder?</div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">Yes</div><div class="step">Go inside: DFS each child</div></div>
+      <div><div class="lbl">No (file)</div><div class="q">filter.apply(file)?</div></div>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">No</div><div class="no">Skip the file</div></div>
+      <div><div class="lbl">Yes</div><div class="done">Add to result</div></div>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="done">Return result list</div>
+  </div>
+</div>
+<p class="muted" style="font-size:14px">Folders are never matched themselves; only files are checked. AND stops at the first condition that fails, and OR stops at the first that passes.</p>
+
+<!-- ======================= 2. INTERVIEW CODE ======================= -->
+<h2>2. Code to write in the interview</h2>
+<p class="muted">Write it top to bottom: File → Filter interface → basic filters → AND/OR → FileSearcher. Small pieces first, then the class that uses them.</p>
+<pre class="java" id="interview"></pre>
+
+<div class="say"><b>Say this when you finish:</b> "Each condition is its own Filter class, so a new one like 'modified after date' is a new class and the searcher doesn't change. That's open/closed, and it's the Specification pattern. AND and OR are Filters that hold other Filters (Composite), so I can nest them: (A AND B) OR C. The file tree itself is also a Composite. For very deep trees I'd switch the recursive DFS to an iterative stack or BFS to avoid stack overflow."</div>
+
+<!-- ======================= 3. DB TABLES ======================= -->
+<h2>3. Database tables</h2>
+<p class="muted">The tree is stored as one table, where each row points to its parent folder. The sample data is the same tree as in the demo.</p>
+
+<div class="tt">Table: file</div>
+<table>
+<tr><th>file_id (PK)</th><th>name</th><th>extension</th><th>size_mb</th><th>is_directory</th><th>parent_id (FK → file)</th></tr>
+<tr><td>1</td><td>root</td><td>NULL</td><td>0</td><td>true</td><td>NULL</td></tr>
+<tr><td>2</td><td>docs</td><td>NULL</td><td>0</td><td>true</td><td>1</td></tr>
+<tr><td>3</td><td>logs</td><td>NULL</td><td>0</td><td>true</td><td>1</td></tr>
+<tr><td>4</td><td>resume.pdf</td><td>pdf</td><td>2</td><td>false</td><td>2</td></tr>
+<tr><td>5</td><td>config.xml</td><td>xml</td><td>8</td><td>false</td><td>2</td></tr>
+<tr><td>6</td><td>notes.txt</td><td>txt</td><td>1</td><td>false</td><td>2</td></tr>
+<tr><td>7</td><td>app.log</td><td>log</td><td>50</td><td>false</td><td>3</td></tr>
+<tr><td>8</td><td>server.xml</td><td>xml</td><td>3</td><td>false</td><td>3</td></tr>
+<tr><td>9</td><td>photo.jpg</td><td>jpg</td><td>6</td><td>false</td><td>1</td></tr>
+</table>
+<p class="note">parent_id NULL = root. To find what's inside docs/, read the rows where parent_id = 2. Add indexes on extension and size_mb if searches run directly in the database.</p>
+
+<div class="tt">Table: search results for each query (from the demo)</div>
+<table>
+<tr><th>Query</th><th>Filter built</th><th>Result</th></tr>
+<tr><td>ext = xml</td><td>ExtensionFilter("xml")</td><td>config.xml, server.xml</td></tr>
+<tr><td>size &gt; 5MB</td><td>MinSizeFilter(5)</td><td>config.xml, app.log, photo.jpg</td></tr>
+<tr><td>size &gt; 5MB AND xml</td><td>AndFilter(MinSize(5), Ext("xml"))</td><td>config.xml</td></tr>
+<tr><td>pdf OR size &gt; 10MB</td><td>OrFilter(Ext("pdf"), MinSize(10))</td><td>resume.pdf, app.log</td></tr>
+<tr><td>ext = mp4</td><td>ExtensionFilter("mp4")</td><td>(empty)</td></tr>
+</table>
+
+<!-- ======================= 4. COMPLETE CODE ======================= -->
+<h2>4. Complete code</h2>
+<details>
+<summary>Show complete runnable code (FileSearchDemo.java) with input and output</summary>
+<pre class="java" id="full"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">Q1  ext = xml -&gt; [config.xml (8MB), server.xml (3MB)]
+Q2  size &gt; 5MB -&gt; [config.xml (8MB), app.log (50MB), photo.jpg (6MB)]
+Q3  size &gt; 5MB AND ext = xml -&gt; [config.xml (8MB)]
+Q4  ext = pdf OR size &gt; 10MB -&gt; [resume.pdf (2MB), app.log (50MB)]
+Q5  name has 'server' AND ext = xml -&gt; [server.xml (3MB)]
+Q6  ext = mp4 -&gt; []</pre>
+</details>
+
+</div>
+
+<script type="text/plain" id="src-interview">// 1. File: one class for both file AND folder (Composite)
+class File {
+    String name;              // "config.xml"
+    String extension;         // "xml"
+    int sizeMB;               // 8
+    boolean isDirectory;      // false
+    List<File> children;      // only used if folder: docs/ -> [resume.pdf, config.xml]
+}
+
+// 2. Filter: each search rule is one class (new rule = new class)
+interface Filter {
+    boolean apply(File f);    // true = file matches
+}
+
+// 3. Basic filters
+class ExtensionFilter implements Filter {
+    String ext;                                         // "xml"
+    public boolean apply(File f) { return f.extension.equals(ext); }
+}
+
+class MinSizeFilter implements Filter {
+    int minSize;                                        // 5 -> size > 5 MB
+    public boolean apply(File f) { return f.sizeMB > minSize; }
+}
+
+class NameFilter implements Filter {
+    String keyword;                                     // "server"
+    public boolean apply(File f) { return f.name.contains(keyword); }
+}
+
+// 4. AND / OR: they are ALSO Filters, so they can be nested
+class AndFilter implements Filter {
+    List<Filter> filters;                               // [size > 5, ext = xml]
+    public boolean apply(File f) {
+        for (Filter x : filters) {
+            if (!x.apply(f)) {
+                return false;                           // one fails -> reject
+            }
+        }
+        return true;                                    // all passed
+    }
+}
+
+class OrFilter implements Filter {
+    List<Filter> filters;                               // [ext = pdf, size > 10]
+    public boolean apply(File f) {
+        for (Filter x : filters) {
+            if (x.apply(f)) {
+                return true;                            // one passes -> accept
+            }
+        }
+        return false;
+    }
+}
+
+// 5. FileSearcher: DFS the tree, keep files that pass the filter
+class FileSearcher {
+    List<File> search(File root, Filter filter) {
+        List<File> result = new ArrayList<>();
+        dfs(root, filter, result);
+        return result;                                  // [config.xml]
+    }
+
+    private void dfs(File cur, Filter filter, List<File> result) {
+        if (cur.isDirectory) {
+            for (File child : cur.children) {
+                dfs(child, filter, result);             // folder -> go inside
+            }
+            return;
+        }
+        if (filter.apply(cur)) {
+            result.add(cur);                            // file matches -> keep
+        }
+    }
+}
+
+// usage: size > 5MB AND .xml
+// searcher.search(root, new AndFilter(new MinSizeFilter(5), new ExtensionFilter("xml")));</script>
+<script type="text/plain" id="src-full">import java.util.*;
+
+// 1. File: one class for both file and folder (Composite)
+class File {
+    String name;
+    String extension;
+    int sizeMB;
+    boolean isDirectory;
+    List<File> children = new ArrayList<>();
+
+    // file
+    File(String name, String extension, int sizeMB) {
+        this.name = name;
+        this.extension = extension;
+        this.sizeMB = sizeMB;
+        this.isDirectory = false;
+    }
+
+    // folder
+    File(String name) {
+        this.name = name;
+        this.isDirectory = true;
+    }
+
+    File add(File child) {
+        children.add(child);
+        return this;
+    }
+}
+
+// 2. Filter interface
+interface Filter {
+    boolean apply(File f);
+}
+
+// 3. Basic filters
+class ExtensionFilter implements Filter {
+    String ext;
+
+    ExtensionFilter(String ext) {
+        this.ext = ext;
+    }
+
+    public boolean apply(File f) {
+        return f.extension.equals(ext);
+    }
+}
+
+class MinSizeFilter implements Filter {
+    int minSize;
+
+    MinSizeFilter(int minSize) {
+        this.minSize = minSize;
+    }
+
+    public boolean apply(File f) {
+        return f.sizeMB > minSize;
+    }
+}
+
+class NameFilter implements Filter {
+    String keyword;
+
+    NameFilter(String keyword) {
+        this.keyword = keyword;
+    }
+
+    public boolean apply(File f) {
+        return f.name.contains(keyword);
+    }
+}
+
+// 4. Combine filters: AND / OR
+class AndFilter implements Filter {
+    List<Filter> filters;
+
+    AndFilter(Filter... filters) {
+        this.filters = Arrays.asList(filters);
+    }
+
+    public boolean apply(File f) {
+        for (Filter x : filters) {
+            if (!x.apply(f)) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+class OrFilter implements Filter {
+    List<Filter> filters;
+
+    OrFilter(Filter... filters) {
+        this.filters = Arrays.asList(filters);
+    }
+
+    public boolean apply(File f) {
+        for (Filter x : filters) {
+            if (x.apply(f)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+// 5. FileSearcher: DFS over the tree
+class FileSearcher {
+    List<File> search(File root, Filter filter) {
+        List<File> result = new ArrayList<>();
+        dfs(root, filter, result);
+        return result;
+    }
+
+    private void dfs(File cur, Filter filter, List<File> result) {
+        if (cur.isDirectory) {
+            for (File child : cur.children) {
+                dfs(child, filter, result);
+            }
+            return;
+        }
+        if (filter.apply(cur)) {
+            result.add(cur);
+        }
+    }
+}
+
+// Demo: input + output
+public class FileSearchDemo {
+    static void print(String query, List<File> files) {
+        List<String> names = new ArrayList<>();
+        for (File f : files) {
+            names.add(f.name + " (" + f.sizeMB + "MB)");
+        }
+        System.out.println(query + " -> " + names);
+    }
+
+    public static void main(String[] args) {
+        // Input tree:
+        // root/
+        //   docs/  resume.pdf 2MB, config.xml 8MB, notes.txt 1MB
+        //   logs/  app.log 50MB, server.xml 3MB
+        //   photo.jpg 6MB
+        File docs = new File("docs")
+                .add(new File("resume.pdf", "pdf", 2))
+                .add(new File("config.xml", "xml", 8))
+                .add(new File("notes.txt", "txt", 1));
+        File logs = new File("logs")
+                .add(new File("app.log", "log", 50))
+                .add(new File("server.xml", "xml", 3));
+        File root = new File("root")
+                .add(docs)
+                .add(logs)
+                .add(new File("photo.jpg", "jpg", 6));
+
+        FileSearcher searcher = new FileSearcher();
+
+        print("Q1  ext = xml",
+                searcher.search(root, new ExtensionFilter("xml")));
+
+        print("Q2  size > 5MB",
+                searcher.search(root, new MinSizeFilter(5)));
+
+        print("Q3  size > 5MB AND ext = xml",
+                searcher.search(root, new AndFilter(new MinSizeFilter(5), new ExtensionFilter("xml"))));
+
+        print("Q4  ext = pdf OR size > 10MB",
+                searcher.search(root, new OrFilter(new ExtensionFilter("pdf"), new MinSizeFilter(10))));
+
+        print("Q5  name has 'server' AND ext = xml",
+                searcher.search(root, new AndFilter(new NameFilter("server"), new ExtensionFilter("xml"))));
+
+        print("Q6  ext = mp4",
+                searcher.search(root, new ExtensionFilter("mp4")));
+    }
+}
+</script>
+<script>
+function hl(src) {
+  var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays)\b/g;
+  return src.split('\n').map(function(line) {
+    var i = line.search(/\/\/|\/\*/), code = line, cm = '';
+    if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
+    var parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    var h = parts.map(function(p, k) {
+      if (k % 2) return '<span class="st">' + esc(p) + '</span>';
+      return esc(p).replace(kw, '<span class="kw">$1</span>').replace(ty, '<span class="ty">$1</span>');
+    }).join('');
+    if (cm) h += '<span class="cm">' + esc(cm) + '</span>';
+    return h;
+  }).join('\n');
+}
+document.getElementById('interview').innerHTML = hl(document.getElementById('src-interview').textContent);
+document.getElementById('full').innerHTML = hl(document.getElementById('src-full').textContent);
+</script>
+</body>
+</html>

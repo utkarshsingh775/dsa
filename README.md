@@ -27,6 +27,10 @@ Re-solving the whole Striver A2Z sheet, starting with DP. One folder per topic, 
 | [Strings (Advanced Algo)](strings-advanced/) | `strings-advanced/` | 0 / 8 | ░░░░░░░░░░ |
 | [Maths](maths/) | `maths/` | 0 / 3 | ░░░░░░░░░░ |
 
+## LLD (low-level design)
+
+Design questions live in [`lld/`](lld/), one folder each, with a notes page and runnable Java. See [lld/README.md](lld/README.md) for the list.
+
 ## Daily workflow
 
 ```bash

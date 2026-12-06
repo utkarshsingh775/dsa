@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD #1 · Parking Lot</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#fff; --text:#1f1e1c; --muted:#6b6963; --line:#e4e1d8;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FCEBEB; --purple:#534AB7; --purple-bg:#EEEDFE;
+    --code-bg:#1e1e24; --code-text:#e6e6e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17171a; --card:#202024; --text:#ecebe6; --muted:#a3a19a; --line:#34343a;
+      --blue:#B5D4F4; --blue-bg:#0C2F52; --green:#C0DD97; --green-bg:#203A0A;
+      --red:#F7C1C1; --red-bg:#4a1a1a; --purple:#CECBF6; --purple-bg:#2b2850; --code-bg:#111114;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 6px}
+  .muted{color:var(--muted)}
+  .summary{background:var(--purple-bg);border-left:4px solid var(--purple);padding:12px 16px;margin:18px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:14px}
+
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:680px){.flows{grid-template-columns:1fr}}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .flow h3{margin:0 0 12px}
+  .step{background:var(--blue-bg);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .q{background:var(--card);border:1.5px dashed var(--muted);border-radius:8px;padding:8px 12px;font-size:14px;text-align:center;font-weight:600}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1.3}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .branch .lbl{font-size:12px;text-align:center;color:var(--muted)}
+  .no{background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .done{background:var(--green-bg);color:var(--green);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center;font-weight:600}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+  .order ol{margin:6px 0;padding-left:22px}
+
+  .stephead{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .stephead h3{margin:0}
+  .why{font-size:14px;color:var(--muted);margin:2px 0 6px 40px}
+
+  pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font:13.5px/1.6 Consolas,Menlo,monospace;margin:8px 0}
+  .cm{color:#8fbf7f;font-style:italic}.st{color:#c3e88d}.ty{color:#82aaff}.nu{color:#f78c6c}
+  .outlbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  pre.out{background:#0d1117;color:#9fe1cb}
+  .kw{color:#c792ea}
+
+  .tt{font-size:15px;font-weight:600;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin:4px 0 6px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;font-family:Consolas,Menlo,monospace}
+  th{background:var(--purple-bg);color:var(--purple)}
+  .note{font-size:14px;color:var(--muted);margin:2px 0 12px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;font-weight:600}
+  .say{background:var(--green-bg);border-left:4px solid var(--green);padding:12px 16px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Parking Lot · LLD</h1>
+<p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan</p>
+
+<div class="summary"><b>In one line:</b> a car comes in, gets a free spot that fits, and gets a ticket. When it leaves, it pays, and only then is the spot freed. Anything that can change (how a spot is picked, the price, how to pay) is an interface.</div>
+
+<!-- ======================= 1. FLOW ======================= -->
+<h2>1. Flow</h2>
+<div class="flows">
+  <div class="flow">
+    <h3>Car enters → <code>park(vehicle)</code></h3>
+    <div class="step">Car arrives at gate</div>
+    <div class="arrow">↓</div>
+    <div class="step">Find a free spot that fits<br><span style="font-size:12px">(CAR → MEDIUM)</span></div>
+    <div class="arrow">↓</div>
+    <div class="q">Spot found?</div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">No</div><div class="no">Reject: "Lot full"<br><span style="font-size:12px">no ticket is created</span></div></div>
+      <div><div class="lbl">Yes</div>
+        <div class="step">Mark spot occupied</div><div class="arrow">↓</div>
+        <div class="step">Create ticket T1</div><div class="arrow">↓</div>
+        <div class="done">Give ticket to driver</div></div>
+    </div>
+  </div>
+  <div class="flow">
+    <h3>Car exits → <code>unpark(ticketId, payment)</code></h3>
+    <div class="step">Driver shows ticket T1</div>
+    <div class="arrow">↓</div>
+    <div class="q">Ticket valid?</div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">No</div><div class="no">Reject: "Invalid ticket"</div></div>
+      <div><div class="lbl">Yes</div>
+        <div class="step">Calculate fee (hours × rate)</div><div class="arrow">↓</div>
+        <div class="q">Payment OK?</div></div>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">No</div><div class="no">Stop. Spot <b>stays occupied</b></div></div>
+      <div><div class="lbl">Yes</div>
+        <div class="step">Free the spot</div><div class="arrow">↓</div>
+        <div class="done">Remove ticket · car leaves</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= 2. INTERVIEW CODE ======================= -->
+<h2>2. Code to write in the interview</h2>
+<p class="muted">Write it top to bottom in this order: enums → Vehicle → ParkingSpot + ParkingFloor → Ticket → interfaces → ParkingLot fields → <code>park()</code> → <code>unpark()</code>. Small classes come first, then the class that uses them, then the methods that follow the flow.</p>
+<pre class="java" id="interview"></pre>
+
+<div class="say"><b>Say this when you finish:</b> "ParkingLot only runs the flow. Which spot, what price and how to pay are behind interfaces, so a new rule is just a new class. park and unpark are synchronized so two gates can't assign the same spot."</div>
+
+<!-- ======================= 3. DB TABLES ======================= -->
+<h2>3. Database tables</h2>
+<p class="muted">Each main class becomes a table. Sample data after T1 parked and paid, with T2 still inside.</p>
+
+<div class="tt">Table: parking_spot</div>
+<table>
+<tr><th>spot_id (PK)</th><th>floor_no</th><th>spot_type</th><th>vehicle_number</th></tr>
+<tr><td>F1-S1</td><td>1</td><td>SMALL</td><td>NULL</td></tr>
+<tr><td>F1-S2</td><td>1</td><td>MEDIUM</td><td>NULL</td></tr>
+<tr><td>F1-S3</td><td>1</td><td>LARGE</td><td>NULL</td></tr>
+<tr><td>F2-S2</td><td>2</td><td>MEDIUM</td><td>UP16-2222</td></tr>
+</table>
+<p class="note">vehicle_number NULL = free spot.</p>
+
+<div class="tt">Table: vehicle</div>
+<table>
+<tr><th>vehicle_number (PK)</th><th>vehicle_type</th></tr>
+<tr><td>UP16-1111</td><td>CAR</td></tr>
+<tr><td>UP16-2222</td><td>CAR</td></tr>
+</table>
+
+<div class="tt">Table: ticket</div>
+<table>
+<tr><th>ticket_id (PK)</th><th>vehicle_number (FK)</th><th>spot_id (FK)</th><th>entry_time</th><th>exit_time</th><th>status</th></tr>
+<tr><td>T1</td><td>UP16-1111</td><td>F1-S2</td><td>10:00</td><td>12:10</td><td>PAID</td></tr>
+<tr><td>T2</td><td>UP16-2222</td><td>F2-S2</td><td>10:00</td><td>NULL</td><td>ACTIVE</td></tr>
+</table>
+
+<div class="tt">Table: payment</div>
+<table>
+<tr><th>payment_id (PK)</th><th>ticket_id (FK)</th><th>amount</th><th>method</th><th>status</th></tr>
+<tr><td>P1</td><td>T2</td><td>50.00</td><td>CARD</td><td>FAILED</td></tr>
+<tr><td>P2</td><td>T1</td><td>150.00</td><td>UPI</td><td>SUCCESS</td></tr>
+</table>
+
+<div class="tt">Table: pricing_rate</div>
+<table>
+<tr><th>vehicle_type (PK)</th><th>rate_per_hour</th></tr>
+<tr><td>BIKE</td><td>20.00</td></tr>
+<tr><td>CAR</td><td>50.00</td></tr>
+<tr><td>TRUCK</td><td>100.00</td></tr>
+</table>
+
+<!-- ======================= 4. COMPLETE CODE ======================= -->
+<h2>4. Complete code</h2>
+<details>
+<summary>Show complete runnable code (ParkingLotDemo.java) with input and output</summary>
+<pre class="java" id="full"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">Car UP16-1111 -&gt; ticket T1, spot F1-S2
+Car UP16-2222 -&gt; ticket T2, spot F2-S2
+Car UP16-3333 -&gt; Lot full for CAR
+Payment of Rs 50.0 FAILED
+Payment failed, spot F2-S2 stays occupied
+Paid Rs 150.0 via UPI
+T1 exited, fee = Rs 150.0, spot F1-S2 free = true
+Invalid ticket T99</pre>
+</details>
+
+</div>
+
+<script type="text/plain" id="src-interview">// 1. Enums: fixed types
+enum VehicleType { BIKE, CAR, TRUCK }
+enum SpotType { SMALL, MEDIUM, LARGE }
+
+// 2. Vehicle: what comes in
+class Vehicle {
+    String number;          // "UP16-1111"
+    VehicleType type;       // CAR
+}
+
+// 3. ParkingSpot + ParkingFloor: where it parks
+class ParkingSpot {
+    String id;              // "F1-S2"
+    SpotType type;          // MEDIUM
+    Vehicle vehicle;        // null = free
+
+    boolean isFree() { return vehicle == null; }
+    boolean canFit(Vehicle v) { /* BIKE->SMALL, CAR->MEDIUM, TRUCK->LARGE */ }
+}
+
+class ParkingFloor {
+    List<ParkingSpot> spots;   // [F1-S1, F1-S2, F1-S3]
+}
+
+// 4. Ticket: proof of parking
+class Ticket {
+    String id;              // "T1"
+    Vehicle vehicle;
+    ParkingSpot spot;       // needed to free it at exit
+    long entryTime;         // needed to calculate fee
+
+    Ticket(String id, Vehicle v, ParkingSpot s, long time) { /* assign fields */ }
+}
+
+// 5. Interfaces: rules that can change (new rule = new class)
+interface SpotAllocationStrategy { ParkingSpot findSpot(List<ParkingFloor> floors, Vehicle v); } // null = full
+interface PricingStrategy        { double getPrice(Ticket t, long exitTime); }                    // 2h10m CAR -> 150
+interface PaymentMethod          { boolean pay(double amount); }                                  // true = success
+
+// 6. ParkingLot: the boss, runs the flow
+class ParkingLot {
+    List<ParkingFloor> floors;
+    Map<String, Ticket> activeTickets = new HashMap<>();   // "T1" -> ticket
+    SpotAllocationStrategy allocation;                     // injected
+    PricingStrategy pricing;                               // injected
+
+    // 7. park: car enters
+    synchronized Ticket park(Vehicle v) {
+        ParkingSpot spot = allocation.findSpot(floors, v);      // CAR -> F1-S2
+        if (spot == null) throw new RuntimeException("Lot full");
+        spot.vehicle = v;                                        // mark occupied
+        Ticket t = new Ticket("T1", v, spot, System.currentTimeMillis());
+        activeTickets.put(t.id, t);                              // {"T1" -> T1}
+        return t;
+    }
+
+    // 8. unpark: car exits  (order: pay -> free spot -> remove ticket)
+    synchronized double unpark(String ticketId, PaymentMethod payment) {
+        Ticket t = activeTickets.get(ticketId);
+        if (t == null) throw new RuntimeException("Invalid ticket");
+        double amount = pricing.getPrice(t, System.currentTimeMillis());   // 150
+        if (!payment.pay(amount)) throw new RuntimeException("Payment failed");  // spot stays occupied
+        t.spot.vehicle = null;                                   // free spot only AFTER payment
+        activeTickets.remove(ticketId);
+        return amount;
+    }
+}</script>
+<script type="text/plain" id="src-full">import java.util.*;
+
+// 1. Enums
+enum VehicleType { BIKE, CAR, TRUCK }
+enum SpotType { SMALL, MEDIUM, LARGE }
+
+// 2. Vehicle
+class Vehicle {
+    String number;
+    VehicleType type;
+
+    Vehicle(String number, VehicleType type) {
+        this.number = number;
+        this.type = type;
+    }
+}
+
+// 3. ParkingSpot + ParkingFloor
+class ParkingSpot {
+    String id;
+    SpotType type;
+    Vehicle vehicle; // null = free
+
+    ParkingSpot(String id, SpotType type) {
+        this.id = id;
+        this.type = type;
+    }
+
+    boolean isFree() {
+        return vehicle == null;
+    }
+
+    boolean canFit(Vehicle v) {
+        if (v.type == VehicleType.BIKE) {
+            return type == SpotType.SMALL;
+        }
+        if (v.type == VehicleType.CAR) {
+            return type == SpotType.MEDIUM;
+        }
+        return type == SpotType.LARGE;
+    }
+}
+
+class ParkingFloor {
+    int floorNo;
+    List<ParkingSpot> spots = new ArrayList<>();
+
+    ParkingFloor(int floorNo) {
+        this.floorNo = floorNo;
+    }
+}
+
+// 4. Ticket
+class Ticket {
+    String id;
+    Vehicle vehicle;
+    ParkingSpot spot;
+    long entryTime;
+
+    Ticket(String id, Vehicle vehicle, ParkingSpot spot, long entryTime) {
+        this.id = id;
+        this.vehicle = vehicle;
+        this.spot = spot;
+        this.entryTime = entryTime;
+    }
+}
+
+// 5. Interfaces + implementations
+interface SpotAllocationStrategy {
+    ParkingSpot findSpot(List<ParkingFloor> floors, Vehicle v);
+}
+
+class NearestFirstStrategy implements SpotAllocationStrategy {
+    public ParkingSpot findSpot(List<ParkingFloor> floors, Vehicle v) {
+        for (ParkingFloor floor : floors) {
+            for (ParkingSpot spot : floor.spots) {
+                if (spot.isFree() && spot.canFit(v)) {
+                    return spot;
+                }
+            }
+        }
+        return null; // lot full
+    }
+}
+
+interface PricingStrategy {
+    double getPrice(Ticket t, long exitTime);
+}
+
+class HourlyPricing implements PricingStrategy {
+    Map<VehicleType, Double> ratePerHour = new HashMap<>();
+
+    HourlyPricing() {
+        ratePerHour.put(VehicleType.BIKE, 20.0);
+        ratePerHour.put(VehicleType.CAR, 50.0);
+        ratePerHour.put(VehicleType.TRUCK, 100.0);
+    }
+
+    public double getPrice(Ticket t, long exitTime) {
+        long oneHour = 60 * 60 * 1000;
+        long millis = exitTime - t.entryTime;
+        long hours = (millis + oneHour - 1) / oneHour; // round up
+        if (hours == 0) {
+            hours = 1; // minimum 1 hour
+        }
+        return hours * ratePerHour.get(t.vehicle.type);
+    }
+}
+
+interface PaymentMethod {
+    boolean pay(double amount);
+}
+
+class UpiPayment implements PaymentMethod {
+    public boolean pay(double amount) {
+        System.out.println("Paid Rs " + amount + " via UPI");
+        return true;
+    }
+}
+
+class FailingPayment implements PaymentMethod {
+    public boolean pay(double amount) {
+        System.out.println("Payment of Rs " + amount + " FAILED");
+        return false;
+    }
+}
+
+// 6. ParkingLot
+class ParkingLot {
+    List<ParkingFloor> floors;
+    Map<String, Ticket> activeTickets = new HashMap<>();
+    SpotAllocationStrategy allocation;
+    PricingStrategy pricing;
+    int ticketCounter = 0;
+
+    ParkingLot(List<ParkingFloor> floors, SpotAllocationStrategy allocation, PricingStrategy pricing) {
+        this.floors = floors;
+        this.allocation = allocation;
+        this.pricing = pricing;
+    }
+
+    // 7. park
+    synchronized Ticket park(Vehicle v, long entryTime) {
+        ParkingSpot spot = allocation.findSpot(floors, v);
+        if (spot == null) {
+            throw new RuntimeException("Lot full for " + v.type);
+        }
+        spot.vehicle = v;
+        ticketCounter++;
+        Ticket t = new Ticket("T" + ticketCounter, v, spot, entryTime);
+        activeTickets.put(t.id, t);
+        return t;
+    }
+
+    // 8. unpark
+    synchronized double unpark(String ticketId, long exitTime, PaymentMethod payment) {
+        Ticket t = activeTickets.get(ticketId);
+        if (t == null) {
+            throw new RuntimeException("Invalid ticket " + ticketId);
+        }
+        double amount = pricing.getPrice(t, exitTime);
+        if (!payment.pay(amount)) {
+            throw new RuntimeException("Payment failed, spot " + t.spot.id + " stays occupied");
+        }
+        t.spot.vehicle = null;
+        activeTickets.remove(ticketId);
+        return amount;
+    }
+}
+
+// Demo: input + output
+public class ParkingLotDemo {
+    public static void main(String[] args) {
+        // Input: 2 floors, each with 1 SMALL, 1 MEDIUM, 1 LARGE spot
+        List<ParkingFloor> floors = new ArrayList<>();
+        for (int f = 1; f <= 2; f++) {
+            ParkingFloor floor = new ParkingFloor(f);
+            floor.spots.add(new ParkingSpot("F" + f + "-S1", SpotType.SMALL));
+            floor.spots.add(new ParkingSpot("F" + f + "-S2", SpotType.MEDIUM));
+            floor.spots.add(new ParkingSpot("F" + f + "-S3", SpotType.LARGE));
+            floors.add(floor);
+        }
+        ParkingLot lot = new ParkingLot(floors, new NearestFirstStrategy(), new HourlyPricing());
+
+        long hour = 60 * 60 * 1000;
+        long min = 60 * 1000;
+
+        // Car 1 and Car 2 enter at time 0
+        Ticket t1 = lot.park(new Vehicle("UP16-1111", VehicleType.CAR), 0);
+        System.out.println("Car UP16-1111 -> ticket " + t1.id + ", spot " + t1.spot.id);
+        Ticket t2 = lot.park(new Vehicle("UP16-2222", VehicleType.CAR), 0);
+        System.out.println("Car UP16-2222 -> ticket " + t2.id + ", spot " + t2.spot.id);
+
+        // Car 3: no MEDIUM spot left
+        try {
+            lot.park(new Vehicle("UP16-3333", VehicleType.CAR), 0);
+        } catch (RuntimeException e) {
+            System.out.println("Car UP16-3333 -> " + e.getMessage());
+        }
+
+        // T2 tries to exit but payment fails
+        try {
+            lot.unpark(t2.id, 30 * min, new FailingPayment());
+        } catch (RuntimeException e) {
+            System.out.println(e.getMessage());
+        }
+
+        // T1 exits after 2h 10m and pays by UPI
+        double fee = lot.unpark(t1.id, 2 * hour + 10 * min, new UpiPayment());
+        System.out.println("T1 exited, fee = Rs " + fee + ", spot F1-S2 free = " + floors.get(0).spots.get(1).isFree());
+
+        // Invalid ticket
+        try {
+            lot.unpark("T99", 0, new UpiPayment());
+        } catch (RuntimeException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+</script>
+<script>
+function hl(src) {
+  var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException)\b/g;
+  return src.split('\n').map(function(line) {
+    var i = line.search(/\/\/|\/\*/), code = line, cm = '';
+    if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
+    var parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    var h = parts.map(function(p, k) {
+      if (k % 2) return '<span class="st">' + esc(p) + '</span>';
+      return esc(p).replace(kw, '<span class="kw">$1</span>').replace(ty, '<span class="ty">$1</span>');
+    }).join('');
+    if (cm) h += '<span class="cm">' + esc(cm) + '</span>';
+    return h;
+  }).join('\n');
+}
+document.getElementById('interview').innerHTML = hl(document.getElementById('src-interview').textContent);
+document.getElementById('full').innerHTML = hl(document.getElementById('src-full').textContent);
+</script>
+</body>
+</html>

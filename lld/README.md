@@ -1,0 +1,15 @@
+# LLD — Amazon SDE-1 prep
+
+One folder per question: `index.html` (flow → interview code → DB tables → complete code with output) and the runnable `.java` file.
+
+| # | Question | Pattern | Status | Notes | Code |
+|---|---|---|---|---|---|
+| 01 | Parking Lot | Strategy | Done | [notes](https://utkarshsingh775.github.io/dsa/lld/01-parking-lot/) · [source](01-parking-lot/index.html) | [ParkingLotDemo.java](01-parking-lot/ParkingLotDemo.java) |
+| 02 | File Search (Unix `find`) | Specification + Composite | Done | [notes](https://utkarshsingh775.github.io/dsa/lld/02-file-search/) · [source](02-file-search/index.html) | [FileSearchDemo.java](02-file-search/FileSearchDemo.java) |
+| 03 | Amazon Locker | Strategy | To do | | |
+| 04 | Elevator | State | To do | | |
+| 05 | LRU Cache | HashMap + DLL | To do | | |
+
+Run any question: `cd lld/01-parking-lot && javac *.java && java ParkingLotDemo`
+
+"notes" links work once GitHub Pages is on (Settings → Pages → Deploy from branch `main`, folder `/`).
