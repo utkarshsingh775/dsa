@@ -379,5 +379,111 @@ start();
   <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · T7</div>
+<div class="q">
+  <h2>Children Sum Property <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://takeuforward.org/data-structure/check-for-children-sum-property-in-a-binary-tree/">takeuforward.org · children sum property</a></div>
+  <p>Change the tree so every node = left child + right child. Values can only be increased.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Values can't go down, so push the bigger value down first (children never end up too small), then on the way back up set parent = left + right.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> going down: children sum ≥ node → node = children sum; else both children = node. Recurse left and right. Coming back up: if the node has a child, node = left + right.</p>
+  </div>
+<div class="vc" id="vc">
+<style>
+.vc{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vc svg{width:100%;height:auto;display:block}
+.vc .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vc button,.vc input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · Children Sum</b>
+<label style="font-size:13px;color:#666;margin-left:auto">tree</label><input class="cT" value="40,10,20,2,5" style="width:200px">
+<button class="cRun">▶ Run</button><button class="cPause">⏸ Pause</button>
+<input class="cSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<svg class="cSvg" viewBox="0 0 640 290"></svg>
+<div class="msg cMsg"></div>
+<div style="font-size:13px;font-family:monospace;color:#444">phase: <b class="cPh">–</b> &nbsp; call stack: <span class="cStk"></span> <span class="cErr" style="color:#a32d2d;margin-left:10px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:8px">blue = current node · orange arrow ↓ = value pushed down to child · green arrow ↑ = child value summed up · yellow flash = value just changed · small grey number = old value</div>
+<script>
+(function(){
+var R=document.getElementById('vc');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',nodes=[],acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.cSp').value];}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function parse(str){var a=str.split(',').map(function(t){t=t.trim();return(t===''||t==='null')?null:Number(t);});
+if(a[0]===null||a.some(function(x){return x!==null&&isNaN(x);}))return null;
+nodes=[];var root={v:a[0],o:a[0],id:0};nodes.push(root);var qu=[root],i=1;
+while(qu.length&&i<a.length){var n=qu.shift();
+if(i<a.length&&a[i]!==null){n.l={v:a[i],o:a[i],id:nodes.length};nodes.push(n.l);qu.push(n.l);}i++;
+if(i<a.length&&a[i]!==null){n.r={v:a[i],o:a[i],id:nodes.length};nodes.push(n.r);qu.push(n.r);}i++;}
+return nodes.length>15?null:root;}
+function layout(root){var md=0;(function f(n,d,lo,hi){if(!n)return;n.d=d;md=Math.max(md,d);n.fx=(lo+hi)/2;f(n.l,d+1,lo,n.fx);f(n.r,d+1,n.fx,hi);})(root,0,0,1);
+var dy=(290-70)/Math.max(md,1);nodes.forEach(function(n){n.px=30+n.fx*580;n.py=34+n.d*dy;});}
+function arr(s,id,a,b,off,col,mk){var dx=b.px-a.px,dy=b.py-a.py,L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L,nx=-uy*off,ny=ux*off;
+s.appendChild(el('line',{x1:a.px+ux*24+nx,y1:a.py+uy*24+ny,x2:b.px-ux*26+nx,y2:b.py-uy*26+ny,stroke:col,'stroke-width':2.5,'marker-end':'url(#'+mk+')',id:id,opacity:0}));}
+function draw(root){var s=q('.cSvg');s.innerHTML='';var df=el('defs',{});
+[['cd','#D85A30'],['cu','#3B6D11']].forEach(function(m){var mk=el('marker',{id:m[0],viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto'});mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:m[1]}));df.appendChild(mk);});s.appendChild(df);
+(function f(n){if(!n)return;[n.l,n.r].forEach(function(c){if(c){s.appendChild(el('line',{x1:n.px,y1:n.py,x2:c.px,y2:c.py,stroke:'#ddd','stroke-width':2}));arr(s,'cd'+c.id,n,c,-10,'#D85A30','cd');arr(s,'cu'+c.id,c,n,-10,'#3B6D11','cu');}});f(n.l);f(n.r);})(root);
+nodes.forEach(function(n){var g=el('g',{id:'cn'+n.id});g.appendChild(el('circle',{cx:n.px,cy:n.py,r:21,fill:'#F1EFE8',stroke:'#888780','stroke-width':2}));
+var t=el('text',{x:n.px,y:n.py+5,'text-anchor':'middle','font-size':15,fill:'#2C2C2A',class:'cv'});t.textContent=n.v;g.appendChild(t);
+var o=el('text',{x:n.px+24,y:n.py-18,'font-size':11,fill:'#999',class:'co'});g.appendChild(o);s.appendChild(g);});}
+function plan(root){acts=[];var st=[];
+function go(n){if(!n)return;st.push(n.v);
+var ch=0,parts=[];if(n.l){ch+=n.l.v;parts.push(n.l.v);}if(n.r){ch+=n.r.v;parts.push(n.r.v);}
+acts.push({t:'visit',n:n,ph:'going down',stk:st.slice(),m:'At '+n.v+(parts.length?': children sum = '+parts.join(' + ')+' = '+ch+'.':': leaf, nothing to push.')});
+if(parts.length){if(ch>=n.v){var old=n.v;n.v=ch;acts.push({t:'set',n:n,old:old,val:ch,ph:'going down',stk:st.slice(),m:ch+' ≥ '+old+' → children are big enough, set '+old+' → '+ch+'.'});}
+else{var kids=[n.l,n.r].filter(Boolean);kids.forEach(function(k){var old=k.v;k.v=n.v;acts.push({t:'push',n:n,k:k,old:old,val:n.v,ph:'going down',stk:st.slice(),m:ch+' < '+n.v+' → children too small. Push '+n.v+' down: '+old+' → '+n.v+'.'});});}}
+go(n.l);go(n.r);
+if(n.l||n.r){var tot=0,ps=[];if(n.l){tot+=n.l.v;ps.push(n.l.v);}if(n.r){tot+=n.r.v;ps.push(n.r.v);}var old2=n.v;n.v=tot;
+acts.push({t:'up',n:n,old:old2,val:tot,ph:'coming back up',stk:st.slice(),m:'Back at node: set it = '+ps.join(' + ')+' = '+tot+(old2!==tot?' (was '+old2+').':'.')});}
+else acts.push({t:'leaf',n:n,ph:'coming back up',stk:st.slice(),m:'Leaf '+n.v+' stays as it is. Return.'});
+st.pop();}
+go(root);acts.push({t:'done',m:'Done. Every parent = left + right.'});}
+function setC(n,f,s){var c=q('#cn'+n.id+' circle');c.setAttribute('fill',f);c.setAttribute('stroke',s);}
+function setV(n,val,old){q('#cn'+n.id+' .cv').textContent=val;if(old!==undefined&&old!==val)q('#cn'+n.id+' .co').textContent='was '+old;setC(n,'#FAC775','#854F0B');}
+var cur=null;
+function reset(){if(cur){setC(cur,'#F1EFE8','#888780');cur=null;}}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}
+var a=acts[ai++];q('.cMsg').textContent=a.m;q('.cPh').textContent=a.ph||'done';q('.cStk').textContent=a.stk?a.stk.join(' → '):'';
+nodes.forEach(function(n){var c=q('#cn'+n.id+' circle');if(c.getAttribute('fill')==='#FAC775')setC(n,'#F1EFE8','#888780');});
+reset();
+if(a.t==='visit'||a.t==='leaf'){setC(a.n,'#B5D4F4','#185FA5');cur=a.n;}
+if(a.t==='set'){setV(a.n,a.val,a.old);}
+if(a.t==='push'){setC(a.n,'#B5D4F4','#185FA5');cur=a.n;q('#cd'+a.k.id).setAttribute('opacity',1);setV(a.k,a.val,a.old);}
+if(a.t==='up'){[a.n.l,a.n.r].forEach(function(k){if(k){q('#cd'+k.id).setAttribute('opacity',0.2);q('#cu'+k.id).setAttribute('opacity',1);}});setV(a.n,a.val,a.old);}
+timer=setTimeout(step,delay());}
+function start(){var er=q('.cErr');er.textContent='';var root=parse(q('.cT').value);if(!root){er.textContent='Enter a level-order tree (up to 15 nodes)';return;}
+clearTimeout(timer);layout(root);draw(root);plan(root);
+nodes.forEach(function(n){n.v=n.o;});ai=0;cur=null;q('.cPause').textContent='⏸ Pause';step();}
+q('.cRun').onclick=start;
+q('.cPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.cPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.cPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>Code · Time O(n) · Space O(h)</h3>
+<pre><span class="k">void</span> <span class="f">changeTree</span>(<span class="t">TreeNode</span>* root){
+    <span class="k">if</span>(root==NULL)<span class="k">return</span>;
+    <span class="t">int</span> child=<span class="n">0</span>;                                     <span class="c">// 1. going down</span>
+    <span class="k">if</span>(root-&gt;left) child+=root-&gt;left-&gt;val;
+    <span class="k">if</span>(root-&gt;right) child+=root-&gt;right-&gt;val;
+    <span class="k">if</span>(child&gt;=root-&gt;val) root-&gt;val=child;          <span class="c">// children big enough → take their sum</span>
+    <span class="k">else</span>{                                          <span class="c">// too small → push my value down</span>
+        <span class="k">if</span>(root-&gt;left) root-&gt;left-&gt;val=root-&gt;val;
+        <span class="k">if</span>(root-&gt;right) root-&gt;right-&gt;val=root-&gt;val;
+    }
+    changeTree(root-&gt;left);                           <span class="c">// 2. fix subtrees</span>
+    changeTree(root-&gt;right);
+    <span class="t">int</span> tot=<span class="n">0</span>;                                       <span class="c">// 3. coming back up</span>
+    <span class="k">if</span>(root-&gt;left) tot+=root-&gt;left-&gt;val;
+    <span class="k">if</span>(root-&gt;right) tot+=root-&gt;right-&gt;val;
+    <span class="k">if</span>(root-&gt;left || root-&gt;right) root-&gt;val=tot;   <span class="c">// leaves stay</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace">40 → push down (10,20 → 40,40) · left 40 → push down (2,5 → 40,40) · up: 80 · root up: 80 + 40 = 120</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
