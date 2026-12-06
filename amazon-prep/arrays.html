@@ -676,5 +676,30 @@ start();
   <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<!-- ===================== A13 ===================== -->
+<div class="day newq">Sun, 6 Dec 2026 · A13</div>
+<div class="q">
+  <h2>152. Maximum Product Subarray <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Prefix + suffix product</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/maximum-product-subarray/">leetcode.com/problems/maximum-product-subarray</a></div>
+  <p>Largest product of a continuous subarray. [2,3,-2,4] → 6.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Product from the left and product from the right; take the max of both at every step. Reset to 1 after a zero. Even negatives → whole part is positive; odd → drop one negative, so the answer is a prefix or a suffix.</b></p>
+  </div>
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">maxProduct</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+    <span class="t">int</span> n = nums.<span class="f">size</span>(), ans = INT_MIN, prefix = <span class="n">1</span>, suffix = <span class="n">1</span>;
+    <span class="k">for</span> (<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) {
+        <span class="k">if</span> (prefix == <span class="n">0</span>) prefix = <span class="n">1</span>;            <span class="c">// zero kills the product, start fresh</span>
+        <span class="k">if</span> (suffix == <span class="n">0</span>) suffix = <span class="n">1</span>;
+        prefix *= nums[i];                      <span class="c">// from the left</span>
+        suffix *= nums[n - <span class="n">1</span> - i];              <span class="c">// from the right</span>
+        ans = <span class="f">max</span>(ans, <span class="f">max</span>(prefix, suffix));
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">prefix: 2 6 -12 -48 · suffix: 4 -8 -24 -48 → ans 6</p>
+  <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
