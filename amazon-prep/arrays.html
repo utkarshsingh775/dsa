@@ -489,5 +489,46 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<!-- ===================== A11 ===================== -->
+<div class="day newq">Sun, 6 Dec 2026 · A11</div>
+
+<div class="q">
+  <h2>862. Shortest Subarray with Sum at Least K <span style="font-size:13px;color:#c0561a">· Hard</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Prefix + monotonic deque</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/">leetcode.com/problems/shortest-subarray-with-sum-at-least-k</a></div>
+  <p>209 with negatives allowed. Shortest subarray with sum ≥ k, else −1. [2,-1,2,3], k=4 → 2 ([2,3]).</p>
+
+  <div class="idea">💡 <b>Intuition (Hinglish)</b>
+    <p style="margin:6px 0 0"><b>Queue = kaam ke start points (chop points i). Front se: jo answer de chuka, use nikaalo. Back se: jo mujhse purana bhi hai aur bada bhi, use nikaalo. Phir khud ko daalo.</b></p>
+    <p style="margin:6px 0 0">pre[j] − pre[i] = sum of nums[i..j−1], length j − i. Front pop: is start ka best answer mil gaya, aage sirf lamba milega. Back pop: j baad mein hai (chhota subarray) aur prefix chhota hai (bada sum) → har tarah better. Each index pushed/popped once → O(n).</p>
+  </div>
+
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">int</span> <span class="f">shortestSubarray</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums, <span class="t">int</span> k) {
+    <span class="t">int</span> n = nums.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">long long</span>&gt; pre(n + <span class="n">1</span>, <span class="n">0</span>);
+    <span class="k">for</span> (<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) pre[i + <span class="n">1</span>] = pre[i] + nums[i];
+    <span class="t">deque</span>&lt;<span class="t">int</span>&gt; dq;                                   <span class="c">// start points, pre increasing</span>
+    <span class="t">int</span> ans = INT_MAX;
+    <span class="k">for</span> (<span class="t">int</span> j = <span class="n">0</span>; j &lt;= n; j++) {
+        <span class="k">while</span> (!dq.<span class="f">empty</span>() &amp;&amp; pre[j] - pre[dq.<span class="f">front</span>()] &gt;= k) {
+            ans = <span class="f">min</span>(ans, j - dq.<span class="f">front</span>());           <span class="c">// valid → record</span>
+            dq.<span class="f">pop_front</span>();                            <span class="c">// used up</span>
+        }
+        <span class="k">while</span> (!dq.<span class="f">empty</span>() &amp;&amp; pre[dq.<span class="f">back</span>()] &gt;= pre[j])
+            dq.<span class="f">pop_back</span>();                             <span class="c">// j is later + smaller → better</span>
+        dq.<span class="f">push_back</span>(j);
+    }
+    <span class="k">if</span> (ans == INT_MAX) <span class="k">return</span> -<span class="n">1</span>;
+    <span class="k">return</span> ans;
+}</pre>
+
+  <h3>Dry run [2,-1,2,3], k=4 · pre = [0,2,1,3,6]</h3>
+  <p style="font-size:13px;font-family:monospace">j=0 → dq [0]<br>j=1 (2) → no front; keep 0 → dq [0,1]<br>j=2 (1) → back: pre[1]=2 ≥ 1 pop 1 → dq [0,2]<br>j=3 (3) → dq [0,2,3]<br>j=4 (6) → front: 6−0=6 len 4 pop; 6−1=5 len <b>2</b> pop; 6−3=3 stop → dq [3,4]<br>ans = 2</p>
+
+  <p style="font-size:13px"><b>Exact k, shortest (negatives):</b> prefix + map storing the <b>latest</b> index (always overwrite), ans = min(ans, i − mp[sum−k]). Longest keeps the first index, shortest keeps the latest.</p>
+
+  <div class="rev">Revise: 7 Dec · 8 Dec · 13 Dec</div>
+</div>
+
 </body>
 </html>
