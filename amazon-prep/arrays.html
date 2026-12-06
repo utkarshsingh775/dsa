@@ -734,5 +734,39 @@ start();
   <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<!-- ===================== A15 ===================== -->
+<div class="day newq">Sun, 6 Dec 2026 · A15</div>
+<div class="q">
+  <h2>84. Largest Rectangle in Histogram <span style="font-size:13px;color:#c0561a">· Hard</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Monotonic stack</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/largest-rectangle-in-histogram/">leetcode.com/problems/largest-rectangle-in-histogram</a></div>
+  <p>Bars of width 1; largest rectangle area. [2,1,5,6,2,3] → 10 (5×2).</p>
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Each bar's rectangle spreads until a smaller bar on both sides. Keep a monotonically increasing stack. When a smaller bar arrives, it is the right boundary for every taller bar on top of the stack.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> pop the top, height = h[top]. Right boundary = i, left boundary = new top (the smaller bar under it). width = i − newTop − 1, or i if the stack is empty. ans = max(ans, height × width). Push i. At the end use height 0 to flush the stack.</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">int</span> <span class="f">largestRectangleArea</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; h) {
+    <span class="t">int</span> n = h.<span class="f">size</span>(), ans = <span class="n">0</span>;
+    <span class="t">stack</span>&lt;<span class="t">int</span>&gt; st;                                <span class="c">// indices, heights increasing</span>
+    <span class="k">for</span> (<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++) {
+        <span class="t">int</span> cur;
+        <span class="k">if</span> (i == n) cur = <span class="n">0</span>;                         <span class="c">// flush at the end</span>
+        <span class="k">else</span> cur = h[i];
+        <span class="k">while</span> (!st.<span class="f">empty</span>() &amp;&amp; h[st.<span class="f">top</span>()] &gt; cur) {  <span class="c">// smaller bar = right boundary</span>
+            <span class="t">int</span> height = h[st.<span class="f">top</span>()];
+            st.<span class="f">pop</span>();
+            <span class="t">int</span> width;
+            <span class="k">if</span> (st.<span class="f">empty</span>()) width = i;               <span class="c">// nothing smaller on the left</span>
+            <span class="k">else</span> width = i - st.<span class="f">top</span>() - <span class="n">1</span>;          <span class="c">// new top = left boundary</span>
+            ans = <span class="f">max</span>(ans, height * width);
+        }
+        st.<span class="f">push</span>(i);
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">i=1: pop 2 (empty → w 1) = 2<br>i=4: pop 6 (top idx 2 → w 4−2−1 = 1) = 6 · pop 5 (top idx 1 → w 2) = <b>10</b><br>end: pop 3 = 3 · pop 2 (w 4) = 8 · pop 1 (empty → w 6) = 6 → ans 10</p>
+  <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
