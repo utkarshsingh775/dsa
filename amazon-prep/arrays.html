@@ -744,6 +744,103 @@ start();
     <p style="margin:6px 0 0"><b>Each bar's rectangle spreads until a smaller bar on both sides. Keep a monotonically increasing stack. When a smaller bar arrives, it is the right boundary for every taller bar on top of the stack.</b></p>
     <p style="margin:6px 0 0"><b>Action:</b> pop the top, height = h[top]. Right boundary = i, left boundary = new top (the smaller bar under it). width = i − newTop − 1, or i if the stack is empty. ans = max(ans, height × width). Push i. At the end use height 0 to flush the stack.</p>
   </div>
+  <div class="v84" id="v84">
+<style>
+.v84{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.v84 .hist{position:relative;display:flex;align-items:flex-end;gap:8px;height:230px;padding:28px 0 0 0;border-bottom:2px solid #888}
+.v84 .col{position:relative;width:50px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.v84 .bar{width:100%;background:#D3D1C7;border:1px solid #888780;border-radius:4px 4px 0 0;transition:background .3s,border-color .3s;display:flex;align-items:flex-start;justify-content:center;font:13px monospace;color:#444;padding-top:3px;box-sizing:border-box}
+.v84 .bar.inst{background:#CECBF6;border-color:#534AB7;color:#26215C}
+.v84 .bar.cur{background:#B5D4F4;border-color:#185FA5;color:#042C53}
+.v84 .bar.pop{background:#F7C1C1;border-color:#A32D2D;color:#501313}
+.v84 .arrow{position:absolute;top:-26px;font-size:18px;color:#185FA5;font-weight:700;visibility:hidden}
+.v84 .arrow.on{visibility:visible}
+.v84 .rect{position:absolute;bottom:0;background:rgba(99,153,34,.28);border:2px solid #3B6D11;border-radius:3px;transition:all .35s;pointer-events:none;display:flex;align-items:center;justify-content:center;font:600 14px sans-serif;color:#173404}
+.v84 .best{position:absolute;bottom:0;border:2px dashed #EF9F27;border-radius:3px;pointer-events:none;transition:all .35s}
+.v84 .ix{display:flex;gap:8px;margin-top:4px}.v84 .ix span{width:50px;text-align:center;font-size:11px;color:#999}
+.v84 .stk{display:flex;gap:6px;align-items:center;min-height:52px;padding:0 8px;border:2px solid #888;border-left:none;border-radius:0 6px 6px 0;min-width:60px}
+.v84 .s{width:54px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #534AB7;border-radius:8px;background:#EEEDFE;color:#26215C;font:14px monospace;transition:transform .4s,opacity .4s,background .3s;flex:none}
+.v84 .s small{font-size:10px;color:#534AB7}
+.v84 .s.in{transform:translateY(-40px);opacity:0}
+.v84 .s.out{transform:translateY(-50px);opacity:0}
+.v84 .s.top{background:#E1F5EE;border-color:#0F6E56;color:#04342C}
+.v84 .s.pop{background:#FCEBEB;border-color:#A32D2D;color:#501313}
+.v84 .msg{font-size:15px;line-height:1.55;min-height:48px;margin:12px 0 10px;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.v84 button,.v84 input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · 84</b>
+<label style="font-size:13px;color:#666;margin-left:auto">heights</label><input class="wH" value="2,1,5,6,2,3" style="width:150px">
+<button class="wRun">▶ Run</button><button class="wPause">⏸ Pause</button>
+<label style="font-size:13px;color:#666">speed</label><input class="wSp" type="range" min="1" max="5" value="2" style="width:80px;padding:0">
+</div>
+<div class="hist wHist"></div>
+<div class="ix wIx"></div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:14px"><span style="font-size:13px;color:#666;width:70px">stack<br><small>bottom → top</small></span><div class="stk wStk"></div></div>
+<div class="msg wMsg"></div>
+<div style="font-size:15px">area = <b class="wArea">–</b> &nbsp;·&nbsp; ans = <b class="wAns">0</b> <span class="wErr" style="font-size:13px;color:#a32d2d;margin-left:12px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:8px">blue arrow/bar = current i · purple = in stack · red = popped · green box = area being computed · orange dashed = best so far</div>
+<script>
+(function(){
+var R=document.getElementById('v84');function q(c){return R.querySelector(c);}
+var H=[],acts=[],ai=0,timer=null,sEl={},MAX=1,UNIT=0,COL=58;
+function delay(){return [0,1500,1050,700,450,260][+q('.wSp').value];}
+function plan(){
+acts=[];var st=[],ans=0,n=H.length;
+for(var i=0;i<=n;i++){
+var cur=i===n?0:H[i];
+acts.push({t:'i',i:i,m:i===n?'End: pretend a bar of height 0 to flush the stack.':'i = '+i+', current height = '+cur+'.'});
+while(st.length&&H[st[st.length-1]]>cur){
+var tp=st.pop(),h=H[tp],w,L;
+if(st.length){L=st[st.length-1];w=i-L-1;}else{L=-1;w=i;}
+var area=h*w,nb=area>ans;if(nb)ans=area;
+acts.push({t:'flag',v:tp,m:cur+' < '+h+' → bar '+tp+' (height '+h+') cannot extend right. Pop it.'});
+acts.push({t:'pop',v:tp,i:i,L:L,h:h,w:w,area:area,ans:ans,nb:nb,m:'Popped '+tp+'. New top = '+(L<0?'empty':'index '+L)+'. width = '+(L<0?'i = '+i:i+' − '+L+' − 1 = '+w)+'. area = '+h+' × '+w+' = '+area+(nb?' → new best!':'')});
+}
+if(i<n){acts.push({t:'push',v:i,m:'Push '+i+' (height '+H[i]+'). Stack stays increasing.'});st.push(i);}
+}
+acts.push({t:'done',ans:ans,m:'Done. Largest rectangle = '+ans+'.'});
+}
+function setup(){
+var hs=q('.wHist'),ix=q('.wIx');hs.innerHTML='';ix.innerHTML='';q('.wStk').innerHTML='';sEl={};
+MAX=Math.max.apply(null,H.concat([1]));UNIT=190/MAX;
+H.forEach(function(v,i){var c=document.createElement('div');c.className='col';c.innerHTML='<div class="arrow">▼</div><div class="bar" style="height:'+Math.max(v*UNIT,2)+'px">'+v+'</div>';hs.appendChild(c);var s=document.createElement('span');s.textContent=i;ix.appendChild(s);});
+var ec=document.createElement('div');ec.className='col';ec.style.width='30px';ec.innerHTML='<div class="arrow">▼</div><div style="font-size:11px;color:#999">0</div>';hs.appendChild(ec);
+var r=document.createElement('div');r.className='rect';r.style.display='none';hs.appendChild(r);
+var b=document.createElement('div');b.className='best';b.style.display='none';hs.appendChild(b);
+q('.wAns').textContent='0';q('.wArea').textContent='–';
+}
+function cols(){return q('.wHist').querySelectorAll('.col');}
+function bar(i){return cols()[i].querySelector('.bar');}
+function marks(){R.querySelectorAll('.arrow').forEach(function(e){e.classList.remove('on');});R.querySelectorAll('.bar.cur').forEach(function(e){e.classList.remove('cur');});}
+function topMark(){var k=q('.wStk').children,last=null;for(var x=0;x<k.length;x++){k[x].classList.remove('top');if(!k[x].classList.contains('out'))last=k[x];}if(last)last.classList.add('top');}
+function box(el,L,w,h,label){el.style.display='flex';el.style.left=((L+1)*COL)+'px';el.style.width=(w*COL-8)+'px';el.style.height=(h*UNIT)+'px';if(label!==undefined)el.textContent=label;}
+function step(){
+if(ai>=acts.length){clearTimeout(timer);timer=null;return;}
+var a=acts[ai++];q('.wMsg').textContent=a.m;
+if(a.t==='i'){marks();q('.wHist .rect').style.display='none';q('.wArea').textContent='–';cols()[a.i].querySelector('.arrow').classList.add('on');if(a.i<H.length)bar(a.i).classList.add('cur');}
+if(a.t==='flag'){bar(a.v).classList.add('pop');sEl[a.v].classList.add('pop');}
+if(a.t==='pop'){var e=sEl[a.v];e.classList.add('out');delete sEl[a.v];setTimeout(function(){e.remove();topMark();},400);
+bar(a.v).classList.remove('pop','inst');
+box(q('.wHist .rect'),a.L,a.w,a.h,a.h+'×'+a.w+'='+a.area);q('.wArea').textContent=a.area;q('.wAns').textContent=a.ans;
+if(a.nb)box(q('.wHist .best'),a.L,a.w,a.h);}
+if(a.t==='push'){bar(a.v).classList.remove('cur');bar(a.v).classList.add('inst');var d=document.createElement('div');d.className='s in';d.innerHTML=a.v+'<small>h '+H[a.v]+'</small>';q('.wStk').appendChild(d);sEl[a.v]=d;void d.offsetWidth;d.classList.remove('in');topMark();}
+if(a.t==='done'){marks();q('.wHist .rect').style.display='none';}
+timer=setTimeout(step,delay());
+}
+function start(){
+var er=q('.wErr');er.textContent='';
+var arr=q('.wH').value.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);
+if(!arr.length||arr.length>9||arr.some(function(x){return isNaN(x)||x<0||x>20;})){er.textContent='Enter 1 to 9 heights, 0 to 20';return;}
+clearTimeout(timer);H=arr;plan();setup();ai=0;q('.wPause').textContent='⏸ Pause';step();
+}
+q('.wRun').onclick=start;
+q('.wPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.wPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.wPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
   <h3>Code · Time O(n) · Space O(n)</h3>
 <pre><span class="t">int</span> <span class="f">largestRectangleArea</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; h) {
     <span class="t">int</span> n = h.<span class="f">size</span>(), ans = <span class="n">0</span>;
