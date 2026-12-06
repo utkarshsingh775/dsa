@@ -159,6 +159,90 @@
     <p style="margin:6px 0 0"><b>Left says "I found p", right says "I found q" → the current node is the first node whose left and right subtrees hold the two targets → return myself.</b></p>
     <p style="margin:6px 0 0"><b>Action:</b> null, p or q → return the node. Ask left and right. Left NULL → return right. Right NULL → return left. Both found → return root.</p>
   </div>
+  <div class="vl" id="vl">
+<style>
+.vl{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vl svg{width:100%;height:auto;display:block}
+.vl .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vl button,.vl input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+.vl .stk{font:13px monospace;color:#444}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · LCA</b>
+<label style="font-size:13px;color:#666;margin-left:auto">tree</label><input class="lT" value="1,2,3,4,5,8,9,null,null,6,7" style="width:200px">
+<label style="font-size:13px;color:#666">p</label><input class="lP" value="4" style="width:44px">
+<label style="font-size:13px;color:#666">q</label><input class="lQ" value="7" style="width:44px">
+<button class="lRun">▶ Run</button><button class="lPause">⏸ Pause</button>
+<input class="lSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<svg class="lSvg" viewBox="0 0 640 300"></svg>
+<div class="msg lMsg"></div>
+<div class="stk">call stack: <span class="lStk"></span></div>
+<div style="font-size:15px;margin-top:6px">answer = <b class="lAns">–</b> <span class="lErr" style="font-size:13px;color:#a32d2d;margin-left:10px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:8px">blue = current call · blue edge = going down · orange = p / q · bubble next to a node = what it returns · green = LCA</div>
+<script>
+(function(){
+var R=document.getElementById('vl');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',nodes=[],acts=[],ai=0,timer=null,P,Q;
+function delay(){return [0,1400,1000,700,450,260][+q('.lSp').value];}
+function parse(str){var a=str.split(',').map(function(t){t=t.trim();return(t===''||t==='null')?null:Number(t);});
+if(a[0]===null||a.some(function(x){return x!==null&&isNaN(x);}))return null;
+nodes=[];var root={v:a[0],id:0};nodes.push(root);var qu=[root],i=1;
+while(qu.length&&i<a.length){var n=qu.shift();
+if(i<a.length&&a[i]!==null){n.l={v:a[i],id:nodes.length};nodes.push(n.l);qu.push(n.l);}i++;
+if(i<a.length&&a[i]!==null){n.r={v:a[i],id:nodes.length};nodes.push(n.r);qu.push(n.r);}i++;}
+if(nodes.length>15)return null;return root;}
+function layout(root){var c=0,md=0;(function f(n,d){if(!n)return;f(n.l,d+1);n.x=c++;n.d=d;md=Math.max(md,d);f(n.r,d+1);})(root,0);
+var W=640,H=300,dx=(W-60)/Math.max(c-1,1),dy=(H-70)/Math.max(md,1);nodes.forEach(function(n){n.px=30+n.x*dx;n.py=34+n.d*dy;});}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function draw(root){var s=q('.lSvg');s.innerHTML='';
+(function f(n){if(!n)return;[n.l,n.r].forEach(function(ch){if(ch){var ln=el('line',{x1:n.px,y1:n.py,x2:ch.px,y2:ch.py,stroke:'#bbb','stroke-width':2,id:'e'+ch.id});s.appendChild(ln);}});f(n.l);f(n.r);})(root);
+nodes.forEach(function(n){var g=el('g',{id:'n'+n.id});
+g.appendChild(el('circle',{cx:n.px,cy:n.py,r:17,fill:'#F1EFE8',stroke:'#888780','stroke-width':2}));
+var t=el('text',{x:n.px,y:n.py+5,'text-anchor':'middle','font-size':15,fill:'#2C2C2A'});t.textContent=n.v;g.appendChild(t);
+var b=el('g',{id:'b'+n.id,opacity:0});b.appendChild(el('rect',{x:n.px+18,y:n.py-30,width:58,height:20,rx:6,fill:'#EEEDFE',stroke:'#534AB7'}));
+var bt=el('text',{x:n.px+47,y:n.py-16,'text-anchor':'middle','font-size':12,fill:'#26215C'});b.appendChild(bt);g.appendChild(b);s.appendChild(g);});}
+function plan(root){acts=[];var stack=[];
+function go(n,par){
+if(!n)return null;
+stack.push(n.v);acts.push({t:'call',n:n,par:par,stk:stack.slice(),m:(par?par.v+' asks '+n.v:'Start at root '+n.v)+'.'});
+if(n.v===P||n.v===Q){acts.push({t:'ret',n:n,par:par,val:n.v,found:true,stk:stack.slice(),m:n.v+' == '+(n.v===P?'p':'q')+' → return '+n.v+' (stop, no need to go deeper).'});stack.pop();return n;}
+var L=go(n.l,n);if(!n.l)acts.push({t:'note',n:n,stk:stack.slice(),m:n.v+': left is NULL.'});
+acts.push({t:'back',n:n,stk:stack.slice(),m:'Back at '+n.v+'. left returned '+(L?L.v:'NULL')+'.'});
+var Rr=go(n.r,n);if(!n.r)acts.push({t:'note',n:n,stk:stack.slice(),m:n.v+': right is NULL.'});
+var res,m;
+if(L&&Rr){res=n;m='Back at '+n.v+': left '+L.v+', right '+Rr.v+' → both found → I am the LCA, return '+n.v+' ★';}
+else if(!L){res=Rr;m='Back at '+n.v+': left NULL → return right = '+(Rr?Rr.v:'NULL')+'.';}
+else{res=L;m='Back at '+n.v+': right NULL → return left = '+L.v+'.';}
+acts.push({t:'ret',n:n,par:par,val:res?res.v:'NULL',lca:!!(L&&Rr),stk:stack.slice(),m:m});stack.pop();return res;}
+var ans=go(root,null);acts.push({t:'done',ans:ans,m:'Done. LCA = '+(ans?ans.v:'not found')+'.'});}
+function circ(n){return q('#n'+n.id+' circle');}
+function setC(n,f,s){var c=circ(n);c.setAttribute('fill',f);c.setAttribute('stroke',s);}
+var cur=null;
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}
+var a=acts[ai++];q('.lMsg').textContent=a.m;q('.lStk').textContent=a.stk?a.stk.join(' → '):'';
+if(cur&&cur.st==='cur')setC(cur,'#F1EFE8','#888780');
+if(a.t==='call'){if(a.par)q('#e'+a.n.id).setAttribute('stroke','#185FA5');
+if(a.n.v!==P&&a.n.v!==Q){setC(a.n,'#B5D4F4','#185FA5');a.n.st='cur';cur=a.n;}else{setC(a.n,'#FAC775','#854F0B');a.n.st='pq';cur=null;}}
+if(a.t==='back'||a.t==='note'){if(a.n.st!=='lca'&&a.n.v!==P&&a.n.v!==Q){setC(a.n,'#B5D4F4','#185FA5');a.n.st='cur';cur=a.n;}}
+if(a.t==='ret'){var b=q('#b'+a.n.id);b.querySelector('text').textContent='ret '+a.val+(a.lca?' ★':'');b.setAttribute('opacity',1);
+if(a.lca){setC(a.n,'#C0DD97','#3B6D11');a.n.st='lca';b.querySelector('rect').setAttribute('fill','#EAF3DE');b.querySelector('rect').setAttribute('stroke','#3B6D11');}
+else if(!a.found){setC(a.n,'#F1EFE8','#888780');a.n.st='done';}
+if(a.par)q('#e'+a.n.id).setAttribute('stroke',a.val==='NULL'?'#ccc':'#3B6D11');cur=null;}
+if(a.t==='done'){q('.lAns').textContent=a.ans?a.ans.v:'–';}
+timer=setTimeout(step,delay());}
+function start(){var er=q('.lErr');er.textContent='';var root=parse(q('.lT').value);
+if(!root){er.textContent='Enter a level-order tree (up to 15 nodes, use null)';return;}
+P=Number(q('.lP').value);Q=Number(q('.lQ').value);
+var vals=nodes.map(function(n){return n.v;});if(vals.indexOf(P)<0||vals.indexOf(Q)<0){er.textContent='p and q must be in the tree';return;}
+clearTimeout(timer);layout(root);draw(root);plan(root);ai=0;cur=null;q('.lAns').textContent='–';q('.lPause').textContent='⏸ Pause';step();}
+q('.lRun').onclick=start;
+q('.lPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.lPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.lPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
   <h3>My code · Time O(n) · Space O(h)</h3>
 <pre><span class="t">TreeNode</span>* <span class="f">lowestCommonAncestor</span>(<span class="t">TreeNode</span>* root, <span class="t">TreeNode</span>* p, <span class="t">TreeNode</span>* q) {
     <span class="k">if</span>(root==NULL || root==p || root==q)<span class="k">return</span> root;
