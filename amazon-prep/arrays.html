@@ -525,90 +525,108 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <h3>Dry run [2,-1,2,3], k=4 · pre = [0,2,1,3,6]</h3>
   <p style="font-size:13px;font-family:monospace">j=0 → dq [0]<br>j=1 (2) → no front; keep 0 → dq [0,1]<br>j=2 (1) → back: pre[1]=2 ≥ 1 pop 1 → dq [0,2]<br>j=3 (3) → dq [0,2,3]<br>j=4 (6) → front: 6−0=6 len 4 pop; 6−1=5 len <b>2</b> pop; 6−3=3 stop → dq [3,4]<br>ans = 2</p>
 
-  <details style="margin:12px 0;border:1px solid #ddd;border-radius:10px;padding:8px 12px">
-<summary style="cursor:pointer;font-weight:600">▶ Tap to open: step-by-step visualization</summary>
+  <div class="v9" id="v9">
 <style>
-.v8 .row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
-.v8 .lab{width:64px;font-size:13px;color:#666}
-.v8 .c{width:44px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #bbb;border-radius:8px;font-size:15px;font-family:monospace;background:#fff}
-.v8 .c small{font-size:11px;color:#888}
-.v8 .j{background:#E6F1FB;border-color:#185FA5;color:#0C447C}
-.v8 .f{background:#E1F5EE;border-color:#0F6E56;color:#085041}
-.v8 .x{text-decoration:line-through;background:#FCEBEB;border-color:#A32D2D;color:#791F1F}
-.v8 .hl{background:#EAF3DE;border-color:#3B6D11;color:#27500A}
-.v8 .msg{font-size:15px;line-height:1.6;min-height:52px;margin:12px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
-.v8 button,.v8 input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff}
+.v9{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.v9 .row{display:flex;align-items:center;margin:4px 0}
+.v9 .lab{width:62px;font-size:13px;color:#666;flex:none}
+.v9 .cells{display:flex;gap:6px;position:relative;min-height:62px;align-items:flex-end}
+.v9 .cw{display:flex;flex-direction:column;align-items:center;width:46px}
+.v9 .ptr{height:18px;font-size:12px;font-weight:700;color:#185FA5;visibility:hidden}
+.v9 .ptr.on{visibility:visible}
+.v9 .c{width:46px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid #bbb;border-radius:8px;font:15px monospace;background:#fff;transition:all .35s}
+.v9 .idx{font-size:11px;color:#999;height:14px}
+.v9 .ghost{opacity:.25;border-style:dashed}
+.v9 .cur{background:#E6F1FB;border-color:#185FA5;color:#0C447C;transform:scale(1.08)}
+.v9 .sub{background:#EAF3DE;border-color:#3B6D11;color:#27500A}
+.v9 .dq{display:flex;gap:6px;align-items:center;min-height:62px;padding:0 8px;border:2px solid #888;border-left:none;border-right:none;border-radius:4px;min-width:60px}
+.v9 .d{width:56px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #7F77DD;border-radius:8px;background:#EEEDFE;color:#3C3489;font:14px monospace;transition:transform .45s,opacity .45s,background .3s;flex:none}
+.v9 .d small{font-size:10px;color:#534AB7}
+.v9 .d.front{background:#E1F5EE;border-color:#0F6E56;color:#085041}
+.v9 .d.in{transform:translateX(60px);opacity:0}
+.v9 .d.outL{transform:translateX(-70px);opacity:0}
+.v9 .d.outR{transform:translateY(-50px);opacity:0}
+.v9 .d.flash{background:#FCEBEB;border-color:#A32D2D;color:#791F1F}
+.v9 .end{font-size:11px;color:#888;width:34px;text-align:center}
+.v9 .msg{font-size:15px;line-height:1.55;min-height:48px;margin:12px 0 10px;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.v9 button,.v9 input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
 </style>
-<div class="v8" style="padding:0.5rem 0">
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-<label style="font-size:13px;color:#666">nums</label><input id="inNums" value="2,-1,2,3" style="width:170px">
-<label style="font-size:13px;color:#666">k</label><input id="inK" value="4" style="width:60px">
-<button id="bLoad">Load</button><span id="err" style="font-size:13px;color:#a32d2d"></span>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+<b style="font-size:14px">Visualization · 862</b>
+<label style="font-size:13px;color:#666;margin-left:auto">nums</label><input class="vN" value="2,-1,2,3" style="width:140px">
+<label style="font-size:13px;color:#666">k</label><input class="vK" value="4" style="width:50px">
+<button class="vRun">▶ Run</button><button class="vPause">⏸ Pause</button>
+<label style="font-size:13px;color:#666">speed</label><input class="vSp" type="range" min="1" max="5" value="2" style="width:80px;padding:0">
 </div>
-<div class="row"><span class="lab">nums</span><div id="rNums" class="row" style="margin:0"></div></div>
-<div class="row"><span class="lab">pre</span><div id="rPre" class="row" style="margin:0"></div></div>
-<div class="row"><span class="lab">deque</span><div id="rDq" class="row" style="margin:0;min-height:40px"></div></div>
-<div class="msg" id="msg"></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-<button id="bPrev">← Prev</button><button id="bNext">Next →</button><button id="bReset">Reset</button>
-<span id="cnt" style="font-size:13px;color:#888"></span>
-<span style="margin-left:auto;font-size:15px">ans = <b id="ans">∞</b></span>
-</div>
-<div style="font-size:12px;color:#888;margin-top:10px">blue = current j · green = deque front · red crossed = popped · light green = valid subarray</div>
-</div>
+<div class="row"><span class="lab">nums</span><div class="cells vNums"></div></div>
+<div class="row"><span class="lab">pre</span><div class="cells vPre"></div></div>
+<div class="row" style="margin-top:8px"><span class="lab">deque</span><span class="end">front</span><div class="dq vDq"></div><span class="end">back</span></div>
+<div class="msg vMsg"></div>
+<div style="font-size:15px">ans = <b class="vAns">∞</b> <span class="vErr" style="font-size:13px;color:#a32d2d;margin-left:12px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:8px">blue = current pointer · green box in deque = front · red = about to leave · green cells = valid subarray</div>
 <script>
 (function(){
-var steps=[],idx=0,nums=[],pre=[],K=0;
-function build(){
-steps=[];pre=[0];for(var i=0;i<nums.length;i++)pre.push(pre[i]+nums[i]);
+var R=document.getElementById('v9');function q(c){return R.querySelector(c);}
+var nums=[],pre=[],K=0,acts=[],ai=0,timer=null,dqEl={},pfill=0;
+function delay(){return [0,1400,950,650,420,250][+q('.vSp').value];}
+function plan(){
+acts=[];pre=[0];for(var i=0;i<nums.length;i++)pre.push(pre[i]+nums[i]);
+acts.push({t:'pre0',m:'Build prefix sums. pre[0] = 0 (nothing taken yet).'});
+for(var i=0;i<nums.length;i++)acts.push({t:'pre',i:i,m:'i = '+i+': pre['+(i+1)+'] = pre['+i+'] + nums['+i+'] = '+pre[i]+' + '+nums[i]+' = '+pre[i+1]});
+acts.push({t:'note',m:'Sum of nums[i..j−1] = pre[j] − pre[i], length j − i. Now loop j over pre. Deque = start points.'});
 var dq=[],ans=Infinity;
-function snap(j,m,o){o=o||{};steps.push({j:j,dq:dq.slice(),x:o.x||[],hl:o.hl||null,ans:ans,m:m});}
-snap(-1,"Built pre: pre[i] = sum of the first i numbers. Sum of nums[i..j−1] = pre[j] − pre[i], length = j − i. The deque holds start points (chop points).");
 for(var j=0;j<pre.length;j++){
-snap(j,"Now at j = "+j+", pre["+j+"] = "+pre[j]+".");
-while(dq.length&&pre[j]-pre[dq[0]]>=K){
-var f=dq[0],len=j-f,old=ans;ans=Math.min(ans,len);
-snap(j,"Front check: pre["+j+"] − pre["+f+"] = "+pre[j]+" − "+pre[f]+" = "+(pre[j]-pre[f])+" ≥ "+K+". Valid: nums["+f+".."+(j-1)+"], length "+len+(len<old?" → new ans "+len:"")+".",{hl:[f,j-1]});
-dq.shift();snap(j,"Pop front "+f+". Its best answer is found; later j would only be longer.",{x:[f],hl:[f,j-1]});
+acts.push({t:'j',j:j,m:'j = '+j+', pre['+j+'] = '+pre[j]});
+while(dq.length&&pre[j]-pre[dq[0]]>=K){var f=dq[0];ans=Math.min(ans,j-f);
+acts.push({t:'valid',f:f,j:j,ans:ans,m:'Front: pre['+j+'] − pre['+f+'] = '+(pre[j]-pre[f])+' ≥ '+K+' → subarray nums['+f+'..'+(j-1)+'], length '+(j-f)+'. ans = '+ans});
+acts.push({t:'popf',v:f,m:'Remove '+f+' from the FRONT. Its best answer is found.'});dq.shift();}
+while(dq.length&&pre[dq[dq.length-1]]>=pre[j]){var b=dq[dq.length-1];
+acts.push({t:'flash',v:b,m:'Back: pre['+b+'] = '+pre[b]+' ≥ pre['+j+'] = '+pre[j]+' → '+j+' is later and smaller, so '+b+' is useless.'});
+acts.push({t:'popb',v:b,m:'Remove '+b+' from the BACK.'});dq.pop();}
+acts.push({t:'push',v:j,m:'Insert '+j+' at the BACK.'});dq.push(j);}
+acts.push({t:'done',m:ans===Infinity?'Done. No subarray reaches '+K+' → −1.':'Done. Shortest length = '+ans+'.'});
 }
-if(dq.length){snap(j,"Front check: pre["+j+"] − pre["+dq[0]+"] = "+(pre[j]-pre[dq[0]])+" < "+K+". Stop.");}
-while(dq.length&&pre[dq[dq.length-1]]>=pre[j]){
-var b=dq[dq.length-1];dq.pop();
-snap(j,"Back check: pre["+b+"] = "+pre[b]+" ≥ pre["+j+"] = "+pre[j]+". Pop back "+b+": j is later (shorter) and smaller (bigger sum), so it beats "+b+".",{x:[b]});
+function cell(v,i){var w=document.createElement('div');w.className='cw';w.innerHTML='<div class="ptr">▼</div><div class="c">'+v+'</div><div class="idx">'+i+'</div>';return w;}
+function setup(){
+var n=q('.vNums'),p=q('.vPre'),d=q('.vDq');n.innerHTML='';p.innerHTML='';d.innerHTML='';dqEl={};
+nums.forEach(function(v,i){n.appendChild(cell(v,i));});
+pre.forEach(function(v,i){var w=cell('?',i);w.querySelector('.c').classList.add('ghost');p.appendChild(w);});
+q('.vAns').textContent='∞';
 }
-dq.push(j);snap(j,"Push "+j+" as a new start point.");
+function clearMarks(){R.querySelectorAll('.ptr').forEach(function(e){e.classList.remove('on');});R.querySelectorAll('.c').forEach(function(e){e.classList.remove('cur','sub');});}
+function pc(i){return q('.vPre').children[i];}function nc(i){return q('.vNums').children[i];}
+function updFront(){var k=q('.vDq').children;for(var x=0;x<k.length;x++)k[x].classList.toggle('front',x===0&&!k[x].classList.contains('outL'));}
+function step(){
+if(ai>=acts.length){stop();return;}
+var a=acts[ai++];q('.vMsg').textContent=a.m;
+if(a.t==='pre0'){clearMarks();var c=pc(0).querySelector('.c');c.textContent='0';c.classList.remove('ghost');c.classList.add('cur');pc(0).querySelector('.ptr').classList.add('on');}
+if(a.t==='pre'){clearMarks();nc(a.i).querySelector('.ptr').classList.add('on');nc(a.i).querySelector('.c').classList.add('cur');var c=pc(a.i+1).querySelector('.c');c.textContent=pre[a.i+1];c.classList.remove('ghost');c.classList.add('cur');}
+if(a.t==='note')clearMarks();
+if(a.t==='j'){clearMarks();pc(a.j).querySelector('.ptr').classList.add('on');pc(a.j).querySelector('.c').classList.add('cur');}
+if(a.t==='valid'){R.querySelectorAll('.c.sub').forEach(function(e){e.classList.remove('sub');});for(var x=a.f;x<a.j;x++)nc(x).querySelector('.c').classList.add('sub');pc(a.f).querySelector('.c').classList.add('sub');q('.vAns').textContent=a.ans;if(dqEl[a.f])dqEl[a.f].classList.add('flash');}
+if(a.t==='popf'){var e=dqEl[a.v];e.classList.add('outL');delete dqEl[a.v];setTimeout(function(){e.remove();updFront();},450);}
+if(a.t==='flash'){dqEl[a.v].classList.add('flash');}
+if(a.t==='popb'){var e2=dqEl[a.v];e2.classList.add('outR');delete dqEl[a.v];setTimeout(function(){e2.remove();updFront();},450);}
+if(a.t==='push'){var d=document.createElement('div');d.className='d in';d.innerHTML=a.v+'<small>pre '+pre[a.v]+'</small>';q('.vDq').appendChild(d);dqEl[a.v]=d;void d.offsetWidth;d.classList.remove('in');updFront();}
+if(a.t==='done')clearMarks();
+timer=setTimeout(step,delay());
 }
-snap(-1,ans===Infinity?"Done. No subarray reaches "+K+" → return −1.":"Done. Shortest length = "+ans+".");
+function stop(){clearTimeout(timer);timer=null;}
+function start(){
+var er=q('.vErr');er.textContent='';
+var arr=q('.vN').value.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);
+var k=Number(q('.vK').value);
+if(!arr.length||arr.some(isNaN)||arr.length>9){er.textContent='Enter 1 to 9 numbers';return;}
+if(q('.vK').value.trim()===''||isNaN(k)){er.textContent='Enter k';return;}
+stop();nums=arr;K=k;plan();setup();ai=0;step();
 }
-function cell(t,s,c){var d=document.createElement('div');d.className='c '+(c||'');d.innerHTML=t+(s!==undefined?'<small>'+s+'</small>':'');return d;}
-function render(){
-var s=steps[idx],rN=document.getElementById('rNums'),rP=document.getElementById('rPre'),rD=document.getElementById('rDq');
-rN.innerHTML='';rP.innerHTML='';rD.innerHTML='';
-for(var i=0;i<nums.length;i++){var c='';if(s.hl&&i>=s.hl[0]&&i<=s.hl[1])c='hl';rN.appendChild(cell(nums[i],i,c));}
-for(var p=0;p<pre.length;p++){rP.appendChild(cell(pre[p],p,p===s.j?'j':''));}
-s.dq.forEach(function(v,q){rD.appendChild(cell(v,'pre '+pre[v],q===0?'f':''));});
-s.x.forEach(function(v){rD.appendChild(cell(v,'pre '+pre[v],'x'));});
-if(!s.dq.length&&!s.x.length){var e=document.createElement('span');e.style.cssText='font-size:13px;color:#888';e.textContent='empty';rD.appendChild(e);}
-document.getElementById('msg').textContent=s.m;
-document.getElementById('ans').textContent=s.ans===Infinity?'∞':s.ans;
-document.getElementById('cnt').textContent='step '+(idx+1)+' / '+steps.length;
-}
-function load(){
-var er=document.getElementById('err');er.textContent='';
-var a=document.getElementById('inNums').value.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);
-var k=Number(document.getElementById('inK').value);
-if(!a.length||a.some(isNaN)||a.length>10){er.textContent='Enter 1 to 10 numbers, comma separated';return;}
-if(isNaN(k)||document.getElementById('inK').value.trim()===''){er.textContent='Enter a number for k';return;}
-nums=a;K=k;build();idx=0;render();
-}
-document.getElementById('bLoad').onclick=load;
-document.getElementById('bNext').onclick=function(){if(idx<steps.length-1){idx++;render();}};
-document.getElementById('bPrev').onclick=function(){if(idx>0){idx--;render();}};
-document.getElementById('bReset').onclick=function(){idx=0;render();};
-load();
+q('.vRun').onclick=start;
+q('.vPause').onclick=function(){if(timer){stop();q('.vPause').textContent='▶ Resume';}else if(ai<acts.length&&ai>0){q('.vPause').textContent='⏸ Pause';step();}};
+start();
 })();
 </script>
-</details>
+</div>
+
 
   <p style="font-size:13px"><b>Exact k, shortest (negatives):</b> prefix + map storing the <b>latest</b> index (always overwrite), ans = min(ans, i − mp[sum−k]). Longest keeps the first index, shortest keeps the latest.</p>
 
