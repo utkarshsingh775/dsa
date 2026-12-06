@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD #4 · LRU Cache</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#fff; --text:#1f1e1c; --muted:#6b6963; --line:#e4e1d8;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FCEBEB; --purple:#534AB7; --purple-bg:#EEEDFE;
+    --code-bg:#1e1e24; --code-text:#e6e6e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17171a; --card:#202024; --text:#ecebe6; --muted:#a3a19a; --line:#34343a;
+      --blue:#B5D4F4; --blue-bg:#0C2F52; --green:#C0DD97; --green-bg:#203A0A;
+      --red:#F7C1C1; --red-bg:#4a1a1a; --purple:#CECBF6; --purple-bg:#2b2850; --code-bg:#111114;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 6px}
+  .muted{color:var(--muted)}
+  .summary{background:var(--purple-bg);border-left:4px solid var(--purple);padding:12px 16px;margin:18px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:14px}
+
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:680px){.flows{grid-template-columns:1fr}}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .flow h3{margin:0 0 12px}
+  .step{background:var(--blue-bg);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .q{background:var(--card);border:1.5px dashed var(--muted);border-radius:8px;padding:8px 12px;font-size:14px;text-align:center;font-weight:600}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1.3}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .branch .lbl{font-size:12px;text-align:center;color:var(--muted)}
+  .no{background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .done{background:var(--green-bg);color:var(--green);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center;font-weight:600}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+  .order ol{margin:6px 0;padding-left:22px}
+
+  .stephead{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .stephead h3{margin:0}
+  .why{font-size:14px;color:var(--muted);margin:2px 0 6px 40px}
+
+  pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font:13.5px/1.6 Consolas,Menlo,monospace;margin:8px 0}
+  .cm{color:#8fbf7f;font-style:italic}.st{color:#c3e88d}.ty{color:#82aaff}.nu{color:#f78c6c}
+  .outlbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  pre.out{background:#0d1117;color:#9fe1cb}
+  .kw{color:#c792ea}
+
+  .tt{font-size:15px;font-weight:600;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin:4px 0 6px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;font-family:Consolas,Menlo,monospace}
+  th{background:var(--purple-bg);color:var(--purple)}
+  .note{font-size:14px;color:var(--muted);margin:2px 0 12px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;font-weight:600}
+  .say{background:var(--green-bg);border-left:4px solid var(--green);padding:12px 16px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>LRU Cache · LLD</h1>
+<p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan · Also asked as DSA: <a href="https://leetcode.com/problems/lru-cache/">LeetCode 146. LRU Cache</a> (Medium)</p>
+
+<div class="summary"><b>The question:</b> "Design a cache with a fixed capacity. <code>get(key)</code> and <code>put(key, value)</code> must both be O(1). When the cache is full, remove the <b>least recently used</b> key."<br><br>
+<b>In one line:</b> a HashMap finds the node in O(1), and a doubly linked list keeps the order (front = most recent, back = least recent). Any get or put moves that key to the front. When the cache is full, delete the node at the back.</div>
+
+<!-- ======================= 1. FLOW ======================= -->
+<h2>1. Flow</h2>
+<div class="flows">
+  <div class="flow">
+    <h3><code>get(key)</code></h3>
+    <div class="step">get(1)</div>
+    <div class="arrow">↓</div>
+    <div class="q">Key in map?</div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">No</div><div class="no">Return -1</div></div>
+      <div><div class="lbl">Yes</div>
+        <div class="step">Unlink the node from its place</div><div class="arrow">↓</div>
+        <div class="step">Add it at the front<br><span style="font-size:12px">(now most recent)</span></div><div class="arrow">↓</div>
+        <div class="done">Return its value</div></div>
+    </div>
+  </div>
+  <div class="flow">
+    <h3><code>put(key, value)</code></h3>
+    <div class="step">put(3, 3)</div>
+    <div class="arrow">↓</div>
+    <div class="q">Key already in map?</div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">Yes</div><div class="done">Update the value, move it to the front</div></div>
+      <div><div class="lbl">No</div><div class="q">Cache full?</div></div>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">Yes</div><div class="no">Evict the node at the back (LRU)<br><span style="font-size:12px">remove from list + map</span></div></div>
+      <div><div class="lbl">No</div><div class="step">Skip eviction</div></div>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="done">New node → front of list + into map</div>
+  </div>
+</div>
+<p class="muted" style="font-size:14px">Why both structures? The map alone has no order, and the list alone needs O(n) to find a key. Together they make both operations O(1). The dummy head and tail mean you never have to check for null at the edges.</p>
+
+<!-- ======================= 2. INTERVIEW CODE ======================= -->
+<h2>2. Code to write in the interview</h2>
+<p class="muted">Write it top to bottom: Node → Cache interface → LRUCache fields + constructor → <code>get()</code> → <code>put()</code> → the two list helpers. Time O(1) for both, space O(capacity).</p>
+<pre class="java" id="interview"></pre>
+
+<div class="say"><b>Say this when you finish:</b> "The map gives O(1) lookup and the doubly linked list gives O(1) reordering and eviction. The dummy nodes remove edge cases. The Cache interface means an LFU or TTL cache is a new class. get and put are synchronized for thread safety; at scale I'd use lock striping (split into segments, each with its own lock), or mention that Java's LinkedHashMap with accessOrder=true does this out of the box."</div>
+
+<!-- ======================= 3. TABLES ======================= -->
+<h2>3. Tables</h2>
+<p class="muted">An in-memory cache has no database tables. What you need to show the interviewer is how the list and the map change after each call.</p>
+
+<div class="tt">Table: cache state after each operation (capacity 2)</div>
+<table>
+<tr><th>Operation</th><th>Returns</th><th>List (front → back)</th><th>Map keys</th><th>What happened</th></tr>
+<tr><td>put(1,1)</td><td>—</td><td>[1]</td><td>{1}</td><td style='font-family:inherit'>Not full, add 1 at front</td></tr>
+<tr><td>put(2,2)</td><td>—</td><td>[2, 1]</td><td>{1, 2}</td><td style='font-family:inherit'>Add 2 at front</td></tr>
+<tr><td>get(1)</td><td>1</td><td>[1, 2]</td><td>{1, 2}</td><td style='font-family:inherit'>Hit, so 1 moves to the front</td></tr>
+<tr><td>put(3,3)</td><td>—</td><td>[3, 1]</td><td>{1, 3}</td><td style='font-family:inherit'>Full, so evict the back (2), then add 3</td></tr>
+<tr><td>get(2)</td><td>-1</td><td>[3, 1]</td><td>{1, 3}</td><td style='font-family:inherit'>Miss, 2 was evicted</td></tr>
+<tr><td>put(4,4)</td><td>—</td><td>[4, 3]</td><td>{3, 4}</td><td style='font-family:inherit'>Full, so evict the back (1), then add 4</td></tr>
+<tr><td>get(1)</td><td>-1</td><td>[4, 3]</td><td>{3, 4}</td><td style='font-family:inherit'>Miss</td></tr>
+<tr><td>get(3)</td><td>3</td><td>[3, 4]</td><td>{3, 4}</td><td style='font-family:inherit'>Hit, so 3 moves to the front</td></tr>
+<tr><td>get(4)</td><td>4</td><td>[4, 3]</td><td>{3, 4}</td><td style='font-family:inherit'>Hit, so 4 moves to the front</td></tr>
+<tr><td>put(3,30)</td><td>—</td><td>[3, 4]</td><td>{3, 4}</td><td style='font-family:inherit'>Key exists, update the value and move it to the front</td></tr>
+</table>
+
+<div class="tt">Table: cost of each operation</div>
+<table>
+<tr><th>Operation</th><th>HashMap only</th><th>List only</th><th>HashMap + DLL</th></tr>
+<tr><td>get</td><td>O(1), but no order</td><td>O(n) to find</td><td>O(1)</td></tr>
+<tr><td>put (move to front)</td><td>can't order</td><td>O(n) to find</td><td>O(1)</td></tr>
+<tr><td>evict LRU</td><td>O(n) scan</td><td>O(1) tail</td><td>O(1)</td></tr>
+</table>
+
+<!-- ======================= 4. COMPLETE CODE ======================= -->
+<h2>4. Complete code</h2>
+<details>
+<summary>Show complete runnable code (LRUCacheDemo.java) with input and output</summary>
+<pre class="java" id="full"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">put(1,1)          list [1=1]
+put(2,2)          list [2=2, 1=1]
+get(1) = 1        list [1=1, 2=2]
+put(3,3)
+    evicted key 2
+                  list [3=3, 1=1]
+get(2) = -1       list [3=3, 1=1]
+put(4,4)
+    evicted key 1
+                  list [4=4, 3=3]
+get(1) = -1       list [4=4, 3=3]
+get(3) = 3        list [3=3, 4=4]
+get(4) = 4        list [4=4, 3=3]
+put(3,30) update  list [3=30, 4=4]</pre>
+</details>
+
+</div>
+
+<script type="text/plain" id="src-interview">// 1. Node: one entry, linked both ways so we can unlink it in O(1)
+class Node {
+    int key, value;             // key kept so we can delete it from the map on eviction
+    Node prev, next;
+}
+
+// 2. Cache interface: LRU today, LFU tomorrow = new class
+interface Cache {
+    int get(int key);
+    void put(int key, int value);
+}
+
+// 3. LRUCache: map finds the node in O(1), list keeps recency order in O(1)
+class LRUCache implements Cache {
+    int capacity;                                   // 2
+    Map<Integer, Node> map = new HashMap<>();        // key -> node
+    Node head = new Node(), tail = new Node();      // dummies: head.next = most recent, tail.prev = least recent
+
+    LRUCache(int capacity) {
+        this.capacity = capacity;
+        head.next = tail;                           // empty list: head <-> tail
+        tail.prev = head;
+    }
+
+    // 4. get: found -> move to front
+    public synchronized int get(int key) {
+        if (!map.containsKey(key)) return -1;      // miss
+        Node node = map.get(key);
+        remove(node);                               // unlink from where it is
+        addFirst(node);                             // now most recent
+        return node.value;
+    }
+
+    // 5. put: update, or evict LRU if full, then insert at front
+    public synchronized void put(int key, int value) {
+        if (map.containsKey(key)) {                 // existing key -> update + move to front
+            Node node = map.get(key);
+            node.value = value;
+            remove(node);
+            addFirst(node);
+            return;
+        }
+        if (map.size() == capacity) {              // full -> kick out least recent
+            Node lru = tail.prev;                   // [3, 1] -> lru = 1
+            remove(lru);
+            map.remove(lru.key);                    // this is why Node stores key
+        }
+        Node node = new Node(key, value);
+        addFirst(node);
+        map.put(key, node);
+    }
+
+    // 6. list helpers: 4 pointer changes each, O(1)
+    private void addFirst(Node node) {              // head <-> node <-> oldFirst
+        node.next = head.next;
+        node.prev = head;
+        head.next.prev = node;
+        head.next = node;
+    }
+
+    private void remove(Node node) {                // prev <-> next, skip node
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+}</script>
+<script type="text/plain" id="src-full">import java.util.*;
+
+// 1. Node of the doubly linked list
+class Node {
+    int key;
+    int value;
+    Node prev;
+    Node next;
+
+    Node(int key, int value) {
+        this.key = key;
+        this.value = value;
+    }
+}
+
+// 2. Cache interface
+interface Cache {
+    int get(int key);
+    void put(int key, int value);
+}
+
+// 3. LRUCache: HashMap for O(1) find + doubly linked list for O(1) order
+class LRUCache implements Cache {
+    private final int capacity;
+    private final Map<Integer, Node> map = new HashMap<>();
+    private final Node head = new Node(0, 0); // dummy: most recent is head.next
+    private final Node tail = new Node(0, 0); // dummy: least recent is tail.prev
+
+    LRUCache(int capacity) {
+        this.capacity = capacity;
+        head.next = tail;
+        tail.prev = head;
+    }
+
+    // 4. get
+    public synchronized int get(int key) {
+        if (!map.containsKey(key)) {
+            return -1;
+        }
+        Node node = map.get(key);
+        remove(node);
+        addFirst(node);
+        return node.value;
+    }
+
+    // 5. put
+    public synchronized void put(int key, int value) {
+        if (map.containsKey(key)) {
+            Node node = map.get(key);
+            node.value = value;
+            remove(node);
+            addFirst(node);
+            return;
+        }
+        if (map.size() == capacity) {
+            Node lru = tail.prev;
+            remove(lru);
+            map.remove(lru.key);
+            System.out.println("    evicted key " + lru.key);
+        }
+        Node node = new Node(key, value);
+        addFirst(node);
+        map.put(key, node);
+    }
+
+    // 6. list helpers
+    private void addFirst(Node node) {
+        node.next = head.next;
+        node.prev = head;
+        head.next.prev = node;
+        head.next = node;
+    }
+
+    private void remove(Node node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    // for printing: most recent -> least recent
+    String order() {
+        StringBuilder sb = new StringBuilder("[");
+        Node cur = head.next;
+        while (cur != tail) {
+            sb.append(cur.key).append("=").append(cur.value);
+            if (cur.next != tail) {
+                sb.append(", ");
+            }
+            cur = cur.next;
+        }
+        return sb.append("]").toString();
+    }
+}
+
+// Demo: input + output (LeetCode 146 example, capacity 2)
+public class LRUCacheDemo {
+    public static void main(String[] args) {
+        LRUCache cache = new LRUCache(2);
+
+        cache.put(1, 1);
+        System.out.println("put(1,1)          list " + cache.order());
+        cache.put(2, 2);
+        System.out.println("put(2,2)          list " + cache.order());
+        System.out.println("get(1) = " + cache.get(1) + "        list " + cache.order());
+        System.out.println("put(3,3)");
+        cache.put(3, 3);
+        System.out.println("                  list " + cache.order());
+        System.out.println("get(2) = " + cache.get(2) + "       list " + cache.order());
+        System.out.println("put(4,4)");
+        cache.put(4, 4);
+        System.out.println("                  list " + cache.order());
+        System.out.println("get(1) = " + cache.get(1) + "       list " + cache.order());
+        System.out.println("get(3) = " + cache.get(3) + "        list " + cache.order());
+        System.out.println("get(4) = " + cache.get(4) + "        list " + cache.order());
+        cache.put(3, 30);
+        System.out.println("put(3,30) update  list " + cache.order());
+    }
+}
+</script>
+<script>
+function hl(src) {
+  var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays|Node|Cache|LRUCache|LRUCacheDemo|StringBuilder|Integer)\b/g;
+  return src.split('\n').map(function(line) {
+    var i = line.search(/\/\/|\/\*/), code = line, cm = '';
+    if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
+    var parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    var h = parts.map(function(p, k) {
+      if (k % 2) return '<span class="st">' + esc(p) + '</span>';
+      return esc(p).replace(kw, '<span class="kw">$1</span>').replace(ty, '<span class="ty">$1</span>');
+    }).join('');
+    if (cm) h += '<span class="cm">' + esc(cm) + '</span>';
+    return h;
+  }).join('\n');
+}
+document.getElementById('interview').innerHTML = hl(document.getElementById('src-interview').textContent);
+document.getElementById('full').innerHTML = hl(document.getElementById('src-full').textContent);
+</script>
+</body>
+</html>
