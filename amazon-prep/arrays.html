@@ -862,6 +862,10 @@ start();
     <span class="k">return</span> ans;
 }</pre>
   <p style="font-size:13px;font-family:monospace">i=1: pop 2 (empty → w 1) = 2<br>i=4: pop 6 (top idx 2 → w 4−2−1 = 1) = 6 · pop 5 (top idx 1 → w 2) = <b>10</b><br>end: pop 3 = 3 · pop 2 (w 4) = 8 · pop 1 (empty → w 6) = 6 → ans 10</p>
+  <h3>Follow-ups</h3>
+  <p style="font-size:13px"><b>Largest square in the histogram:</b> same stack, same pops, same width. Only change: side = min(height, width), ans = max(ans, side × side). [2,1,5,6,2,3] → 4 (side 2).<br>
+  <b>221 Maximal Square (grid of 1s):</b> DP. dp[i][j] = side of the biggest square with bottom-right corner (i,j). If '1': dp[i][j] = 1 + min(top, left, top-left). Answer = max side². Intuition: a square grows only as far as its three neighbours allow.<br>
+  <b>85 Maximal Rectangle (grid of 1s):</b> build a histogram row by row (height += 1 on '1', reset to 0 on '0') and run this 84 code on every row.</p>
   <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
 </div>
 
