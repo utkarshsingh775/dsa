@@ -179,7 +179,7 @@
 <div class="msg lMsg"></div>
 <div class="stk">call stack: <span class="lStk"></span></div>
 <div style="font-size:15px;margin-top:6px">answer = <b class="lAns">–</b> <span class="lErr" style="font-size:13px;color:#a32d2d;margin-left:10px"></span></div>
-<div style="font-size:12px;color:#888;margin-top:8px">blue = current call · blue edge = going down · orange = p / q · bubble next to a node = what it returns · green = LCA</div>
+<div style="font-size:12px;color:#888;margin-top:8px">blue node = current call · blue arrow ↓ = call going down · green arrow ↑ = return going up (grey = NULL) · orange = p / q · bubble = what it returns · green node = LCA</div>
 <script>
 (function(){
 var R=document.getElementById('vl');function q(c){return R.querySelector(c);}
@@ -195,8 +195,11 @@ if(nodes.length>15)return null;return root;}
 function layout(root){var c=0,md=0;(function f(n,d){if(!n)return;f(n.l,d+1);n.x=c++;n.d=d;md=Math.max(md,d);f(n.r,d+1);})(root,0);
 var W=640,H=300,dx=(W-60)/Math.max(c-1,1),dy=(H-70)/Math.max(md,1);nodes.forEach(function(n){n.px=30+n.x*dx;n.py=34+n.d*dy;});}
 function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function arr(s,id,a,b,off,col){var dx=b.px-a.px,dy=b.py-a.py,L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L,nx=-uy*off,ny=ux*off;
+var ln=el('line',{x1:a.px+ux*22+nx,y1:a.py+uy*22+ny,x2:b.px-ux*24+nx,y2:b.py-uy*24+ny,stroke:col,'stroke-width':2.5,'marker-end':'url(#m'+id.charAt(0)+')',id:id,opacity:0});s.appendChild(ln);}
 function draw(root){var s=q('.lSvg');s.innerHTML='';
-(function f(n){if(!n)return;[n.l,n.r].forEach(function(ch){if(ch){var ln=el('line',{x1:n.px,y1:n.py,x2:ch.px,y2:ch.py,stroke:'#bbb','stroke-width':2,id:'e'+ch.id});s.appendChild(ln);}});f(n.l);f(n.r);})(root);
+var df=el('defs',{});[['d','#185FA5'],['u','#3B6D11'],['n','#aaa']].forEach(function(m){var mk=el('marker',{id:'m'+m[0],viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:m[1]}));df.appendChild(mk);});s.appendChild(df);
+(function f(n){if(!n)return;[n.l,n.r].forEach(function(ch){if(ch){var ln=el('line',{x1:n.px,y1:n.py,x2:ch.px,y2:ch.py,stroke:'#ddd','stroke-width':2,id:'e'+ch.id});s.appendChild(ln);arr(s,'d'+ch.id,n,ch,-10,'#185FA5');arr(s,'u'+ch.id,ch,n,-10,'#3B6D11');}});f(n.l);f(n.r);})(root);
 nodes.forEach(function(n){var g=el('g',{id:'n'+n.id});
 g.appendChild(el('circle',{cx:n.px,cy:n.py,r:17,fill:'#F1EFE8',stroke:'#888780','stroke-width':2}));
 var t=el('text',{x:n.px,y:n.py+5,'text-anchor':'middle','font-size':15,fill:'#2C2C2A'});t.textContent=n.v;g.appendChild(t);
@@ -222,13 +225,13 @@ var cur=null;
 function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}
 var a=acts[ai++];q('.lMsg').textContent=a.m;q('.lStk').textContent=a.stk?a.stk.join(' → '):'';
 if(cur&&cur.st==='cur')setC(cur,'#F1EFE8','#888780');
-if(a.t==='call'){if(a.par)q('#e'+a.n.id).setAttribute('stroke','#185FA5');
+if(a.t==='call'){if(a.par){q('#d'+a.n.id).setAttribute('opacity',1);}
 if(a.n.v!==P&&a.n.v!==Q){setC(a.n,'#B5D4F4','#185FA5');a.n.st='cur';cur=a.n;}else{setC(a.n,'#FAC775','#854F0B');a.n.st='pq';cur=null;}}
 if(a.t==='back'||a.t==='note'){if(a.n.st!=='lca'&&a.n.v!==P&&a.n.v!==Q){setC(a.n,'#B5D4F4','#185FA5');a.n.st='cur';cur=a.n;}}
 if(a.t==='ret'){var b=q('#b'+a.n.id);b.querySelector('text').textContent='ret '+a.val+(a.lca?' ★':'');b.setAttribute('opacity',1);
 if(a.lca){setC(a.n,'#C0DD97','#3B6D11');a.n.st='lca';b.querySelector('rect').setAttribute('fill','#EAF3DE');b.querySelector('rect').setAttribute('stroke','#3B6D11');}
 else if(!a.found){setC(a.n,'#F1EFE8','#888780');a.n.st='done';}
-if(a.par)q('#e'+a.n.id).setAttribute('stroke',a.val==='NULL'?'#ccc':'#3B6D11');cur=null;}
+if(a.par){q('#d'+a.n.id).setAttribute('opacity',0.25);var u=q('#u'+a.n.id);u.setAttribute('opacity',1);if(a.val==='NULL'){u.setAttribute('stroke','#aaa');u.setAttribute('marker-end','url(#mn)');}}cur=null;}
 if(a.t==='done'){q('.lAns').textContent=a.ans?a.ans.v:'–';}
 timer=setTimeout(step,delay());}
 function start(){var er=q('.lErr');er.textContent='';var root=parse(q('.lT').value);
