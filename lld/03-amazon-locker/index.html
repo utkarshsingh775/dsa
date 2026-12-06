@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD #3 · Amazon Locker</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#fff; --text:#1f1e1c; --muted:#6b6963; --line:#e4e1d8;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FCEBEB; --purple:#534AB7; --purple-bg:#EEEDFE;
+    --code-bg:#1e1e24; --code-text:#e6e6e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17171a; --card:#202024; --text:#ecebe6; --muted:#a3a19a; --line:#34343a;
+      --blue:#B5D4F4; --blue-bg:#0C2F52; --green:#C0DD97; --green-bg:#203A0A;
+      --red:#F7C1C1; --red-bg:#4a1a1a; --purple:#CECBF6; --purple-bg:#2b2850; --code-bg:#111114;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 6px}
+  .muted{color:var(--muted)}
+  .summary{background:var(--purple-bg);border-left:4px solid var(--purple);padding:12px 16px;margin:18px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:14px}
+
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:680px){.flows{grid-template-columns:1fr}}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .flow h3{margin:0 0 12px}
+  .step{background:var(--blue-bg);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .q{background:var(--card);border:1.5px dashed var(--muted);border-radius:8px;padding:8px 12px;font-size:14px;text-align:center;font-weight:600}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1.3}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .branch .lbl{font-size:12px;text-align:center;color:var(--muted)}
+  .no{background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .done{background:var(--green-bg);color:var(--green);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center;font-weight:600}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+  .order ol{margin:6px 0;padding-left:22px}
+
+  .stephead{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .stephead h3{margin:0}
+  .why{font-size:14px;color:var(--muted);margin:2px 0 6px 40px}
+
+  pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font:13.5px/1.6 Consolas,Menlo,monospace;margin:8px 0}
+  .cm{color:#8fbf7f;font-style:italic}.st{color:#c3e88d}.ty{color:#82aaff}.nu{color:#f78c6c}
+  .outlbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  pre.out{background:#0d1117;color:#9fe1cb}
+  .kw{color:#c792ea}
+
+  .tt{font-size:15px;font-weight:600;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin:4px 0 6px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;font-family:Consolas,Menlo,monospace}
+  th{background:var(--purple-bg);color:var(--purple)}
+  .note{font-size:14px;color:var(--muted);margin:2px 0 12px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;font-weight:600}
+  .say{background:var(--green-bg);border-left:4px solid var(--green);padding:12px 16px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Amazon Locker · LLD</h1>
+<p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan</p>
+
+<div class="summary"><b>The question:</b> "Design Amazon Locker. A delivery agent puts a package in a locker of the right size, and the customer gets an OTP. The customer enters the OTP to open the locker. If the package isn't picked up within 3 days, it goes back."<br><br>
+<b>In one line:</b> it's Parking Lot again, with a Locker in place of a Spot and an OTP Booking in place of a Ticket. Give the <b>smallest</b> free locker that fits, send the OTP, and free the locker on a valid pickup or once the booking expires.</div>
+
+<!-- ======================= 1. FLOW ======================= -->
+<h2>1. Flow</h2>
+<div class="flows">
+  <div class="flow">
+    <h3>Agent delivers → <code>deliver(pkg, customer)</code></h3>
+    <div class="step">Package P1 (SMALL) arrives</div>
+    <div class="arrow">↓</div>
+    <div class="step">Find the smallest free locker that fits<br><span style="font-size:12px">SMALL → L1, else MEDIUM, else LARGE</span></div>
+    <div class="arrow">↓</div>
+    <div class="q">Locker found?</div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">No</div><div class="no">Reject: "No free locker"<br><span style="font-size:12px">try another location</span></div></div>
+      <div><div class="lbl">Yes</div>
+        <div class="step">Put package in, mark occupied</div><div class="arrow">↓</div>
+        <div class="step">Make OTP, save booking<br><span style="font-size:12px">expires in 72 hrs</span></div><div class="arrow">↓</div>
+        <div class="done">SMS the OTP to the customer</div></div>
+    </div>
+  </div>
+  <div class="flow">
+    <h3>Customer picks up → <code>pickup(otp)</code></h3>
+    <div class="step">Customer enters OTP</div>
+    <div class="arrow">↓</div>
+    <div class="q">OTP exists?</div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">No</div><div class="no">Reject: "Invalid OTP"</div></div>
+      <div><div class="lbl">Yes</div><div class="q">Past 72 hrs?</div></div>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">Yes</div><div class="no">Reject: "OTP expired"<br><span style="font-size:12px">package goes back</span></div></div>
+      <div><div class="lbl">No</div>
+        <div class="step">Open locker, free it</div><div class="arrow">↓</div>
+        <div class="done">Delete booking · OTP can't be reused</div></div>
+    </div>
+  </div>
+</div>
+<p class="muted" style="font-size:14px">An hourly <code>releaseExpired()</code> job frees every locker whose package wasn't picked up in time, so no locker stays blocked. Using the smallest fitting locker keeps the big ones free for big packages.</p>
+
+<!-- ======================= 2. INTERVIEW CODE ======================= -->
+<h2>2. Code to write in the interview</h2>
+<p class="muted">Write it top to bottom: enums → Package → Locker → Booking → interfaces → LockerService fields → <code>deliver()</code> → <code>pickup()</code>. Mention <code>releaseExpired()</code>; you only need to write it if they ask.</p>
+<pre class="java" id="interview"></pre>
+
+<div class="say"><b>Say this when you finish:</b> "LockerService only runs the flow. Which locker to pick and how to notify are interfaces, so 'nearest locker location first' or 'WhatsApp instead of SMS' is a new class. I use the smallest locker that fits so big lockers stay free. OTPs are unique, deleted after use, and expire after 72 hours, and a scheduled job frees lockers left after expiry. deliver and pickup are synchronized so two agents can't get the same locker."</div>
+
+<!-- ======================= 3. DB TABLES ======================= -->
+<h2>3. Database tables</h2>
+<p class="muted">Sample data at hour 5, after P1 has been picked up. P2 and P3 are still waiting.</p>
+
+<div class="tt">Table: locker</div>
+<table>
+<tr><th>locker_id (PK)</th><th>location_id</th><th>size</th><th>package_id (FK)</th></tr>
+<tr><td>L1</td><td>NOIDA-18</td><td>SMALL</td><td>NULL</td></tr>
+<tr><td>L2</td><td>NOIDA-18</td><td>MEDIUM</td><td>P2</td></tr>
+<tr><td>L3</td><td>NOIDA-18</td><td>LARGE</td><td>P3</td></tr>
+</table>
+<p class="note">package_id NULL = free locker. location_id groups lockers at one site, for example a mall or a metro station.</p>
+
+<div class="tt">Table: package</div>
+<table>
+<tr><th>package_id (PK)</th><th>order_id</th><th>size</th><th>customer_id</th></tr>
+<tr><td>P1</td><td>O-101</td><td>SMALL</td><td>C-Utkarsh</td></tr>
+<tr><td>P2</td><td>O-102</td><td>SMALL</td><td>C-Riya</td></tr>
+<tr><td>P3</td><td>O-103</td><td>LARGE</td><td>C-Aman</td></tr>
+</table>
+
+<div class="tt">Table: booking</div>
+<table>
+<tr><th>otp (unique)</th><th>package_id (FK)</th><th>locker_id (FK)</th><th>delivered_at</th><th>expires_at</th><th>status</th></tr>
+<tr><td>564236</td><td>P1</td><td>L1</td><td>Hour 0</td><td>Hour 72</td><td>PICKED_UP</td></tr>
+<tr><td>649164</td><td>P2</td><td>L2</td><td>Hour 0</td><td>Hour 72</td><td>WAITING</td></tr>
+<tr><td>629485</td><td>P3</td><td>L3</td><td>Hour 0</td><td>Hour 72</td><td>WAITING</td></tr>
+</table>
+<p class="note">At hour 80 the cleanup job sets P2 and P3 to EXPIRED and frees L2 and L3. In a real system, store a hash of the OTP rather than the OTP itself.</p>
+
+<!-- ======================= 4. COMPLETE CODE ======================= -->
+<h2>4. Complete code</h2>
+<details>
+<summary>Show complete runnable code (AmazonLockerDemo.java) with input and output</summary>
+<pre class="java" id="full"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">Hour 0: deliveries
+  SMS to Utkarsh: Package P1 is in locker L1, OTP 564236
+  SMS to Riya: Package P2 is in locker L2, OTP 649164
+  SMS to Aman: Package P3 is in locker L3, OTP 629485
+  No free locker for P4 (MEDIUM)
+Hour 5: pickups
+  Invalid OTP 000000
+  Utkarsh picked up P1, L1 free = true
+Hour 80: late pickup + cleanup
+  OTP 649164 expired, package P2 will be returned
+  Returned to warehouse: [P3 from L3, P2 from L2]
+  L2 free = true, L3 free = true</pre>
+</details>
+
+</div>
+
+<script type="text/plain" id="src-interview">// 1. Enums
+enum Size { SMALL, MEDIUM, LARGE }
+
+// 2. Package: what the delivery agent brings
+class Package {
+    String id;                  // "P1"
+    Size size;                  // SMALL
+}
+
+// 3. Locker: a box that holds one package
+class Locker {
+    String id;                  // "L1"
+    Size size;                  // SMALL
+    Package pkg;                // null = free
+
+    boolean isFree() { return pkg == null; }
+    boolean canFit(Package p) { return size.ordinal() >= p.size.ordinal(); }  // MEDIUM locker fits SMALL pkg
+}
+
+// 4. Booking: links OTP -> package -> locker (like Ticket in Parking Lot)
+class Booking {
+    String otp;                 // "564236"
+    Package pkg;
+    Locker locker;              // which box to open at pickup
+    long expiryTime;            // delivery time + 72 hrs
+}
+
+// 5. Interfaces: rules that can change
+interface LockerAssignmentStrategy { Locker findLocker(List<Locker> lockers, Package p); }  // smallest that fits; null = none
+interface NotificationService      { void send(String customer, String message); }        // SMS / email / app push
+
+// 6. LockerService: the boss, runs the flow
+class LockerService {
+    List<Locker> lockers;
+    Map<String, Booking> bookings = new HashMap<>();   // "564236" -> booking
+    LockerAssignmentStrategy strategy;                 // injected
+    NotificationService notifier;                      // injected
+
+    // 7. deliver: agent drops a package
+    synchronized String deliver(Package p, String customer) {
+        Locker locker = strategy.findLocker(lockers, p);           // SMALL pkg -> L1
+        if (locker == null) throw new RuntimeException("No free locker");
+        locker.pkg = p;                                            // put package in, locker occupied
+        String otp = generateOtp();                                // unique 6 digits
+        bookings.put(otp, new Booking(otp, p, locker, now() + 72 * HOUR));
+        notifier.send(customer, "Locker " + locker.id + ", OTP " + otp);
+        return otp;
+    }
+
+    // 8. pickup: customer enters OTP
+    synchronized Package pickup(String otp) {
+        Booking b = bookings.get(otp);
+        if (b == null) throw new RuntimeException("Invalid OTP");
+        if (now() > b.expiryTime) throw new RuntimeException("OTP expired");   // package goes back
+        b.locker.pkg = null;                                       // open box, free locker
+        bookings.remove(otp);                                      // OTP can't be used again
+        return b.pkg;
+    }
+
+    // 9. releaseExpired: runs every hour, frees lockers not picked up in 72 hrs
+}</script>
+<script type="text/plain" id="src-full">import java.util.*;
+
+// 1. Enums
+enum Size { SMALL, MEDIUM, LARGE }
+enum BookingStatus { WAITING, PICKED_UP, EXPIRED }
+
+// 2. Package
+class Package {
+    String id;
+    Size size;
+
+    Package(String id, Size size) {
+        this.id = id;
+        this.size = size;
+    }
+}
+
+// 3. Locker
+class Locker {
+    String id;
+    Size size;
+    Package pkg; // null = free
+
+    Locker(String id, Size size) {
+        this.id = id;
+        this.size = size;
+    }
+
+    boolean isFree() {
+        return pkg == null;
+    }
+
+    boolean canFit(Package p) {
+        return size.ordinal() >= p.size.ordinal(); // same size or bigger
+    }
+}
+
+// 4. Booking
+class Booking {
+    String otp;
+    Package pkg;
+    Locker locker;
+    long expiryTime;
+    BookingStatus status = BookingStatus.WAITING;
+
+    Booking(String otp, Package pkg, Locker locker, long expiryTime) {
+        this.otp = otp;
+        this.pkg = pkg;
+        this.locker = locker;
+        this.expiryTime = expiryTime;
+    }
+}
+
+// 5. Interfaces + implementations
+interface LockerAssignmentStrategy {
+    Locker findLocker(List<Locker> lockers, Package p);
+}
+
+class SmallestFitFirst implements LockerAssignmentStrategy {
+    public Locker findLocker(List<Locker> lockers, Package p) {
+        Locker best = null;
+        for (Locker l : lockers) {
+            if (l.isFree() && l.canFit(p)) {
+                if (best == null || l.size.ordinal() < best.size.ordinal()) {
+                    best = l;
+                }
+            }
+        }
+        return best; // null = no locker
+    }
+}
+
+interface NotificationService {
+    void send(String customer, String message);
+}
+
+class SmsNotification implements NotificationService {
+    public void send(String customer, String message) {
+        System.out.println("  SMS to " + customer + ": " + message);
+    }
+}
+
+// 6. LockerService
+class LockerService {
+    List<Locker> lockers;
+    Map<String, Booking> bookings = new HashMap<>(); // otp -> booking
+    LockerAssignmentStrategy strategy;
+    NotificationService notifier;
+    Random random = new Random(7);
+    static final long EXPIRY_HOURS = 72;
+
+    LockerService(List<Locker> lockers, LockerAssignmentStrategy strategy, NotificationService notifier) {
+        this.lockers = lockers;
+        this.strategy = strategy;
+        this.notifier = notifier;
+    }
+
+    // 7. deliver
+    synchronized String deliver(Package p, String customer, long now) {
+        Locker locker = strategy.findLocker(lockers, p);
+        if (locker == null) {
+            throw new RuntimeException("No free locker for " + p.id + " (" + p.size + ")");
+        }
+        locker.pkg = p;
+        String otp = generateOtp();
+        bookings.put(otp, new Booking(otp, p, locker, now + EXPIRY_HOURS));
+        notifier.send(customer, "Package " + p.id + " is in locker " + locker.id + ", OTP " + otp);
+        return otp;
+    }
+
+    // 8. pickup
+    synchronized Package pickup(String otp, long now) {
+        Booking b = bookings.get(otp);
+        if (b == null) {
+            throw new RuntimeException("Invalid OTP " + otp);
+        }
+        if (now > b.expiryTime) {
+            throw new RuntimeException("OTP " + otp + " expired, package " + b.pkg.id + " will be returned");
+        }
+        b.locker.pkg = null;
+        b.status = BookingStatus.PICKED_UP;
+        bookings.remove(otp);
+        return b.pkg;
+    }
+
+    // 9. cleanup: free lockers whose packages were not picked up in time
+    synchronized List<String> releaseExpired(long now) {
+        List<String> returned = new ArrayList<>();
+        Iterator<Map.Entry<String, Booking>> it = bookings.entrySet().iterator();
+        while (it.hasNext()) {
+            Booking b = it.next().getValue();
+            if (now > b.expiryTime) {
+                b.locker.pkg = null;
+                b.status = BookingStatus.EXPIRED;
+                returned.add(b.pkg.id + " from " + b.locker.id);
+                it.remove();
+            }
+        }
+        return returned;
+    }
+
+    private String generateOtp() {
+        String otp;
+        do {
+            otp = String.valueOf(100000 + random.nextInt(900000));
+        } while (bookings.containsKey(otp)); // keep OTPs unique
+        return otp;
+    }
+}
+
+// Demo: input + output
+public class AmazonLockerDemo {
+    public static void main(String[] args) {
+        // Input: 3 lockers, time in hours
+        List<Locker> lockers = new ArrayList<>();
+        lockers.add(new Locker("L1", Size.SMALL));
+        lockers.add(new Locker("L2", Size.MEDIUM));
+        lockers.add(new Locker("L3", Size.LARGE));
+        LockerService service = new LockerService(lockers, new SmallestFitFirst(), new SmsNotification());
+
+        System.out.println("Hour 0: deliveries");
+        String otp1 = service.deliver(new Package("P1", Size.SMALL), "Utkarsh", 0);
+        String otp2 = service.deliver(new Package("P2", Size.SMALL), "Riya", 0);   // L1 taken -> next fit L2
+        service.deliver(new Package("P3", Size.LARGE), "Aman", 0);
+        try {
+            service.deliver(new Package("P4", Size.MEDIUM), "Neha", 0);
+        } catch (RuntimeException e) {
+            System.out.println("  " + e.getMessage());
+        }
+
+        System.out.println("Hour 5: pickups");
+        try {
+            service.pickup("000000", 5);
+        } catch (RuntimeException e) {
+            System.out.println("  " + e.getMessage());
+        }
+        Package got = service.pickup(otp1, 5);
+        System.out.println("  Utkarsh picked up " + got.id + ", L1 free = " + lockers.get(0).isFree());
+
+        System.out.println("Hour 80: late pickup + cleanup");
+        try {
+            service.pickup(otp2, 80);
+        } catch (RuntimeException e) {
+            System.out.println("  " + e.getMessage());
+        }
+        System.out.println("  Returned to warehouse: " + service.releaseExpired(80));
+        System.out.println("  L2 free = " + lockers.get(1).isFree() + ", L3 free = " + lockers.get(2).isFree());
+    }
+}
+</script>
+<script>
+function hl(src) {
+  var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays|Size|BookingStatus|Package|Locker|Booking|LockerAssignmentStrategy|SmallestFitFirst|NotificationService|SmsNotification|LockerService|AmazonLockerDemo|Random|Iterator)\b/g;
+  return src.split('\n').map(function(line) {
+    var i = line.search(/\/\/|\/\*/), code = line, cm = '';
+    if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
+    var parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    var h = parts.map(function(p, k) {
+      if (k % 2) return '<span class="st">' + esc(p) + '</span>';
+      return esc(p).replace(kw, '<span class="kw">$1</span>').replace(ty, '<span class="ty">$1</span>');
+    }).join('');
+    if (cm) h += '<span class="cm">' + esc(cm) + '</span>';
+    return h;
+  }).join('\n');
+}
+document.getElementById('interview').innerHTML = hl(document.getElementById('src-interview').textContent);
+document.getElementById('full').innerHTML = hl(document.getElementById('src-full').textContent);
+</script>
+</body>
+</html>
