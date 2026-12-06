@@ -131,18 +131,20 @@
     <p style="margin:6px 0 0"><b>Diameter with values. Best path bending at a node = val + left gain + right gain; a negative side is ignored (take 0).</b></p>
     <p style="margin:6px 0 0"><b>Action:</b> left = max(0, gain(left)), right = max(0, gain(right)); ans = max(ans, val + left + right); return val + max(left, right). Start ans at INT_MIN (all-negative tree).</p>
   </div>
-  <h3>Code · Time O(n) · Space O(h)</h3>
-<pre><span class="t">int</span> ans = INT_MIN;
-<span class="t">int</span> maxPathSum(<span class="t">TreeNode</span>* root) {
-    gain(root);
-    <span class="k">return</span> ans;
+  <h3>My code · Time O(n) · Space O(h)</h3>
+<pre><span class="t">int</span> solve(<span class="t">TreeNode</span>* node, <span class="t">int</span> &amp;maxi) {
+    <span class="k">if</span> (node == NULL) <span class="k">return</span> 0;
+    <span class="t">int</span> left = solve(node-&gt;left, maxi);
+    <span class="k">if</span> (left &lt; 0) left = 0;                  <span class="c">// negative side only hurts</span>
+    <span class="t">int</span> right = solve(node-&gt;right, maxi);
+    <span class="k">if</span> (right &lt; 0) right = 0;
+    maxi = max(maxi, left + right + node-&gt;val);  <span class="c">// path bending at me</span>
+    <span class="k">return</span> node-&gt;val + max(left, right);         <span class="c">// parent uses one side</span>
 }
-<span class="t">int</span> gain(<span class="t">TreeNode</span>* root) {
-    <span class="k">if</span> (root == NULL) <span class="k">return</span> 0;
-    <span class="t">int</span> left = max(0, gain(root-&gt;left));     <span <span class="k">class</span>="c">// negative side only hurts</span>
-    <span class="t">int</span> right = max(0, gain(root-&gt;right));
-    ans = max(ans, root-&gt;val + left + right); <span <span class="k">class</span>="c">// path bending at me</span>
-    <span class="k">return</span> root-&gt;val + max(left, right);      <span <span class="k">class</span>="c">// parent uses one side</span>
+<span class="t">int</span> maxPathSum(<span class="t">TreeNode</span>* root) {
+    <span class="t">int</span> maxi = INT_MIN;
+    solve(root, maxi);
+    <span class="k">return</span> maxi;
 }</pre>
   <p style="font-size:13px;font-family:monospace">[-10,9,20,null,null,15,7]: at 20 → 15+20+7 = 42 ✅ · returns 35 · at −10 → −10+9+35 = 34 · ans 42</p>
   <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
