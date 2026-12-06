@@ -269,6 +269,83 @@ start();
     <p style="margin:6px 0 0"><b>Number the nodes like a heap (root 0, left 2i+1, right 2i+2), so missing nodes still use up their numbers. Width of a level = last − first + 1.</b></p>
     <p style="margin:6px 0 0"><b>Action:</b> BFS level by level with (node, pos). Shift each pos by the level's first pos (k = s − mini) so numbers don't overflow. first = k of i==0, last = k of i==size−1. maxi = max(maxi, last − first + 1).</p>
   </div>
+  <div class="vw" id="vw">
+<style>
+.vw{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vw svg{width:100%;height:auto;display:block}
+.vw .qq{display:flex;gap:6px;align-items:center;min-height:52px;padding:0 8px;border:2px solid #888;border-left:none;border-right:none;border-radius:4px;min-width:60px}
+.vw .b{width:62px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #534AB7;border-radius:8px;background:#EEEDFE;color:#26215C;font:14px monospace;transition:transform .45s,opacity .45s,background .3s;flex:none}
+.vw .b small{font-size:10px;color:#534AB7}
+.vw .b.in{transform:translateX(60px);opacity:0}.vw .b.out{transform:translateX(-70px);opacity:0}
+.vw .b.cur{background:#B5D4F4;border-color:#185FA5;color:#042C53}
+.vw .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vw button,.vw input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · 662</b>
+<label style="font-size:13px;color:#666;margin-left:auto">tree</label><input class="wT" value="1,3,7,8,null,null,4" style="width:200px">
+<button class="wRun">▶ Run</button><button class="wPause">⏸ Pause</button>
+<input class="wSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<svg class="wSvg" viewBox="0 0 640 290"></svg>
+<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="font-size:13px;color:#666;width:54px">queue<br><small>front →</small></span><div class="qq wQ"></div></div>
+<div class="msg wMsg"></div>
+<div style="font-size:15px">level width = <b class="wW">–</b> &nbsp;·&nbsp; maxi = <b class="wM">0</b> <span class="wErr" style="font-size:13px;color:#a32d2d;margin-left:10px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:8px">box under a node = its position k · blue = being processed · blue arrow = child pushed (2k+1 / 2k+2) · green / orange = first / last of the level</div>
+<script>
+(function(){
+var R=document.getElementById('vw');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',nodes=[],acts=[],ai=0,timer=null,qEl=[];
+function delay(){return [0,1400,1000,700,450,260][+q('.wSp').value];}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function parse(str){var a=str.split(',').map(function(t){t=t.trim();return(t===''||t==='null')?null:Number(t);});
+if(a[0]===null||a.some(function(x){return x!==null&&isNaN(x);}))return null;
+nodes=[];var root={v:a[0],id:0};nodes.push(root);var qu=[root],i=1;
+while(qu.length&&i<a.length){var n=qu.shift();
+if(i<a.length&&a[i]!==null){n.l={v:a[i],id:nodes.length};nodes.push(n.l);qu.push(n.l);}i++;
+if(i<a.length&&a[i]!==null){n.r={v:a[i],id:nodes.length};nodes.push(n.r);qu.push(n.r);}i++;}
+return nodes.length>15?null:root;}
+function layout(root){var md=0;(function f(n,d,lo,hi){if(!n)return;n.d=d;md=Math.max(md,d);n.fx=(lo+hi)/2;f(n.l,d+1,lo,n.fx);f(n.r,d+1,n.fx,hi);})(root,0,0,1);
+var dy=(290-80)/Math.max(md,1);nodes.forEach(function(n){n.px=30+n.fx*580;n.py=30+n.d*dy;});}
+function arrow(s,id,a,b){var dx=b.px-a.px,dy=b.py-a.py,L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L;
+var g=el('g',{id:id,opacity:0});g.appendChild(el('line',{x1:a.px+ux*20,y1:a.py+uy*20,x2:b.px-ux*22,y2:b.py-uy*22,stroke:'#185FA5','stroke-width':2.5,'marker-end':'url(#wm)'}));
+var t=el('text',{x:(a.px+b.px)/2+(dx<0?-30:30),y:(a.py+b.py)/2,'text-anchor':'middle','font-size':12,fill:'#185FA5'});g.appendChild(t);s.appendChild(g);}
+function draw(root){var s=q('.wSvg');s.innerHTML='';var df=el('defs',{});var mk=el('marker',{id:'wm',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto'});mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:'#185FA5'}));df.appendChild(mk);s.appendChild(df);
+(function f(n){if(!n)return;[n.l,n.r].forEach(function(c){if(c){s.appendChild(el('line',{x1:n.px,y1:n.py,x2:c.px,y2:c.py,stroke:'#ddd','stroke-width':2}));arrow(s,'wa'+c.id,n,c);}});f(n.l);f(n.r);})(root);
+nodes.forEach(function(n){var g=el('g',{id:'wn'+n.id});g.appendChild(el('circle',{cx:n.px,cy:n.py,r:17,fill:'#F1EFE8',stroke:'#888780','stroke-width':2}));
+var t=el('text',{x:n.px,y:n.py+5,'text-anchor':'middle','font-size':15,fill:'#2C2C2A'});t.textContent=n.v;g.appendChild(t);
+var b=el('g',{id:'wp'+n.id,opacity:0});b.appendChild(el('rect',{x:n.px-24,y:n.py+20,width:48,height:18,rx:5,fill:'#fff',stroke:'#888'}));var bt=el('text',{x:n.px,y:n.py+33,'text-anchor':'middle','font-size':11,fill:'#444'});b.appendChild(bt);g.appendChild(b);s.appendChild(g);});}
+function plan(root){acts=[];var qu=[[root,0]],maxi=0,lvl=0;
+acts.push({t:'push',n:root,pos:0,par:null,m:'Push root '+root.v+' at position 0.'});
+while(qu.length){var size=qu.length,mini=qu[0][1],first=0,last=0;
+acts.push({t:'level',lvl:lvl,m:'Level '+lvl+': size = '+size+', mini = '+mini+' (first position in the queue).'});
+for(var i=0;i<size;i++){var pr=qu.shift(),n=pr[0],sP=pr[1],k=sP-mini;
+if(i===0)first=k;if(i===size-1)last=k;
+acts.push({t:'pop',n:n,k:k,first:i===0,last:i===size-1,m:'Pop '+n.v+': s = '+sP+', k = s − mini = '+sP+' − '+mini+' = '+k+(i===0?' → first = '+k:'')+(i===size-1?' → last = '+k:'')+'.'});
+if(n.l){qu.push([n.l,2*k+1]);acts.push({t:'push',n:n.l,pos:2*k+1,par:n,lab:'2·'+k+'+1='+(2*k+1),m:'Push left child '+n.l.v+' at 2·'+k+'+1 = '+(2*k+1)+'.'});}
+if(n.r){qu.push([n.r,2*k+2]);acts.push({t:'push',n:n.r,pos:2*k+2,par:n,lab:'2·'+k+'+2='+(2*k+2),m:'Push right child '+n.r.v+' at 2·'+k+'+2 = '+(2*k+2)+'.'});}}
+var w=last-first+1;maxi=Math.max(maxi,w);acts.push({t:'width',w:w,maxi:maxi,m:'Level '+lvl+' done: width = last − first + 1 = '+last+' − '+first+' + 1 = '+w+'. maxi = '+maxi+'.'});lvl++;}
+acts.push({t:'done',m:'Queue empty. Answer = '+maxi+'.'});}
+function setC(n,f,s){var c=q('#wn'+n.id+' circle');c.setAttribute('fill',f);c.setAttribute('stroke',s);}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}
+var a=acts[ai++];q('.wMsg').textContent=a.m;
+if(a.t==='push'){var d=document.createElement('div');d.className='b in';d.innerHTML=a.n.v+'<small>pos '+a.pos+'</small>';q('.wQ').appendChild(d);qEl.push(d);void d.offsetWidth;d.classList.remove('in');
+if(a.par){var g=q('#wa'+a.n.id);g.querySelector('text').textContent=a.lab;g.setAttribute('opacity',1);}}
+if(a.t==='level'){nodes.forEach(function(n){var c=q('#wn'+n.id+' circle');if(c.getAttribute('fill')==='#B5D4F4')setC(n,'#F1EFE8','#888780');});R.querySelectorAll('[id^=wa]').forEach(function(g){if(+g.getAttribute('opacity')===1)g.setAttribute('opacity',0.3);});q('.wW').textContent='–';}
+if(a.t==='pop'){var e=qEl.shift();e.classList.add('cur');setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove();},450);},Math.min(400,delay()/2));
+setC(a.n,'#B5D4F4','#185FA5');if(a.first)setC(a.n,'#C0DD97','#3B6D11');if(a.last&&!a.first)setC(a.n,'#FAC775','#854F0B');if(a.first&&a.last)setC(a.n,'#C0DD97','#3B6D11');
+var p=q('#wp'+a.n.id);p.querySelector('text').textContent='k = '+a.k;p.setAttribute('opacity',1);}
+if(a.t==='width'){q('.wW').textContent=a.w;q('.wM').textContent=a.maxi;}
+timer=setTimeout(step,delay());}
+function start(){var er=q('.wErr');er.textContent='';var root=parse(q('.wT').value);if(!root){er.textContent='Enter a level-order tree (up to 15 nodes, use null)';return;}
+clearTimeout(timer);layout(root);draw(root);q('.wQ').innerHTML='';qEl=[];plan(root);ai=0;q('.wM').textContent='0';q('.wW').textContent='–';q('.wPause').textContent='⏸ Pause';step();}
+q('.wRun').onclick=start;
+q('.wPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.wPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.wPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
   <h3>My code · Time O(n) · Space O(n)</h3>
 <pre><span class="t">int</span> <span class="f">widthOfBinaryTree</span>(<span class="t">TreeNode</span>* root) {
     <span class="t">int</span> maxi=<span class="n">0</span>;
