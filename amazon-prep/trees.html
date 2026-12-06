@@ -698,5 +698,41 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · T11</div>
+<div class="q">
+  <h2>103. Binary Tree Zigzag Level Order Traversal <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/">leetcode.com/problems/binary-tree-zigzag-level-order-traversal</a></div>
+  <p>Level order with direction alternating each level. [3,9,20,null,null,15,7] → [[3],[20,9],[15,7]].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Plain BFS; only the order you write each level flips.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> level vector of size `size`; put node at idx = i (left→right) or size−1−i (right→left). Always push left then right. Flip the flag after each level.</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">zigzagLevelOrder</span>(<span class="t">TreeNode</span>* root) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;ans;
+    <span class="k">if</span>(root==NULL)<span class="k">return</span> ans;
+    <span class="t">queue</span>&lt;<span class="t">TreeNode</span>*&gt;q; q.<span class="f">push</span>(root);
+    <span class="t">bool</span> leftToRight=<span class="k">true</span>;
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="t">int</span> size=q.<span class="f">size</span>();
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt;level(size);
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;size;i++){
+            <span class="t">TreeNode</span>* node=q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+            <span class="t">int</span> idx;
+            <span class="k">if</span>(leftToRight) idx=i;                  <span class="c">// from the front</span>
+            <span class="k">else</span> idx=size-<span class="n">1</span>-i;                      <span class="c">// from the back</span>
+            level[idx]=node-&gt;val;
+            <span class="k">if</span>(node-&gt;left) q.<span class="f">push</span>(node-&gt;left);
+            <span class="k">if</span>(node-&gt;right) q.<span class="f">push</span>(node-&gt;right);
+        }
+        ans.<span class="f">push_back</span>(level);
+        leftToRight=!leftToRight;                      <span class="c">// flip</span>
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">L→R [3] · R→L 9→idx1, 20→idx0 → [20, 9] · L→R [15, 7]</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
