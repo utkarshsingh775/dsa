@@ -184,7 +184,7 @@
 (function(){
 var R=document.getElementById('vl');function q(c){return R.querySelector(c);}
 var NS='http://www.w3.org/2000/svg',nodes=[],acts=[],ai=0,timer=null,P,Q;
-function delay(){return [0,1400,1000,700,450,260][+q('.lSp').value];}
+function delay(){return [0,3200,2200,1400,850,400][+q('.lSp').value];}
 function parse(str){var a=str.split(',').map(function(t){t=t.trim();return(t===''||t==='null')?null:Number(t);});
 if(a[0]===null||a.some(function(x){return x!==null&&isNaN(x);}))return null;
 nodes=[];var root={v:a[0],id:0};nodes.push(root);var qu=[root],i=1;
@@ -296,7 +296,7 @@ start();
 (function(){
 var R=document.getElementById('vw');function q(c){return R.querySelector(c);}
 var NS='http://www.w3.org/2000/svg',nodes=[],acts=[],ai=0,timer=null,qEl=[];
-function delay(){return [0,1400,1000,700,450,260][+q('.wSp').value];}
+function delay(){return [0,3200,2200,1400,850,400][+q('.wSp').value];}
 function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
 function parse(str){var a=str.split(',').map(function(t){t=t.trim();return(t===''||t==='null')?null:Number(t);});
 if(a[0]===null||a.some(function(x){return x!==null&&isNaN(x);}))return null;
