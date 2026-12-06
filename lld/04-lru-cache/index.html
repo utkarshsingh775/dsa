@@ -119,6 +119,17 @@
 
 <div class="say"><b>Say this when you finish:</b> "The map gives O(1) lookup and the doubly linked list gives O(1) reordering and eviction. The dummy nodes remove edge cases. The Cache interface means an LFU or TTL cache is a new class. get and put are synchronized for thread safety; at scale I'd use lock striping (split into segments, each with its own lock), or mention that Java's LinkedHashMap with accessOrder=true does this out of the box."</div>
 
+<h2>Why a map AND a doubly linked list?</h2>
+<div class="tt">Table: what each structure does for us</div>
+<table>
+<tr><th>Need</th><th>Who does it</th><th>Why the other one can't</th></tr>
+<tr><td style="font-family:inherit">Find key 1 in O(1)</td><td style="font-family:inherit"><b>Map</b>: key → node address</td><td style="font-family:inherit">A list would have to walk node by node, which is O(n)</td></tr>
+<tr><td style="font-family:inherit">Know who is least recently used</td><td style="font-family:inherit"><b>List order</b>: front = newest, back (tail→prev) = oldest</td><td style="font-family:inherit">A map has no order, so you'd scan every key to find the oldest</td></tr>
+<tr><td style="font-family:inherit">Move a node to the front in O(1)</td><td style="font-family:inherit"><b>Doubly</b> linked list: the node knows its prev and next</td><td style="font-family:inherit">In a singly linked list you can't unlink a node without first finding its prev, which is O(n)</td></tr>
+<tr><td style="font-family:inherit">Remove the evicted key from the map</td><td style="font-family:inherit"><b>node→key</b>: the node stores its own key</td><td style="font-family:inherit">tail→prev gives you a node, not a key. Without the key you can't call mp.erase()</td></tr>
+</table>
+<p class="note">In short: the map tells you <b>where</b> the node is, and the list tells you <b>who is oldest</b>. You need both to get O(1).</p>
+
 <!-- ======================= 3. TABLES ======================= -->
 <h2>3. Tables</h2>
 <p class="muted">An in-memory cache has no database tables. What you need to show the interviewer is how the list and the map change after each call.</p>
@@ -148,6 +159,22 @@
 
 <!-- ======================= 4. COMPLETE CODE ======================= -->
 <h2>4. Complete code</h2>
+<div class="tt" style="margin-top:4px">My solution: C++ (LeetCode 146, accepted)</div>
+<details open>
+<summary>LRUCache.cpp (my code as submitted, plus a main to run it)</summary>
+<pre class="java" id="cpp"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">put(1,1)   list [1=1]
+put(2,2)   list [2=2, 1=1]
+get(1)=1   list [1=1, 2=2]
+put(3,3)   list [3=3, 1=1]   (2 evicted)
+get(2)=-1  list [3=3, 1=1]
+put(4,4)   list [4=4, 3=3]   (1 evicted)
+get(1)=-1  list [4=4, 3=3]
+get(3)=3   list [3=3, 4=4]
+get(4)=4   list [4=4, 3=3]</pre>
+</details>
+<div class="tt">Java version (same logic)</div>
 <details>
 <summary>Show complete runnable code (LRUCacheDemo.java) with input and output</summary>
 <pre class="java" id="full"></pre>
@@ -235,6 +262,108 @@ class LRUCache implements Cache {
         node.next.prev = node.prev;
     }
 }</script>
+<script type="text/plain" id="src-cpp">#include <bits/stdc++.h>
+using namespace std;
+
+class node{
+    public:
+    int key,val;
+    node* prev;
+    node* next;
+    node(int k,int v){
+        key=k;
+        val=v;
+    }
+};
+
+class LRUCache {
+public:
+    unordered_map<int,node*>mp;
+    int cap;
+    node* head=new node(-1,-1);
+    node* tail=new node(-1,-1);
+    
+
+    LRUCache(int capacity) {
+        cap=capacity;
+        head->next=tail;
+        tail->prev=head;
+        
+    }
+    void addNode(node* newNode){
+        node* temp=head->next;
+        newNode->next=temp;
+        newNode->prev=head;
+        head->next=newNode;
+        temp->prev=newNode;
+
+    }
+    void deleteNode(node* delNode){
+        node* delprev=delNode->prev;
+        node* delnext=delNode->next;
+        delprev->next=delnext;
+        delnext->prev=delprev;
+
+    }
+
+    
+    int get(int k) {
+        //check if it exists in the map 
+        if(mp.find(k)!=mp.end()){
+            node* resNode=mp[k];    //1->>store the address as in the map
+            int res=resNode->val;
+            mp.erase(k);            //2->>erase from the map
+            deleteNode(resNode);    //3->>delete from the doubly linked list
+            addNode(resNode);       //4->>add the node after head 
+            mp[k]=head->next;        // 5->update in the map the new address after head->next 
+            return res;
+
+        }
+        return -1;
+        
+    }
+    
+    void put(int key, int value) {
+        if(mp.find(key)!=mp.end()){ // if it exists delete it formr the map
+            node* existingNode=mp[key];
+            mp.erase(key);
+            deleteNode(existingNode);
+        }
+        if(mp.size()==cap){ // if the size  is equal to the capacity erase the last node before the tail and also erase the coresponding node address to the given keuy value
+            mp.erase(tail->prev->key);
+            deleteNode(tail->prev);
+        }
+        addNode(new node(key,value)); // add after the head and also update in the map;
+        mp[key]=head->next;
+    }
+};
+
+// ---------- Demo: input + output (LeetCode 146 example) ----------
+string order(LRUCache& c){ // list from most recent to least recent
+    string s="[";
+    node* cur=c.head->next;
+    while(cur!=c.tail){
+        s+=to_string(cur->key)+"="+to_string(cur->val);
+        if(cur->next!=c.tail) s+=", ";
+        cur=cur->next;
+    }
+    return s+"]";
+}
+
+int main(){
+    LRUCache cache(2);
+    cache.put(1,1);   cout<<"put(1,1)   list "<<order(cache)<<"\n";
+    cache.put(2,2);   cout<<"put(2,2)   list "<<order(cache)<<"\n";
+    int a=cache.get(1); cout<<"get(1)="<<a<<"   list "<<order(cache)<<"\n";
+    cache.put(3,3);   cout<<"put(3,3)   list "<<order(cache)<<"   (2 evicted)\n";
+    a=cache.get(2);   cout<<"get(2)="<<a<<"  list "<<order(cache)<<"\n";
+    cache.put(4,4);   cout<<"put(4,4)   list "<<order(cache)<<"   (1 evicted)\n";
+    a=cache.get(1);   cout<<"get(1)="<<a<<"  list "<<order(cache)<<"\n";
+    a=cache.get(3);   cout<<"get(3)="<<a<<"   list "<<order(cache)<<"\n";
+    a=cache.get(4);   cout<<"get(4)="<<a<<"   list "<<order(cache)<<"\n";
+    return 0;
+}
+</script>
 <script type="text/plain" id="src-full">import java.util.*;
 
 // 1. Node of the doubly linked list
@@ -357,7 +486,7 @@ public class LRUCacheDemo {
 function hl(src) {
   var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
   var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
-  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays|Node|Cache|LRUCache|LRUCacheDemo|StringBuilder|Integer)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays|Node|Cache|LRUCache|LRUCacheDemo|StringBuilder|Integer|node|unordered_map|string|cout)\b/g;
   return src.split('\n').map(function(line) {
     var i = line.search(/\/\/|\/\*/), code = line, cm = '';
     if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
@@ -371,6 +500,7 @@ function hl(src) {
   }).join('\n');
 }
 document.getElementById('interview').innerHTML = hl(document.getElementById('src-interview').textContent);
+document.getElementById('cpp').innerHTML = hl(document.getElementById('src-cpp').textContent);
 document.getElementById('full').innerHTML = hl(document.getElementById('src-full').textContent);
 </script>
 </body>
