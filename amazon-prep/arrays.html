@@ -449,5 +449,45 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<!-- ===================== A10 ===================== -->
+<div class="day newq">Sun, 6 Dec 2026 · A10</div>
+
+<div class="q">
+  <h2>209. Minimum Size Subarray Sum <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Sliding window</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/minimum-size-subarray-sum/">leetcode.com/problems/minimum-size-subarray-sum</a></div>
+  <p>All positive. Shortest subarray with sum ≥ target (0 if none). target=7, [2,3,1,2,4,3] → 2 ([4,3]).</p>
+
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Grow right; while the sum is enough, record the length and shrink from the left.</b></p>
+    <p style="margin:6px 0 0">Works only because all numbers are positive: adding always raises the sum, removing always lowers it. Each element enters and leaves once → O(n).</p>
+  </div>
+
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">minSubArrayLen</span>(<span class="t">int</span> target, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+    <span class="t">int</span> left = <span class="n">0</span>, sum = <span class="n">0</span>, ans = INT_MAX;
+    <span class="k">for</span> (<span class="t">int</span> right = <span class="n">0</span>; right &lt; nums.<span class="f">size</span>(); right++) {
+        sum += nums[right];                     <span class="c">// grow</span>
+        <span class="k">while</span> (sum &gt;= target) {                 <span class="c">// valid → shrink</span>
+            ans = <span class="f">min</span>(ans, right - left + <span class="n">1</span>);
+            sum -= nums[left];
+            left++;
+        }
+    }
+    <span class="k">if</span> (ans == INT_MAX) <span class="k">return</span> <span class="n">0</span>;
+    <span class="k">return</span> ans;
+}</pre>
+
+  <h3>Dry run target=7, [2,3,1,2,4,3]</h3>
+  <p style="font-size:13px;font-family:monospace">[2,3,1,2]=8 → len 4 → [3,1,2]=6<br>[3,1,2,4]=10 → len 4 → [1,2,4]=7 → len 3 → [2,4]=6<br>[2,4,3]=9 → len 3 → [4,3]=7 → len <b>2</b> → [3]=3</p>
+
+  <h3>What if negatives?</h3>
+  <p style="font-size:13px">Window breaks: removing a negative <i>raises</i> the sum. [1,-5,3], target 3 → answer [3] = 1, but the window never shrinks to see it.<br>
+  • Sum <b>== k</b>, shortest → prefix sum + map storing the <b>latest</b> index (overwrite), min(ans, i − mp[sum−k]).<br>
+  • Sum <b>≥ k</b>, shortest → <b>862</b>: prefix sums + monotonic deque (increasing prefix). Front: while pre[j] − pre[front] ≥ k → record, pop. Back: while pre[back] ≥ pre[j] → pop. Push j. O(n). <i>Come back later.</i><br>
+  Interview line: "Window fails since shrinking can increase the sum; exact k → prefix + hashmap; at least k → prefix + monotonic deque."</p>
+
+  <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
