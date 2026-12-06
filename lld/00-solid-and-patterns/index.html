@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD #0 · SOLID + Design Patterns</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#fff; --text:#1f1e1c; --muted:#6b6963; --line:#e4e1d8;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FCEBEB; --purple:#534AB7; --purple-bg:#EEEDFE;
+    --code-bg:#1e1e24; --code-text:#e6e6e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17171a; --card:#202024; --text:#ecebe6; --muted:#a3a19a; --line:#34343a;
+      --blue:#B5D4F4; --blue-bg:#0C2F52; --green:#C0DD97; --green-bg:#203A0A;
+      --red:#F7C1C1; --red-bg:#4a1a1a; --purple:#CECBF6; --purple-bg:#2b2850; --code-bg:#111114;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 6px}
+  .muted{color:var(--muted)}
+  .summary{background:var(--purple-bg);border-left:4px solid var(--purple);padding:12px 16px;margin:18px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:14px}
+
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:680px){.flows{grid-template-columns:1fr}}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .flow h3{margin:0 0 12px}
+  .step{background:var(--blue-bg);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .q{background:var(--card);border:1.5px dashed var(--muted);border-radius:8px;padding:8px 12px;font-size:14px;text-align:center;font-weight:600}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1.3}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .branch .lbl{font-size:12px;text-align:center;color:var(--muted)}
+  .no{background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .done{background:var(--green-bg);color:var(--green);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center;font-weight:600}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+  .order ol{margin:6px 0;padding-left:22px}
+
+  .stephead{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .stephead h3{margin:0}
+  .why{font-size:14px;color:var(--muted);margin:2px 0 6px 40px}
+
+  pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font:13.5px/1.6 Consolas,Menlo,monospace;margin:8px 0}
+  .cm{color:#8fbf7f;font-style:italic}.st{color:#c3e88d}.ty{color:#82aaff}.nu{color:#f78c6c}
+  .outlbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  pre.out{background:#0d1117;color:#9fe1cb}
+  .kw{color:#c792ea}
+
+  .tt{font-size:15px;font-weight:600;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin:4px 0 6px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;font-family:Consolas,Menlo,monospace}
+  th{background:var(--purple-bg);color:var(--purple)}
+  .note{font-size:14px;color:var(--muted);margin:2px 0 12px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;font-weight:600}
+  .say{background:var(--green-bg);border-left:4px solid var(--green);padding:12px 16px;margin:18px 0}
+</style>
+<style>
+  .grid2c{display:grid;grid-template-columns:1fr;gap:4px}
+  @media (max-width:760px){.grid2c{grid-template-columns:1fr}}
+  .grid2c>div{min-width:0}
+  .grid2c pre{margin:4px 0;font-size:12.5px}
+  .lbl{font-size:12px;font-weight:600;margin-top:6px}
+  .lbl.bad{color:var(--red)} .lbl.good{color:var(--green)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0}
+  .card h3{margin:0 0 6px}
+  .badge{display:inline-block;width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;text-align:center;line-height:28px;margin-right:6px}
+  .kind{font-size:12px;font-weight:500;padding:2px 10px;border-radius:99px;background:var(--purple-bg);color:var(--purple);margin-left:6px}
+  .ours{font-size:14px;background:var(--green-bg);padding:8px 12px;border-radius:8px;margin:10px 0 0}
+  td a{color:var(--purple)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>SOLID + Design Patterns · LLD #0</h1>
+<p class="muted">Amazon SDE-1 prep · read this before the questions · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan</p>
+
+<div class="summary"><b>Why this page first:</b> every LLD question (Parking Lot, Locker, Vending Machine…) is the same few ideas: put what changes behind an interface (SOLID), and pick the matching pattern. Know these 5 principles + 10 patterns and the questions become fill-in-the-blanks.</div>
+
+<h2>1. SOLID principles</h2>
+<div class="tt">Table: SOLID in one line each</div>
+<table>
+<tr><th>Letter</th><th>Principle</th><th>Remember it as</th></tr>
+<tr><td style='font-family:inherit'>S</td><td style='font-family:inherit'>Single Responsibility</td><td style='font-family:inherit'>One class, one job</td></tr>
+<tr><td style='font-family:inherit'>O</td><td style='font-family:inherit'>Open / Closed</td><td style='font-family:inherit'>New rule = new class, not an edit</td></tr>
+<tr><td style='font-family:inherit'>L</td><td style='font-family:inherit'>Liskov Substitution</td><td style='font-family:inherit'>A child must not break where the parent works</td></tr>
+<tr><td style='font-family:inherit'>I</td><td style='font-family:inherit'>Interface Segregation</td><td style='font-family:inherit'>Small interfaces, no unused methods</td></tr>
+<tr><td style='font-family:inherit'>D</td><td style='font-family:inherit'>Dependency Inversion</td><td style='font-family:inherit'>Depend on interfaces, inject the concrete class</td></tr>
+</table>
+<div class="card">
+<h3><span class="badge">S</span> Single Responsibility</h3>
+<p>A class should have only <b>one reason to change</b>.</p>
+<div class="grid2c">
+<div><div class="lbl bad">Without it</div><pre class="java" data-src="s_bad"></pre></div>
+<div><div class="lbl good">With it</div><pre class="java" data-src="s_good"></pre></div>
+</div>
+<p class="ours"><b>In our questions:</b> <code>ParkingSpot</code> only knows if it's free; pricing lives in <code>PricingStrategy</code>, payment in <code>PaymentMethod</code>.</p>
+</div>
+<div class="card">
+<h3><span class="badge">O</span> Open / Closed</h3>
+<p>Open for <b>extension</b> (add a class), closed for <b>modification</b> (don't edit working code).</p>
+<div class="grid2c">
+<div><div class="lbl bad">Without it</div><pre class="java" data-src="o_bad"></pre></div>
+<div><div class="lbl good">With it</div><pre class="java" data-src="o_good"></pre></div>
+</div>
+<p class="ours"><b>In our questions:</b> New parking price rule, new file filter, new rate-limit algorithm: always a <b>new class</b>, never an edit to <code>ParkingLot</code> / <code>FileSearcher</code>.</p>
+</div>
+<div class="card">
+<h3><span class="badge">L</span> Liskov Substitution</h3>
+<p>A subclass must work <b>anywhere its parent is expected</b>, with no surprises.</p>
+<div class="grid2c">
+<div><div class="lbl bad">Without it</div><pre class="java" data-src="l_bad"></pre></div>
+<div><div class="lbl good">With it</div><pre class="java" data-src="l_good"></pre></div>
+</div>
+<p class="ours"><b>In our questions:</b> <code>unpark(ticket, payment)</code> works with any <code>PaymentMethod</code>: UPI, Cash or a failing one. None of them throw an "unsupported" error.</p>
+</div>
+<div class="card">
+<h3><span class="badge">I</span> Interface Segregation</h3>
+<p>Many <b>small</b> interfaces are better than one fat one; never force a class to implement methods it doesn't use.</p>
+<div class="grid2c">
+<div><div class="lbl bad">Without it</div><pre class="java" data-src="i_bad"></pre></div>
+<div><div class="lbl good">With it</div><pre class="java" data-src="i_good"></pre></div>
+</div>
+<p class="ours"><b>In our questions:</b> Parking Lot has three small interfaces (allocation, pricing, payment) instead of one <code>ParkingService</code> with everything.</p>
+</div>
+<div class="card">
+<h3><span class="badge">D</span> Dependency Inversion</h3>
+<p>Depend on <b>interfaces</b>, not concrete classes. Pass the concrete one in (constructor injection).</p>
+<div class="grid2c">
+<div><div class="lbl bad">Without it</div><pre class="java" data-src="d_bad"></pre></div>
+<div><div class="lbl good">With it</div><pre class="java" data-src="d_good"></pre></div>
+</div>
+<p class="ours"><b>In our questions:</b> <code>new ParkingLot(floors, new NearestFirstStrategy(), new HourlyPricing())</code> and <code>LockerService(…, NotificationService)</code>: swap or mock without touching the class.</p>
+</div>
+
+
+<h2>2. Design patterns (the 10 most used)</h2>
+<div class="tt">Table: the 10 most used patterns at a glance</div>
+<table>
+<tr><th>Pattern</th><th>Type</th><th>One line</th><th>Used in our LLD questions</th></tr>
+<tr><td style='font-family:inherit'><a href="#p1">Strategy</a></td><td style='font-family:inherit'>Behavioural</td><td style='font-family:inherit'>Many ways to do one thing, chosen at runtime.</td><td style='font-family:inherit'>Parking (allocation, pricing), Locker (assignment), Elevator (dispatch), Rate Limiter</td></tr>
+<tr><td style='font-family:inherit'><a href="#p2">State</a></td><td style='font-family:inherit'>Behavioural</td><td style='font-family:inherit'>An object behaves differently in each state; each state is a class and picks the next state.</td><td style='font-family:inherit'>Vending Machine</td></tr>
+<tr><td style='font-family:inherit'><a href="#p3">Observer</a></td><td style='font-family:inherit'>Behavioural</td><td style='font-family:inherit'>When one object changes, all its subscribers are notified.</td><td style='font-family:inherit'>Parking display board (extension), Locker SMS (could be)</td></tr>
+<tr><td style='font-family:inherit'><a href="#p4">Factory</a></td><td style='font-family:inherit'>Creational</td><td style='font-family:inherit'>One place decides which class to create from an input.</td><td style='font-family:inherit'>Creating PaymentMethod / Vehicle from a string</td></tr>
+<tr><td style='font-family:inherit'><a href="#p5">Singleton</a></td><td style='font-family:inherit'>Creational</td><td style='font-family:inherit'>Exactly one instance in the whole app.</td><td style='font-family:inherit'>ParkingLot / Controller (if asked)</td></tr>
+<tr><td style='font-family:inherit'><a href="#p6">Builder</a></td><td style='font-family:inherit'>Creational</td><td style='font-family:inherit'>Build an object with many optional fields step by step.</td><td style='font-family:inherit'>Show / Booking / Request objects</td></tr>
+<tr><td style='font-family:inherit'><a href="#p7">Decorator</a></td><td style='font-family:inherit'>Structural</td><td style='font-family:inherit'>Add behaviour by wrapping an object; wrappers can stack.</td><td style='font-family:inherit'>Pricing add-ons (extension)</td></tr>
+<tr><td style='font-family:inherit'><a href="#p8">Composite</a></td><td style='font-family:inherit'>Structural</td><td style='font-family:inherit'>Treat a single item and a group of items the same way (a tree).</td><td style='font-family:inherit'>File Search (File tree + AND/OR filters)</td></tr>
+<tr><td style='font-family:inherit'><a href="#p9">Adapter</a></td><td style='font-family:inherit'>Structural</td><td style='font-family:inherit'>Wrap an incompatible class so it fits the interface you expect.</td><td style='font-family:inherit'>Payment gateway integration</td></tr>
+<tr><td style='font-family:inherit'><a href="#p10">Chain of Responsibility</a></td><td style='font-family:inherit'>Behavioural</td><td style='font-family:inherit'>Pass a request down a chain of handlers; each does its part or passes it on.</td><td style='font-family:inherit'>ATM / API gateway filters</td></tr>
+</table>
+<div class="tt">Table: interview trigger → pattern</div>
+<table>
+<tr><th>If the interviewer says…</th><th>Think</th></tr>
+<tr><td style='font-family:inherit'>"different pricing / ways to pick / algorithms"</td><td style='font-family:inherit'>Strategy</td></tr>
+<tr><td style='font-family:inherit'>"it behaves differently when it's in X mode"</td><td style='font-family:inherit'>State</td></tr>
+<tr><td style='font-family:inherit'>"notify users / update the board when…"</td><td style='font-family:inherit'>Observer</td></tr>
+<tr><td style='font-family:inherit'>"create the right type of X from input"</td><td style='font-family:inherit'>Factory</td></tr>
+<tr><td style='font-family:inherit'>"only one instance of…"</td><td style='font-family:inherit'>Singleton (then say: or inject one instance)</td></tr>
+<tr><td style='font-family:inherit'>"lots of optional parameters"</td><td style='font-family:inherit'>Builder</td></tr>
+<tr><td style='font-family:inherit'>"add-ons that combine"</td><td style='font-family:inherit'>Decorator</td></tr>
+<tr><td style='font-family:inherit'>"folders inside folders" / "combine conditions with AND/OR"</td><td style='font-family:inherit'>Composite (+ Specification)</td></tr>
+<tr><td style='font-family:inherit'>"integrate this external API"</td><td style='font-family:inherit'>Adapter</td></tr>
+<tr><td style='font-family:inherit'>"pass through several checks/steps in order"</td><td style='font-family:inherit'>Chain of Responsibility</td></tr>
+</table>
+<div class="card" id="p1">
+<h3>1. Strategy <span class="kind">Behavioural</span></h3>
+<p><b>What:</b> Many ways to do one thing, chosen at runtime.<br><b>Use when:</b> You hear "different <b>ways/rules/algorithms</b> for X" (pricing, discount, routing, which elevator, rate-limit algorithm).</p>
+<pre class="java" data-src="strategy"></pre>
+<p class="ours"><b>In our questions:</b> Parking (allocation, pricing), Locker (assignment), Elevator (dispatch), Rate Limiter</p>
+</div>
+<div class="card" id="p2">
+<h3>2. State <span class="kind">Behavioural</span></h3>
+<p><b>What:</b> An object behaves differently in each state; each state is a class and picks the next state.<br><b>Use when:</b> Same button does different things depending on the "mode" (vending machine, ATM, order status, elevator maintenance).</p>
+<pre class="java" data-src="state"></pre>
+<p class="ours"><b>In our questions:</b> Vending Machine</p>
+</div>
+<div class="card" id="p3">
+<h3>3. Observer <span class="kind">Behavioural</span></h3>
+<p><b>What:</b> When one object changes, all its subscribers are notified.<br><b>Use when:</b> "Notify / alert / update the display when…" (back in stock, price drop, parking display board).</p>
+<pre class="java" data-src="observer"></pre>
+<p class="ours"><b>In our questions:</b> Parking display board (extension), Locker SMS (could be)</p>
+</div>
+<div class="card" id="p4">
+<h3>4. Factory <span class="kind">Creational</span></h3>
+<p><b>What:</b> One place decides which class to create from an input.<br><b>Use when:</b> You'd otherwise have <code>if type == … new X()</code> scattered around (payments, vehicles, notifications).</p>
+<pre class="java" data-src="factory"></pre>
+<p class="ours"><b>In our questions:</b> Creating PaymentMethod / Vehicle from a string</p>
+</div>
+<div class="card" id="p5">
+<h3>5. Singleton <span class="kind">Creational</span></h3>
+<p><b>What:</b> Exactly one instance in the whole app.<br><b>Use when:</b> Shared config, logger, cache manager. <b>Say:</b> "I prefer injecting one instance, because a Singleton is hard to test."</p>
+<pre class="java" data-src="singleton"></pre>
+<p class="ours"><b>In our questions:</b> ParkingLot / Controller (if asked)</p>
+</div>
+<div class="card" id="p6">
+<h3>6. Builder <span class="kind">Creational</span></h3>
+<p><b>What:</b> Build an object with many optional fields step by step.<br><b>Use when:</b> A constructor would need 6+ parameters, most of them optional (Pizza, HTTP request, Show with many settings).</p>
+<pre class="java" data-src="builder"></pre>
+<p class="ours"><b>In our questions:</b> Show / Booking / Request objects</p>
+</div>
+<div class="card" id="p7">
+<h3>7. Decorator <span class="kind">Structural</span></h3>
+<p><b>What:</b> Add behaviour by wrapping an object; wrappers can stack.<br><b>Use when:</b> Add-ons that combine freely (coffee + milk + sugar, base price + EV charge + weekend charge).</p>
+<pre class="java" data-src="decorator"></pre>
+<p class="ours"><b>In our questions:</b> Pricing add-ons (extension)</p>
+</div>
+<div class="card" id="p8">
+<h3>8. Composite <span class="kind">Structural</span></h3>
+<p><b>What:</b> Treat a single item and a group of items the same way (a tree).<br><b>Use when:</b> Anything nested: files/folders, menu/sub-menu, org chart, AND/OR filters.</p>
+<pre class="java" data-src="composite"></pre>
+<p class="ours"><b>In our questions:</b> File Search (File tree + AND/OR filters)</p>
+</div>
+<div class="card" id="p9">
+<h3>9. Adapter <span class="kind">Structural</span></h3>
+<p><b>What:</b> Wrap an incompatible class so it fits the interface you expect.<br><b>Use when:</b> Plugging in a third-party SDK or old system whose methods don't match yours (payment gateway, maps API).</p>
+<pre class="java" data-src="adapter"></pre>
+<p class="ours"><b>In our questions:</b> Payment gateway integration</p>
+</div>
+<div class="card" id="p10">
+<h3>10. Chain of Responsibility <span class="kind">Behavioural</span></h3>
+<p><b>What:</b> Pass a request down a chain of handlers; each does its part or passes it on.<br><b>Use when:</b> Step-by-step handling: ATM notes, request pipeline (auth → rate limit → validate), support escalation.</p>
+<pre class="java" data-src="chain"></pre>
+<p class="ours"><b>In our questions:</b> ATM / API gateway filters</p>
+</div>
+
+
+<h2>3. Run all pattern snippets</h2>
+<details>
+<summary>All the code on this page compiled together, with a main and its output</summary>
+<pre class="java" data-src="all"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">Strategy: 800.0
+State: RED -&gt; GREEN -&gt; YELLOW -&gt; RED
+Observer: Email: iPhone is back
+Push: iPhone is back
+Factory: UpiPay
+Singleton: same object = true
+Builder: built Pizza
+Decorator: Coffee + milk + sugar = 130
+Composite: total size = 8
+Adapter: charged = true
+Chain: 1800 -&gt;
+3 x 500
+1 x 200
+1 x 100</pre>
+</details>
+
+</div>
+
+<script type="text/plain" id="src-s_bad">// BAD: one class, three reasons to change (maths, printing, database)
+class Invoice {
+    double amount;
+    double total() { return amount * 1.18; }          // tax rule changes -> edit here
+    void print() { System.out.println(total()); }     // print format changes -> edit here
+    void saveToDb() { /* SQL */ }                     // DB changes -> edit here
+}</script>
+<script type="text/plain" id="src-s_good">// GOOD: each class has ONE job
+class Bill {
+    double amount;
+    double total() { return amount * 1.18; }
+}
+class BillPrinter {
+    void print(Bill b) { System.out.println(b.total()); }
+}
+class BillRepository {
+    void save(Bill b) { /* SQL */ }
+}</script>
+<script type="text/plain" id="src-o_bad">// BAD: every new vehicle type = edit this method (and maybe break old ones)
+class FeeCalculator {
+    double fee(String type, int hours) {
+        if (type.equals("BIKE")) return hours * 20;
+        else if (type.equals("CAR")) return hours * 50;
+        else return hours * 100;                       // TRUCK... next: EV? bus?
+    }
+}</script>
+<script type="text/plain" id="src-o_good">// GOOD: open for extension (new class), closed for modification (old code untouched)
+interface FeeRule { double fee(int hours); }
+class BikeFee implements FeeRule  { public double fee(int hours) { return hours * 20; } }
+class CarFee implements FeeRule   { public double fee(int hours) { return hours * 50; } }
+class EvCarFee implements FeeRule { public double fee(int hours) { return hours * 50 + 30; } }   // new rule = new class</script>
+<script type="text/plain" id="src-l_bad">// BAD: Penguin IS-A Bird, but breaks the promise "every bird can fly"
+class Bird {
+    void fly() { System.out.println("flying"); }
+}
+class Penguin extends Bird {
+    void fly() { throw new UnsupportedOperationException(); }   // caller using Bird crashes
+}</script>
+<script type="text/plain" id="src-l_good">// GOOD: only promise what every subclass can actually do
+interface Animal { void eat(); }
+interface Flyer extends Animal { void fly(); }
+class Sparrow implements Flyer {
+    public void eat() { }
+    public void fly() { System.out.println("flying"); }
+}
+class Emperor implements Animal {                       // penguin: eats, never asked to fly
+    public void eat() { }
+}</script>
+<script type="text/plain" id="src-i_bad">// BAD: fat interface, Robot is forced to implement eat()
+interface Worker {
+    void work();
+    void eat();
+}
+class Robot implements Worker {
+    public void work() { }
+    public void eat() { throw new UnsupportedOperationException(); }
+}</script>
+<script type="text/plain" id="src-i_good">// GOOD: small interfaces, each class picks what it needs
+interface Workable { void work(); }
+interface Eatable  { void eat(); }
+class Human implements Workable, Eatable {
+    public void work() { }
+    public void eat() { }
+}
+class Bot implements Workable {
+    public void work() { }
+}</script>
+<script type="text/plain" id="src-d_bad">// BAD: high-level class creates a concrete low-level class -> stuck with email forever
+class EmailSender {
+    void send(String msg) { }
+}
+class OrderAlerts {
+    EmailSender sender = new EmailSender();           // hard-wired
+    void orderPlaced() { sender.send("Order placed"); }
+}</script>
+<script type="text/plain" id="src-d_good">// GOOD: both depend on an interface; the concrete one is injected
+interface MessageSender { void send(String msg); }
+class SmsSender implements MessageSender { public void send(String msg) { } }
+class MailSender implements MessageSender { public void send(String msg) { } }
+
+class OrderNotifier {
+    MessageSender sender;
+    OrderNotifier(MessageSender sender) { this.sender = sender; }   // constructor injection
+    void orderPlaced() { sender.send("Order placed"); }
+}
+// new OrderNotifier(new SmsSender())  or  new OrderNotifier(mockSender) in tests</script>
+<script type="text/plain" id="src-strategy">// Swap an algorithm at runtime: one interface, many implementations
+interface DiscountStrategy { double apply(double price); }
+
+class NoDiscount implements DiscountStrategy {
+    public double apply(double price) { return price; }
+}
+class FestiveDiscount implements DiscountStrategy {
+    public double apply(double price) { return price * 0.8; }      // 20% off
+}
+
+class Checkout {
+    DiscountStrategy discount;                                      // injected
+    Checkout(DiscountStrategy discount) { this.discount = discount; }
+    double pay(double price) { return discount.apply(price); }     // 1000 -> 800 with Festive
+}</script>
+<script type="text/plain" id="src-state">// Behaviour depends on the current state; each state is a class and decides the next state
+interface LightState {
+    void next(TrafficLight light);
+    String color();
+}
+class RedState implements LightState {
+    public void next(TrafficLight light) { light.state = new GreenState(); }
+    public String color() { return "RED"; }
+}
+class GreenState implements LightState {
+    public void next(TrafficLight light) { light.state = new YellowState(); }
+    public String color() { return "GREEN"; }
+}
+class YellowState implements LightState {
+    public void next(TrafficLight light) { light.state = new RedState(); }
+    public String color() { return "YELLOW"; }
+}
+class TrafficLight {
+    LightState state = new RedState();
+    void change() { state.next(this); }                // no if-else on colour anywhere
+}</script>
+<script type="text/plain" id="src-observer">// One object changes -> everyone subscribed gets told automatically
+interface Subscriber { void update(String product); }
+
+class EmailAlert implements Subscriber {
+    public void update(String product) { System.out.println("Email: " + product + " is back"); }
+}
+class PushAlert implements Subscriber {
+    public void update(String product) { System.out.println("Push: " + product + " is back"); }
+}
+
+class BackInStock {
+    List<Subscriber> subscribers = new ArrayList<>();
+    void subscribe(Subscriber s)   { subscribers.add(s); }
+    void unsubscribe(Subscriber s) { subscribers.remove(s); }
+    void restocked(String product) {
+        for (Subscriber s : subscribers) {
+            s.update(product);                         // publisher doesn't know who they are
+        }
+    }
+}</script>
+<script type="text/plain" id="src-factory">// Creation logic in ONE place; callers ask by name, get an interface back
+interface Payment { void pay(int amount); }
+class UpiPay implements Payment  { public void pay(int amount) { } }
+class CardPay implements Payment { public void pay(int amount) { } }
+class CashPay implements Payment { public void pay(int amount) { } }
+
+class PaymentFactory {
+    static Payment create(String type) {
+        if (type.equals("UPI")) return new UpiPay();
+        if (type.equals("CARD")) return new CardPay();
+        if (type.equals("CASH")) return new CashPay();
+        throw new IllegalArgumentException("Unknown payment " + type);
+    }
+}
+// Payment p = PaymentFactory.create("UPI");   caller never writes "new UpiPay()"</script>
+<script type="text/plain" id="src-singleton">// Exactly one instance for the whole app (config, logger, connection pool)
+class AppConfig {
+    private static volatile AppConfig instance;        // volatile: other threads see it fully built
+    private AppConfig() { }                            // private: nobody else can "new" it
+
+    static AppConfig getInstance() {
+        if (instance == null) {                        // 1st check: skip lock once created (fast)
+            synchronized (AppConfig.class) {
+                if (instance == null) {                // 2nd check: two threads waited on the lock
+                    instance = new AppConfig();
+                }
+            }
+        }
+        return instance;
+    }
+}</script>
+<script type="text/plain" id="src-builder">// Many optional fields -> readable step-by-step construction, object stays immutable
+class Pizza {
+    private final String size;
+    private final boolean cheese;
+    private final List<String> toppings;
+
+    private Pizza(PizzaBuilder b) {
+        this.size = b.size;
+        this.cheese = b.cheese;
+        this.toppings = b.toppings;
+    }
+
+    static class PizzaBuilder {
+        private String size = "MEDIUM";
+        private boolean cheese = false;
+        private List<String> toppings = new ArrayList<>();
+
+        PizzaBuilder size(String s)    { this.size = s; return this; }
+        PizzaBuilder cheese()          { this.cheese = true; return this; }
+        PizzaBuilder topping(String t) { this.toppings.add(t); return this; }
+        Pizza build()                  { return new Pizza(this); }
+    }
+}
+// Pizza p = new Pizza.PizzaBuilder().size("LARGE").cheese().topping("olive").build();</script>
+<script type="text/plain" id="src-decorator">// Add features by WRAPPING an object, instead of a subclass for every combination
+interface Coffee {
+    int cost();
+    String desc();
+}
+class PlainCoffee implements Coffee {
+    public int cost() { return 100; }
+    public String desc() { return "Coffee"; }
+}
+class WithMilk implements Coffee {
+    Coffee inner;
+    WithMilk(Coffee inner) { this.inner = inner; }
+    public int cost() { return inner.cost() + 20; }
+    public String desc() { return inner.desc() + " + milk"; }
+}
+class WithSugar implements Coffee {
+    Coffee inner;
+    WithSugar(Coffee inner) { this.inner = inner; }
+    public int cost() { return inner.cost() + 10; }
+    public String desc() { return inner.desc() + " + sugar"; }
+}
+// new WithSugar(new WithMilk(new PlainCoffee())) -> 130, "Coffee + milk + sugar"</script>
+<script type="text/plain" id="src-composite">// Treat one item and a group of items the same way (tree structures)
+interface Item { int size(); }
+
+class Doc implements Item {
+    int size;
+    Doc(int size) { this.size = size; }
+    public int size() { return size; }
+}
+class Dir implements Item {
+    List<Item> children = new ArrayList<>();           // can hold Docs AND Dirs
+    public int size() {
+        int total = 0;
+        for (Item child : children) {
+            total += child.size();                     // same call, file or folder
+        }
+        return total;
+    }
+}</script>
+<script type="text/plain" id="src-adapter">// Make a class with the wrong interface fit the one your code expects
+interface PaymentGateway { boolean charge(int rupees); }      // what OUR code uses
+
+class ThirdPartySdk {                                         // can't change this (external)
+    boolean makePayment(long paise, String currency) { return true; }
+}
+
+class SdkAdapter implements PaymentGateway {
+    ThirdPartySdk sdk = new ThirdPartySdk();
+    public boolean charge(int rupees) {
+        return sdk.makePayment(rupees * 100L, "INR");         // translate the call
+    }
+}</script>
+<script type="text/plain" id="src-chain">// Pass a request along a chain; each handler does its part and passes the rest on
+abstract class NoteHandler {
+    NoteHandler next;
+    int note;
+    NoteHandler(int note, NoteHandler next) { this.note = note; this.next = next; }
+
+    void dispense(int amount) {
+        int count = amount / note;
+        if (count > 0) {
+            System.out.println(count + " x " + note);
+        }
+        int left = amount % note;
+        if (left > 0 && next != null) {
+            next.dispense(left);                       // hand the rest to the next handler
+        }
+    }
+}
+class Note500 extends NoteHandler { Note500(NoteHandler n) { super(500, n); } }
+class Note200 extends NoteHandler { Note200(NoteHandler n) { super(200, n); } }
+class Note100 extends NoteHandler { Note100(NoteHandler n) { super(100, n); } }
+// new Note500(new Note200(new Note100(null))).dispense(1800) -> 3x500, 1x200, 1x100</script>
+<script type="text/plain" id="src-all">import java.util.*;
+
+// BAD: one class, three reasons to change (maths, printing, database)
+class Invoice {
+    double amount;
+    double total() { return amount * 1.18; }          // tax rule changes -> edit here
+    void print() { System.out.println(total()); }     // print format changes -> edit here
+    void saveToDb() { /* SQL */ }                     // DB changes -> edit here
+}
+
+// GOOD: each class has ONE job
+class Bill {
+    double amount;
+    double total() { return amount * 1.18; }
+}
+class BillPrinter {
+    void print(Bill b) { System.out.println(b.total()); }
+}
+class BillRepository {
+    void save(Bill b) { /* SQL */ }
+}
+
+// BAD: every new vehicle type = edit this method (and maybe break old ones)
+class FeeCalculator {
+    double fee(String type, int hours) {
+        if (type.equals("BIKE")) return hours * 20;
+        else if (type.equals("CAR")) return hours * 50;
+        else return hours * 100;                       // TRUCK... next: EV? bus?
+    }
+}
+
+// GOOD: open for extension (new class), closed for modification (old code untouched)
+interface FeeRule { double fee(int hours); }
+class BikeFee implements FeeRule  { public double fee(int hours) { return hours * 20; } }
+class CarFee implements FeeRule   { public double fee(int hours) { return hours * 50; } }
+class EvCarFee implements FeeRule { public double fee(int hours) { return hours * 50 + 30; } }   // new rule = new class
+
+// BAD: Penguin IS-A Bird, but breaks the promise "every bird can fly"
+class Bird {
+    void fly() { System.out.println("flying"); }
+}
+class Penguin extends Bird {
+    void fly() { throw new UnsupportedOperationException(); }   // caller using Bird crashes
+}
+
+// GOOD: only promise what every subclass can actually do
+interface Animal { void eat(); }
+interface Flyer extends Animal { void fly(); }
+class Sparrow implements Flyer {
+    public void eat() { }
+    public void fly() { System.out.println("flying"); }
+}
+class Emperor implements Animal {                       // penguin: eats, never asked to fly
+    public void eat() { }
+}
+
+// BAD: fat interface, Robot is forced to implement eat()
+interface Worker {
+    void work();
+    void eat();
+}
+class Robot implements Worker {
+    public void work() { }
+    public void eat() { throw new UnsupportedOperationException(); }
+}
+
+// GOOD: small interfaces, each class picks what it needs
+interface Workable { void work(); }
+interface Eatable  { void eat(); }
+class Human implements Workable, Eatable {
+    public void work() { }
+    public void eat() { }
+}
+class Bot implements Workable {
+    public void work() { }
+}
+
+// BAD: high-level class creates a concrete low-level class -> stuck with email forever
+class EmailSender {
+    void send(String msg) { }
+}
+class OrderAlerts {
+    EmailSender sender = new EmailSender();           // hard-wired
+    void orderPlaced() { sender.send("Order placed"); }
+}
+
+// GOOD: both depend on an interface; the concrete one is injected
+interface MessageSender { void send(String msg); }
+class SmsSender implements MessageSender { public void send(String msg) { } }
+class MailSender implements MessageSender { public void send(String msg) { } }
+
+class OrderNotifier {
+    MessageSender sender;
+    OrderNotifier(MessageSender sender) { this.sender = sender; }   // constructor injection
+    void orderPlaced() { sender.send("Order placed"); }
+}
+// new OrderNotifier(new SmsSender())  or  new OrderNotifier(mockSender) in tests
+
+// Swap an algorithm at runtime: one interface, many implementations
+interface DiscountStrategy { double apply(double price); }
+
+class NoDiscount implements DiscountStrategy {
+    public double apply(double price) { return price; }
+}
+class FestiveDiscount implements DiscountStrategy {
+    public double apply(double price) { return price * 0.8; }      // 20% off
+}
+
+class Checkout {
+    DiscountStrategy discount;                                      // injected
+    Checkout(DiscountStrategy discount) { this.discount = discount; }
+    double pay(double price) { return discount.apply(price); }     // 1000 -> 800 with Festive
+}
+
+// Behaviour depends on the current state; each state is a class and decides the next state
+interface LightState {
+    void next(TrafficLight light);
+    String color();
+}
+class RedState implements LightState {
+    public void next(TrafficLight light) { light.state = new GreenState(); }
+    public String color() { return "RED"; }
+}
+class GreenState implements LightState {
+    public void next(TrafficLight light) { light.state = new YellowState(); }
+    public String color() { return "GREEN"; }
+}
+class YellowState implements LightState {
+    public void next(TrafficLight light) { light.state = new RedState(); }
+    public String color() { return "YELLOW"; }
+}
+class TrafficLight {
+    LightState state = new RedState();
+    void change() { state.next(this); }                // no if-else on colour anywhere
+}
+
+// One object changes -> everyone subscribed gets told automatically
+interface Subscriber { void update(String product); }
+
+class EmailAlert implements Subscriber {
+    public void update(String product) { System.out.println("Email: " + product + " is back"); }
+}
+class PushAlert implements Subscriber {
+    public void update(String product) { System.out.println("Push: " + product + " is back"); }
+}
+
+class BackInStock {
+    List<Subscriber> subscribers = new ArrayList<>();
+    void subscribe(Subscriber s)   { subscribers.add(s); }
+    void unsubscribe(Subscriber s) { subscribers.remove(s); }
+    void restocked(String product) {
+        for (Subscriber s : subscribers) {
+            s.update(product);                         // publisher doesn't know who they are
+        }
+    }
+}
+
+// Creation logic in ONE place; callers ask by name, get an interface back
+interface Payment { void pay(int amount); }
+class UpiPay implements Payment  { public void pay(int amount) { } }
+class CardPay implements Payment { public void pay(int amount) { } }
+class CashPay implements Payment { public void pay(int amount) { } }
+
+class PaymentFactory {
+    static Payment create(String type) {
+        if (type.equals("UPI")) return new UpiPay();
+        if (type.equals("CARD")) return new CardPay();
+        if (type.equals("CASH")) return new CashPay();
+        throw new IllegalArgumentException("Unknown payment " + type);
+    }
+}
+// Payment p = PaymentFactory.create("UPI");   caller never writes "new UpiPay()"
+
+// Exactly one instance for the whole app (config, logger, connection pool)
+class AppConfig {
+    private static volatile AppConfig instance;        // volatile: other threads see it fully built
+    private AppConfig() { }                            // private: nobody else can "new" it
+
+    static AppConfig getInstance() {
+        if (instance == null) {                        // 1st check: skip lock once created (fast)
+            synchronized (AppConfig.class) {
+                if (instance == null) {                // 2nd check: two threads waited on the lock
+                    instance = new AppConfig();
+                }
+            }
+        }
+        return instance;
+    }
+}
+
+// Many optional fields -> readable step-by-step construction, object stays immutable
+class Pizza {
+    private final String size;
+    private final boolean cheese;
+    private final List<String> toppings;
+
+    private Pizza(PizzaBuilder b) {
+        this.size = b.size;
+        this.cheese = b.cheese;
+        this.toppings = b.toppings;
+    }
+
+    static class PizzaBuilder {
+        private String size = "MEDIUM";
+        private boolean cheese = false;
+        private List<String> toppings = new ArrayList<>();
+
+        PizzaBuilder size(String s)    { this.size = s; return this; }
+        PizzaBuilder cheese()          { this.cheese = true; return this; }
+        PizzaBuilder topping(String t) { this.toppings.add(t); return this; }
+        Pizza build()                  { return new Pizza(this); }
+    }
+}
+// Pizza p = new Pizza.PizzaBuilder().size("LARGE").cheese().topping("olive").build();
+
+// Add features by WRAPPING an object, instead of a subclass for every combination
+interface Coffee {
+    int cost();
+    String desc();
+}
+class PlainCoffee implements Coffee {
+    public int cost() { return 100; }
+    public String desc() { return "Coffee"; }
+}
+class WithMilk implements Coffee {
+    Coffee inner;
+    WithMilk(Coffee inner) { this.inner = inner; }
+    public int cost() { return inner.cost() + 20; }
+    public String desc() { return inner.desc() + " + milk"; }
+}
+class WithSugar implements Coffee {
+    Coffee inner;
+    WithSugar(Coffee inner) { this.inner = inner; }
+    public int cost() { return inner.cost() + 10; }
+    public String desc() { return inner.desc() + " + sugar"; }
+}
+// new WithSugar(new WithMilk(new PlainCoffee())) -> 130, "Coffee + milk + sugar"
+
+// Treat one item and a group of items the same way (tree structures)
+interface Item { int size(); }
+
+class Doc implements Item {
+    int size;
+    Doc(int size) { this.size = size; }
+    public int size() { return size; }
+}
+class Dir implements Item {
+    List<Item> children = new ArrayList<>();           // can hold Docs AND Dirs
+    public int size() {
+        int total = 0;
+        for (Item child : children) {
+            total += child.size();                     // same call, file or folder
+        }
+        return total;
+    }
+}
+
+// Make a class with the wrong interface fit the one your code expects
+interface PaymentGateway { boolean charge(int rupees); }      // what OUR code uses
+
+class ThirdPartySdk {                                         // can't change this (external)
+    boolean makePayment(long paise, String currency) { return true; }
+}
+
+class SdkAdapter implements PaymentGateway {
+    ThirdPartySdk sdk = new ThirdPartySdk();
+    public boolean charge(int rupees) {
+        return sdk.makePayment(rupees * 100L, "INR");         // translate the call
+    }
+}
+
+// Pass a request along a chain; each handler does its part and passes the rest on
+abstract class NoteHandler {
+    NoteHandler next;
+    int note;
+    NoteHandler(int note, NoteHandler next) { this.note = note; this.next = next; }
+
+    void dispense(int amount) {
+        int count = amount / note;
+        if (count > 0) {
+            System.out.println(count + " x " + note);
+        }
+        int left = amount % note;
+        if (left > 0 && next != null) {
+            next.dispense(left);                       // hand the rest to the next handler
+        }
+    }
+}
+class Note500 extends NoteHandler { Note500(NoteHandler n) { super(500, n); } }
+class Note200 extends NoteHandler { Note200(NoteHandler n) { super(200, n); } }
+class Note100 extends NoteHandler { Note100(NoteHandler n) { super(100, n); } }
+// new Note500(new Note200(new Note100(null))).dispense(1800) -> 3x500, 1x200, 1x100
+
+public class PatternsCheck {
+    public static void main(String[] args) {
+        System.out.println("Strategy: " + new Checkout(new FestiveDiscount()).pay(1000));
+        TrafficLight t = new TrafficLight();
+        String seq = t.state.color();
+        for (int i = 0; i < 3; i++) { t.change(); seq += " -> " + t.state.color(); }
+        System.out.println("State: " + seq);
+        BackInStock b = new BackInStock();
+        b.subscribe(new EmailAlert()); b.subscribe(new PushAlert());
+        System.out.print("Observer: "); b.restocked("iPhone");
+        System.out.println("Factory: " + PaymentFactory.create("UPI").getClass().getSimpleName());
+        System.out.println("Singleton: same object = " + (AppConfig.getInstance() == AppConfig.getInstance()));
+        Pizza p = new Pizza.PizzaBuilder().size("LARGE").cheese().topping("olive").build();
+        System.out.println("Builder: built " + p.getClass().getSimpleName());
+        Coffee c = new WithSugar(new WithMilk(new PlainCoffee()));
+        System.out.println("Decorator: " + c.desc() + " = " + c.cost());
+        Dir root = new Dir(); Dir sub = new Dir();
+        sub.children.add(new Doc(5)); root.children.add(sub); root.children.add(new Doc(3));
+        System.out.println("Composite: total size = " + root.size());
+        System.out.println("Adapter: charged = " + new SdkAdapter().charge(499));
+        System.out.println("Chain: 1800 ->");
+        new Note500(new Note200(new Note100(null))).dispense(1800);
+    }
+}
+</script>
+<script>
+function hl(src) {
+  var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays|Animal|AppConfig|BackInStock|BikeFee|Bill|BillPrinter|BillRepository|Bird|Bot|CarFee|CardPay|CashPay|Checkout|Coffee|Dir|DiscountStrategy|Doc|Eatable|EmailAlert|EmailSender|Emperor|EvCarFee|FeeCalculator|FeeRule|FestiveDiscount|Flyer|GreenState|Human|Invoice|Item|LightState|MailSender|MessageSender|NoDiscount|Note100|Note200|Note500|NoteHandler|OrderAlerts|OrderNotifier|PatternsCheck|Payment|PaymentFactory|PaymentGateway|Penguin|Pizza|PizzaBuilder|PlainCoffee|PushAlert|RedState|Robot|SdkAdapter|SmsSender|Sparrow|Subscriber|ThirdPartySdk|TrafficLight|UpiPay|WithMilk|WithSugar|Workable|Worker|YellowState|and|back|can|creates|fit|for|has|picks|with)\b/g;
+  return src.split('\n').map(function(line) {
+    var i = line.search(/\/\/|\/\*/), code = line, cm = '';
+    if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
+    var parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    var h = parts.map(function(p, k) {
+      if (k % 2) return '<span class="st">' + esc(p) + '</span>';
+      return esc(p).replace(kw, '<span class="kw">$1</span>').replace(ty, '<span class="ty">$1</span>');
+    }).join('');
+    if (cm) h += '<span class="cm">' + esc(cm) + '</span>';
+    return h;
+  }).join('\n');
+}
+document.querySelectorAll('pre[data-src]').forEach(function(el) {
+  el.innerHTML = hl(document.getElementById('src-' + el.getAttribute('data-src')).textContent);
+});
+</script>
+</body>
+</html>
