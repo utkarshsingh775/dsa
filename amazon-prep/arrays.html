@@ -708,7 +708,7 @@ start();
   <div class="link"><a href="https://leetcode.com/problems/trapping-rain-water/">leetcode.com/problems/trapping-rain-water</a></div>
   <p>Walls of width 1; total trapped water. [0,1,0,2,1,0,1,3,2,1,2,1] → 6.</p>
   <div class="idea">💡 <b>Intuition (in my words)</b>
-    <p style="margin:6px 0 0"><b>Keep left and right. Work on the smaller side, because the smaller side decides how much water can be stored. If A[left] &lt;= A[right], work on the left: if A[left] &lt; maxleft, water is stored → add maxleft − A[left]; else update maxleft. Move left++. Otherwise do the same on the right with maxright and move right--.</b></p>
+    <p style="margin:6px 0 0"><b>Find the smaller side. On that side: if the bar is less than its max, water can be stored → add max − bar. Else update the max to the current bar. Then move: from the left go rightwards, from the right go leftwards.</b></p>
     <p style="margin:6px 0 0">Water on a bar = min(tallest left, tallest right) − its height. The smaller side's max is already the min, so it can be settled right away.</p>
   </div>
   <h3>My code · Time O(n) · Space O(1)</h3>
