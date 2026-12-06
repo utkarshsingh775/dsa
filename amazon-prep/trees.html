@@ -621,5 +621,46 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · T9</div>
+<div class="q">
+  <h2>2385. Amount of Time for Binary Tree to Be Infected <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/">leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected</a></div>
+  <p>Infection starts at value start and spreads each minute to left, right and parent. Minutes until the whole tree is infected. [1,5,3,null,4,10,6,9,2], start 3 → 4.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Exactly 863: parent map, then BFS from start. 863 stops at level k; here keep going until the queue is empty and count the levels that infected someone new.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> 1) BFS the tree: parent[child] = node, find the start node. 2) BFS from start with vis, push unvisited left, right, parent. 3) Level spread anyone → time++.</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">int</span> <span class="f">amountOfTime</span>(<span class="t">TreeNode</span>* root, <span class="t">int</span> start) {
+    <span class="t">unordered_map</span>&lt;<span class="t">TreeNode</span>*,<span class="t">TreeNode</span>*&gt;parent;
+    <span class="t">TreeNode</span>* src=NULL;
+    <span class="t">queue</span>&lt;<span class="t">TreeNode</span>*&gt;q;
+    q.<span class="f">push</span>(root);
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){                                  <span class="c">// 1. parents + find start</span>
+        <span class="t">TreeNode</span>* node=q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+        <span class="k">if</span>(node-&gt;val==start) src=node;
+        <span class="k">if</span>(node-&gt;left){ parent[node-&gt;left]=node; q.<span class="f">push</span>(node-&gt;left); }
+        <span class="k">if</span>(node-&gt;right){ parent[node-&gt;right]=node; q.<span class="f">push</span>(node-&gt;right); }
+    }
+    <span class="t">unordered_map</span>&lt;<span class="t">TreeNode</span>*,<span class="t">bool</span>&gt;vis;
+    q.<span class="f">push</span>(src); vis[src]=<span class="k">true</span>;
+    <span class="t">int</span> time=<span class="n">0</span>;
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){                                  <span class="c">// 2. BFS until all infected</span>
+        <span class="t">int</span> size=q.<span class="f">size</span>(); <span class="t">bool</span> spread=<span class="k">false</span>;
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;size;i++){
+            <span class="t">TreeNode</span>* node=q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+            <span class="k">if</span>(node-&gt;left &amp;&amp; !vis[node-&gt;left]){ vis[node-&gt;left]=<span class="k">true</span>; q.<span class="f">push</span>(node-&gt;left); spread=<span class="k">true</span>; }
+            <span class="k">if</span>(node-&gt;right &amp;&amp; !vis[node-&gt;right]){ vis[node-&gt;right]=<span class="k">true</span>; q.<span class="f">push</span>(node-&gt;right); spread=<span class="k">true</span>; }
+            <span class="k">if</span>(parent[node] &amp;&amp; !vis[parent[node]]){ vis[parent[node]]=<span class="k">true</span>; q.<span class="f">push</span>(parent[node]); spread=<span class="k">true</span>; }
+        }
+        <span class="k">if</span>(spread) time++;                                <span class="c">// 3. a minute passed</span>
+    }
+    <span class="k">return</span> time;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">[3] → 10, 6, 1 (1) → 5 (2) → 4 (3) → 9, 2 (4) → nothing new → 4</p>
+  <p style="font-size:13px"><b>863 vs 2385:</b> same parent map and BFS. 863 stops at level k and returns the queue; 2385 runs until empty and returns the levels that spread.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
