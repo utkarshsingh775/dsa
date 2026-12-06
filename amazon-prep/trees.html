@@ -734,5 +734,28 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · T12</div>
+<div class="q">
+  <h2>98. Validate Binary Search Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/validate-binary-search-tree/">leetcode.com/problems/validate-binary-search-tree</a></div>
+  <p>Everything in the left subtree &lt; node &lt; everything in the right subtree. Trap: [5,4,6,null,null,3,7] is false (3 sits in 5's right subtree).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Each node must stay inside a (min, max) range set by its ancestors; parent-vs-child alone is not enough.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> start (−∞, +∞). Going left: max = node val. Going right: min = node val. Outside the range → false. Use long long limits. Alt: inorder must be strictly increasing.</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(h)</h3>
+<pre><span class="t">bool</span> <span class="f">check</span>(<span class="t">TreeNode</span>* node,<span class="t">long long</span> mini,<span class="t">long long</span> maxi){
+    <span class="k">if</span>(node==NULL)<span class="k">return</span> <span class="k">true</span>;
+    <span class="k">if</span>(node-&gt;val&lt;=mini || node-&gt;val&gt;=maxi)<span class="k">return</span> <span class="k">false</span>;    <span class="c">// outside its range</span>
+    <span class="k">return</span> <span class="f">check</span>(node-&gt;left,mini,node-&gt;val)                  <span class="c">// left: I am the new max</span>
+        &amp;&amp; <span class="f">check</span>(node-&gt;right,node-&gt;val,maxi);                <span class="c">// right: I am the new min</span>
+}
+<span class="t">bool</span> <span class="f">isValidBST</span>(<span class="t">TreeNode</span>* root) {
+    <span class="k">return</span> <span class="f">check</span>(root,LLONG_MIN,LLONG_MAX);
+}</pre>
+  <p style="font-size:13px;font-family:monospace">5 (−∞,+∞) ✓ · 4 (−∞,5) ✓ · 6 (5,+∞) ✓ · 3 (5,6) ✗ → false</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
