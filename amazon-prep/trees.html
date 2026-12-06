@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Trees</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Tree Notes</div>
+<p style="font-size:14px"><b>Height pattern:</b> 104 returns 1 + max(L, R). 110 adds abs(L − R) &gt; 1 → −1. 543 adds ans = max(ans, L + R). 124 adds ans = max(ans, val + L + R) with L, R ≥ 0, returns val + max(L, R).</p>
+
+<div class="day newq">Sun, 6 Dec 2026 · T1</div>
+<div class="q">
+  <h2>104. Maximum Depth of Binary Tree <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/">leetcode.com/problems/maximum-depth-of-binary-tree/</a></div>
+  <p>Nodes on the longest root-to-leaf path. [3,9,20,null,null,15,7] → 3.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>My depth = 1 (me) + the deeper of my two children.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> null → 0; ask left, ask right; return 1 + max(left, right).</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(h)</h3>
+<pre><span class="t">int</span> maxDepth(<span class="t">TreeNode</span>* root) {
+    <span class="k">if</span> (root == NULL) <span class="k">return</span> 0;          <span <span class="k">class</span>="c">// empty → 0</span>
+    <span class="t">int</span> left = maxDepth(root-&gt;left);
+    <span class="t">int</span> right = maxDepth(root-&gt;right);
+    <span class="k">return</span> 1 + max(left, right);         <span <span class="k">class</span>="c">// me + deeper side</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace">9 → 1 · 15 → 1 · 7 → 1 · 20 → 2 · 3 → 3</p>
+  <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Sun, 6 Dec 2026 · T2</div>
+<div class="q">
+  <h2>110. Balanced Binary Tree <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/balanced-binary-tree/">leetcode.com/problems/balanced-binary-tree/</a></div>
+  <p>Balanced if at every node |left height − right height| ≤ 1.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Compute height like 104, but send −1 up as a signal once any node is unbalanced.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> child returned −1 → return −1; abs(left − right) &gt; 1 → return −1; else return 1 + max(left, right).</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(h)</h3>
+<pre><span class="t">bool</span> isBalanced(<span class="t">TreeNode</span>* root) {
+    <span class="k">return</span> height(root) != -1;
+}
+<span class="t">int</span> height(<span class="t">TreeNode</span>* root) {
+    <span class="k">if</span> (root == NULL) <span class="k">return</span> 0;
+    <span class="t">int</span> left = height(root-&gt;left);
+    <span class="k">if</span> (left == -1) <span class="k">return</span> -1;              <span <span class="k">class</span>="c">// left already unbalanced</span>
+    <span class="t">int</span> right = height(root-&gt;right);
+    <span class="k">if</span> (right == -1) <span class="k">return</span> -1;             <span <span class="k">class</span>="c">// right already unbalanced</span>
+    <span class="k">if</span> (abs(left - right) &gt; 1) <span class="k">return</span> -1;   <span <span class="k">class</span>="c">// I am unbalanced</span>
+    <span class="k">return</span> 1 + max(left, right);
+}</pre>
+  <p style="font-size:13px;font-family:monospace">1 → 2 → 3 (all left): at 1 left 2, right 0 → diff 2 → −1 → false</p>
+  <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Sun, 6 Dec 2026 · T3</div>
+<div class="q">
+  <h2>543. Diameter of Binary Tree <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/diameter-of-binary-tree/">leetcode.com/problems/diameter-of-binary-tree/</a></div>
+  <p>Longest path in edges between any two nodes (need not pass through root).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>The longest path bending at a node = left height + right height. Check it at every node, keep the max.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> compute height like 104; at each node maxi = max(maxi, lh + rh); return max(lh, rh) + 1 (parent can use only one side).</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(h)</h3>
+<pre><span class="t">int</span> height(<span class="t">TreeNode</span>* node, <span class="t">int</span> &amp;maxi) {
+    <span class="k">if</span> (node == NULL) <span class="k">return</span> 0;
+    <span class="t">int</span> lh = height(node-&gt;left, maxi);
+    <span class="t">int</span> rh = height(node-&gt;right, maxi);
+    maxi = max(maxi, lh + rh);           <span <span class="k">class</span>="c">// path bending at me</span>
+    <span class="k">return</span> max(lh, rh) + 1;              <span <span class="k">class</span>="c">// parent uses only one side</span>
+}
+<span class="t">int</span> diameterOfBinaryTree(<span class="t">TreeNode</span>* root) {
+    <span class="t">int</span> diameter = 0;
+    height(root, diameter);
+    <span class="k">return</span> diameter;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">[1,2,3,4,5]: at 2 → 1+1 = 2 · at 1 → 2+1 = 3 (4-2-1-3)</p>
+  <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Sun, 6 Dec 2026 · T4</div>
+<div class="q">
+  <h2>124. Binary Tree Maximum Path Sum <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/binary-tree-maximum-path-sum/">leetcode.com/problems/binary-tree-maximum-path-sum/</a></div>
+  <p>Largest sum of values along any path; values can be negative.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Diameter with values. Best path bending at a node = val + left gain + right gain; a negative side is ignored (take 0).</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> left = max(0, gain(left)), right = max(0, gain(right)); ans = max(ans, val + left + right); return val + max(left, right). Start ans at INT_MIN (all-negative tree).</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(h)</h3>
+<pre><span class="t">int</span> ans = INT_MIN;
+<span class="t">int</span> maxPathSum(<span class="t">TreeNode</span>* root) {
+    gain(root);
+    <span class="k">return</span> ans;
+}
+<span class="t">int</span> gain(<span class="t">TreeNode</span>* root) {
+    <span class="k">if</span> (root == NULL) <span class="k">return</span> 0;
+    <span class="t">int</span> left = max(0, gain(root-&gt;left));     <span <span class="k">class</span>="c">// negative side only hurts</span>
+    <span class="t">int</span> right = max(0, gain(root-&gt;right));
+    ans = max(ans, root-&gt;val + left + right); <span <span class="k">class</span>="c">// path bending at me</span>
+    <span class="k">return</span> root-&gt;val + max(left, right);      <span <span class="k">class</span>="c">// parent uses one side</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace">[-10,9,20,null,null,15,7]: at 20 → 15+20+7 = 42 ✅ · returns 35 · at −10 → −10+9+35 = 34 · ans 42</p>
+  <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+</body>
+</html>
