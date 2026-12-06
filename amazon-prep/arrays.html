@@ -539,7 +539,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <p>Max of every window of size k. [1,3,-1,-3,5,3,6,7], k=3 → [3,3,5,5,6,7].</p>
 
   <div class="idea">💡 <b>Intuition (in my words)</b>
-    <p style="margin:6px 0 0"><b>Deque of indices with values decreasing, so the front is always the max. Front out of the window → pop. No need to keep smaller elements once a greater one comes → pop back. Push i. Once the window size is met, the front is the answer.</b></p>
+    <p style="margin:6px 0 0"><b>The front of the queue always holds the biggest element of the current window. New element smaller → just add it at the back. New element bigger → pop from the back until the back is bigger, then add. Pop from the front only when the front index goes out of the window.</b></p>
+    <p style="margin:6px 0 0">Front pop = window moved past it. Back pop = a new bigger element came. Front = answer once the window is full.</p>
   </div>
 
   <h3>My code · Time O(n) · Space O(k)</h3>
@@ -560,8 +561,14 @@ auto [a, b] = pr;                               // unpack a pair</pre>
     <span class="k">return</span> result;
 }</pre>
 
-  <h3>Dry run (deque as index(value))</h3>
-  <p style="font-size:13px;font-family:monospace">i=2 → [1(3),2(-1)] → 3<br>i=3 → [1(3),2(-1),3(-3)] → 3<br>i=4 → 1 out; pop 3,2 → [4(5)] → 5<br>i=5 → [4(5),5(3)] → 5<br>i=6 → [6(6)] → 6<br>i=7 → [7(7)] → 7</p>
+  <h3>Window → queue → answer</h3>
+  <p style="font-size:13px;font-family:monospace;line-height:1.9">
+  [1 3 −1] −3 5 3 6 7 &nbsp;→&nbsp; | <s>1</s> | 3 | −1 | &nbsp;→&nbsp; <b>3</b><br>
+  1 [3 −1 −3] 5 3 6 7 &nbsp;→&nbsp; | 3 | −1 | −3 | &nbsp;→&nbsp; <b>3</b><br>
+  1 3 [−1 −3 5] 3 6 7 &nbsp;→&nbsp; | <s>3</s> | <s>−1</s> | <s>−3</s> | 5 | &nbsp;→&nbsp; <b>5</b><br>
+  1 3 −1 [−3 5 3] 6 7 &nbsp;→&nbsp; | 5 | 3 | &nbsp;→&nbsp; <b>5</b><br>
+  1 3 −1 −3 [5 3 6] 7 &nbsp;→&nbsp; | <s>5</s> | <s>3</s> | 6 | &nbsp;→&nbsp; <b>6</b><br>
+  1 3 −1 −3 5 [3 6 7] &nbsp;→&nbsp; | <s>6</s> | 7 | &nbsp;→&nbsp; <b>7</b></p>
 
   <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
 </div>
