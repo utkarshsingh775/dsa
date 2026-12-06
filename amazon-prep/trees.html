@@ -260,5 +260,47 @@ start();
   <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Sun, 6 Dec 2026 · T6</div>
+<div class="q">
+  <h2>662. Maximum Width of Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/maximum-width-of-binary-tree/">leetcode.com/problems/maximum-width-of-binary-tree</a></div>
+  <p>Width of a level = leftmost to rightmost, counting the empty spots in between. Return the max width.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Number the nodes like a heap (root 0, left 2i+1, right 2i+2), so missing nodes still use up their numbers. Width of a level = last − first + 1.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> BFS level by level with (node, pos). Shift each pos by the level's first pos (k = s − mini) so numbers don't overflow. first = k of i==0, last = k of i==size−1. maxi = max(maxi, last − first + 1).</p>
+  </div>
+  <h3>My code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">int</span> <span class="f">widthOfBinaryTree</span>(<span class="t">TreeNode</span>* root) {
+    <span class="t">int</span> maxi=<span class="n">0</span>;
+    <span class="k">if</span>(root==NULL)<span class="k">return</span> maxi;
+    <span class="t">TreeNode</span>*node;
+    <span class="t">int</span> first,last;
+    <span class="t">queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">TreeNode</span>*,<span class="t">long long int</span>&gt;&gt;q;
+    q.<span class="f">push</span>({root,<span class="n">0</span>});
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="t">int</span> size=q.<span class="f">size</span>();
+        <span class="t">int</span> mini=q.<span class="f">front</span>().second;              <span class="c">// first position of this level</span>
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;size;i++){
+            node=q.<span class="f">front</span>().first;
+            <span class="t">int</span> s=q.<span class="f">front</span>().second;
+            q.<span class="f">pop</span>();
+            <span class="t">long long int</span> k=s-mini;                  <span class="c">// shift → starts at 0, no overflow</span>
+            <span class="k">if</span>(i==<span class="n">0</span>)first=k;
+            <span class="k">if</span>(i==size-<span class="n">1</span>)last=k;
+            <span class="k">if</span>(node-&gt;left!=NULL)q.<span class="f">push</span>({node-&gt;left,<span class="n">2</span>*k+<span class="n">1</span>});
+            <span class="k">if</span>(node-&gt;right!=NULL)q.<span class="f">push</span>({node-&gt;right,<span class="n">2</span>*k+<span class="n">2</span>});
+        }
+        maxi=<span class="f">max</span>(maxi,last-first+<span class="n">1</span>);
+    }
+    <span class="k">return</span> maxi;
+}</pre>
+  <h3>Dry run · tree 1 → (3 → 8 left), (7 → 4 right)</h3>
+  <p style="font-size:13px;font-family:monospace;line-height:1.8">
+  level 0: 1(0) → width 1 · push 3(1), 7(2)<br>
+  level 1: mini 1 → 3: k 0, 7: k 1 → width 2 · push 8(2·0+1 = 1), 4(2·1+2 = 4)<br>
+  level 2: mini 1 → 8: k 0, 4: k 3 → width 3 − 0 + 1 = <b>4</b> (8 _ _ 4)</p>
+  <div class="rev">Revise: 7 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
