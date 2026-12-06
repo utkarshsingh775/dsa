@@ -9,7 +9,7 @@ One folder per question: `index.html` (flow → interview code → DB tables →
 | 03 | Amazon Locker | Strategy + OTP booking | Done | [notes](https://utkarshsingh775.github.io/dsa/lld/03-amazon-locker/) · [source](03-amazon-locker/index.html) | [AmazonLockerDemo.java](03-amazon-locker/AmazonLockerDemo.java) |
 | 04 | LRU Cache | HashMap + DLL | Done | [notes](https://utkarshsingh775.github.io/dsa/lld/04-lru-cache/) · [source](04-lru-cache/index.html) | [LRUCacheDemo.java](04-lru-cache/LRUCacheDemo.java) |
 | 05 | LFU Cache | 2 maps + freq lists | Done | [notes](https://utkarshsingh775.github.io/dsa/lld/05-lfu-cache/) · [source](05-lfu-cache/index.html) | [LFUCacheDemo.java](05-lfu-cache/LFUCacheDemo.java) |
-| 06 | Elevator | State | To do | | |
+| 06 | Elevator | Strategy + LOOK scheduling | Done | [notes](https://utkarshsingh775.github.io/dsa/lld/06-elevator/) · [source](06-elevator/index.html) | [ElevatorDemo.java](06-elevator/ElevatorDemo.java) |
 
 Run any question: `cd lld/01-parking-lot && javac *.java && java ParkingLotDemo`
 
