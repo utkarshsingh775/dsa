@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLD #5 · LFU Cache</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#fff; --text:#1f1e1c; --muted:#6b6963; --line:#e4e1d8;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FCEBEB; --purple:#534AB7; --purple-bg:#EEEDFE;
+    --code-bg:#1e1e24; --code-text:#e6e6e6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17171a; --card:#202024; --text:#ecebe6; --muted:#a3a19a; --line:#34343a;
+      --blue:#B5D4F4; --blue-bg:#0C2F52; --green:#C0DD97; --green-bg:#203A0A;
+      --red:#F7C1C1; --red-bg:#4a1a1a; --purple:#CECBF6; --purple-bg:#2b2850; --code-bg:#111114;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:26px 0 6px}
+  .muted{color:var(--muted)}
+  .summary{background:var(--purple-bg);border-left:4px solid var(--purple);padding:12px 16px;margin:18px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:14px}
+
+  .flows{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:680px){.flows{grid-template-columns:1fr}}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .flow h3{margin:0 0 12px}
+  .step{background:var(--blue-bg);color:var(--blue);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .q{background:var(--card);border:1.5px dashed var(--muted);border-radius:8px;padding:8px 12px;font-size:14px;text-align:center;font-weight:600}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1.3}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .branch .lbl{font-size:12px;text-align:center;color:var(--muted)}
+  .no{background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center}
+  .done{background:var(--green-bg);color:var(--green);border-radius:8px;padding:9px 12px;font-size:14px;text-align:center;font-weight:600}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+  .order ol{margin:6px 0;padding-left:22px}
+
+  .stephead{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .stephead h3{margin:0}
+  .why{font-size:14px;color:var(--muted);margin:2px 0 6px 40px}
+
+  pre{background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font:13.5px/1.6 Consolas,Menlo,monospace;margin:8px 0}
+  .cm{color:#8fbf7f;font-style:italic}.st{color:#c3e88d}.ty{color:#82aaff}.nu{color:#f78c6c}
+  .outlbl{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  pre.out{background:#0d1117;color:#9fe1cb}
+  .kw{color:#c792ea}
+
+  .tt{font-size:15px;font-weight:600;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin:4px 0 6px}
+  th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;font-family:Consolas,Menlo,monospace}
+  th{background:var(--purple-bg);color:var(--purple)}
+  .note{font-size:14px;color:var(--muted);margin:2px 0 12px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;font-weight:600}
+  .say{background:var(--green-bg);border-left:4px solid var(--green);padding:12px 16px;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>LFU Cache · LLD</h1>
+<p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan · Also asked as DSA: <a href="https://leetcode.com/problems/lfu-cache/">LeetCode 460. LFU Cache</a> (Hard)</p>
+
+<div class="summary"><b>The question:</b> "Design a cache with a fixed capacity. <code>get</code> and <code>put</code> must both be O(1). When the cache is full, remove the key used the <b>fewest times</b>. If there's a tie, remove the <b>least recently used</b> of them."<br><br>
+<b>In one line:</b> it's LRU with one list per frequency. <code>keyMap</code> finds a node, <code>freqMap[f]</code> is an LRU list of all keys used f times, and <code>minFreq</code> says which list to evict from. Every get or put of a key moves it from list f to list f+1.</div>
+
+<!-- ======================= 1. FLOW ======================= -->
+<h2>1. Flow</h2>
+<div class="flows">
+  <div class="flow">
+    <h3><code>get(key)</code></h3>
+    <div class="step">get(1)</div>
+    <div class="arrow">↓</div>
+    <div class="q">Key in keyMap?</div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">No</div><div class="no">Return -1</div></div>
+      <div><div class="lbl">Yes</div>
+        <div class="step">touch: remove from list[f]</div><div class="arrow">↓</div>
+        <div class="q">list[f] now empty AND f == minFreq?</div><div class="arrow">↓</div>
+        <div class="step">Yes → minFreq++</div><div class="arrow">↓</div>
+        <div class="step">freq++, add to front of list[f+1]</div><div class="arrow">↓</div>
+        <div class="done">Return value</div></div>
+    </div>
+  </div>
+  <div class="flow">
+    <h3><code>put(key, value)</code></h3>
+    <div class="step">put(4, 4)</div>
+    <div class="arrow">↓</div>
+    <div class="q">Key already in keyMap?</div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">Yes</div><div class="done">Update the value, touch (freq++)</div></div>
+      <div><div class="lbl">No</div><div class="q">Cache full?</div></div>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div><div class="lbl">Yes</div><div class="no">Evict the back of list[minFreq]<br><span style="font-size:12px">fewest uses, then oldest</span></div></div>
+      <div><div class="lbl">No</div><div class="step">Skip eviction</div></div>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="done">New node, freq 1 → front of list[1], minFreq = 1</div>
+  </div>
+</div>
+<p class="muted" style="font-size:14px">minFreq never needs a search. It only goes up by one, in <code>touch</code>, when the last node leaves the min list. It resets to 1 whenever a new key is added.</p>
+
+<!-- ======================= 2. INTERVIEW CODE ======================= -->
+<h2>2. Code to write in the interview</h2>
+<p class="muted">Write it top to bottom: Node (LRU node + freq) → DLL with size → LFUCache fields → <code>get()</code> → <code>put()</code> → <code>touch()</code>. If you already wrote LRU, reuse its list helpers. Time O(1) for both operations, space O(capacity).</p>
+<pre class="java" id="interview"></pre>
+
+<div class="say"><b>Say this when you finish:</b> "keyMap finds any node in O(1). freqMap groups nodes by how often they've been used, and each group is an LRU list, so ties go to the least recent. minFreq points to the group to evict from, and it only changes in two places: +1 when its list empties in touch, and reset to 1 on a new insert. Everything is O(1). Since both LRU and LFU implement Cache, the eviction policy can be swapped without changing callers."</div>
+
+<!-- ======================= 3. TABLES ======================= -->
+<h2>Why two maps + minFreq?</h2>
+<div class="tt">Table: what each piece does</div>
+<table>
+<tr><th>Need</th><th>Who does it</th><th>Without it</th></tr>
+<tr><td style="font-family:inherit">Find key in O(1)</td><td style="font-family:inherit"><b>keyMap</b>: key → node</td><td style="font-family:inherit">You'd walk every list</td></tr>
+<tr><td style="font-family:inherit">Find a key with the fewest uses</td><td style="font-family:inherit"><b>minFreq</b> + <b>freqMap</b>: freq → list</td><td style="font-family:inherit">You'd scan all keys for the smallest freq, O(n)</td></tr>
+<tr><td style="font-family:inherit">Break a tie (same freq)</td><td style="font-family:inherit">Each list is <b>LRU-ordered</b>, so its back is the oldest</td><td style="font-family:inherit">You couldn't tell which of the tied keys is older</td></tr>
+<tr><td style="font-family:inherit">Know when minFreq must move</td><td style="font-family:inherit"><b>DLL.size</b></td><td style="font-family:inherit">You couldn't tell that list[minFreq] became empty</td></tr>
+</table>
+
+<h2>3. Tables</h2>
+<p class="muted">An in-memory cache has no database tables. These show how the frequency lists change after each call.</p>
+
+<div class="tt">Table: cache state after each operation (capacity 2, LeetCode 460 example)</div>
+<table>
+<tr><th>Operation</th><th>Returns</th><th>Lists by freq (front → back)</th><th>minFreq</th><th>What happened</th></tr>
+<tr><td>put(1,1)</td><td>—</td><td>f1:[1]</td><td>1</td><td style='font-family:inherit'>New key, freq 1</td></tr>
+<tr><td>put(2,2)</td><td>—</td><td>f1:[2, 1]</td><td>1</td><td style='font-family:inherit'>New key goes to the front of f1</td></tr>
+<tr><td>get(1)</td><td>1</td><td>f1:[2] · f2:[1]</td><td>1</td><td style='font-family:inherit'>1 moves to f2; f1 still has 2, so minFreq stays 1</td></tr>
+<tr><td>put(3,3)</td><td>—</td><td>f1:[3] · f2:[1]</td><td>1</td><td style='font-family:inherit'>Full: the f1 list's back is 2, so evict 2. Add 3 to f1</td></tr>
+<tr><td>get(2)</td><td>-1</td><td>f1:[3] · f2:[1]</td><td>1</td><td style='font-family:inherit'>Miss</td></tr>
+<tr><td>get(3)</td><td>3</td><td>f2:[3, 1]</td><td>2</td><td style='font-family:inherit'>3 moves to f2, f1 is now empty, so minFreq becomes 2</td></tr>
+<tr><td>put(4,4)</td><td>—</td><td>f1:[4] · f2:[3]</td><td>1</td><td style='font-family:inherit'>Full: f2 has a tie (3, 1), so the back (1, least recent) goes. Add 4, minFreq = 1</td></tr>
+<tr><td>get(1)</td><td>-1</td><td>f1:[4] · f2:[3]</td><td>1</td><td style='font-family:inherit'>Miss</td></tr>
+<tr><td>get(3)</td><td>3</td><td>f1:[4] · f3:[3]</td><td>1</td><td style='font-family:inherit'>3 moves to f3</td></tr>
+<tr><td>get(4)</td><td>4</td><td>f2:[4] · f3:[3]</td><td>2</td><td style='font-family:inherit'>4 moves to f2, f1 is empty, so minFreq becomes 2</td></tr>
+</table>
+
+<div class="tt">Table: LRU vs LFU</div>
+<table>
+<tr><th></th><th>LRU</th><th>LFU</th></tr>
+<tr><td style="font-family:inherit">Evicts</td><td style="font-family:inherit">Used longest ago</td><td style="font-family:inherit">Used fewest times (tie → longest ago)</td></tr>
+<tr><td style="font-family:inherit">Structures</td><td style="font-family:inherit">1 map + 1 DLL</td><td style="font-family:inherit">2 maps + 1 DLL per freq + minFreq</td></tr>
+<tr><td style="font-family:inherit">Node fields</td><td style="font-family:inherit">key, value, prev, next</td><td style="font-family:inherit">+ freq</td></tr>
+<tr><td style="font-family:inherit">Good for</td><td style="font-family:inherit">Recent items get reused (browser, sessions)</td><td style="font-family:inherit">Some items stay popular for a long time (product catalogue)</td></tr>
+<tr><td style="font-family:inherit">Weak spot</td><td style="font-family:inherit">One big scan pushes out the hot keys</td><td style="font-family:inherit">Old popular keys stick around (fix: decay or age the counts)</td></tr>
+</table>
+
+<!-- ======================= 4. COMPLETE CODE ======================= -->
+<h2>4. Complete code</h2>
+<details>
+<summary>Show complete runnable code (LFUCacheDemo.java) with input and output</summary>
+<pre class="java" id="full"></pre>
+<div class="outlbl">Output (actual run)</div>
+<pre class="out">put(1,1)   f1:[1] minFreq=1
+put(2,2)   f1:[2,1] minFreq=1
+get(1) = 1   f1:[2] f2:[1] minFreq=1
+put(3,3)
+    evicted key 2 (freq 1)
+           f1:[3] f2:[1] minFreq=1
+get(2) = -1  f1:[3] f2:[1] minFreq=1
+get(3) = 3   f2:[3,1] minFreq=2
+put(4,4)
+    evicted key 1 (freq 2)
+           f1:[4] f2:[3] minFreq=1
+get(1) = -1  f1:[4] f2:[3] minFreq=1
+get(3) = 3   f1:[4] f3:[3] minFreq=1
+get(4) = 4   f2:[4] f3:[3] minFreq=2</pre>
+</details>
+
+</div>
+
+<script type="text/plain" id="src-interview">// 1. Node: same as LRU + a use counter
+class Node {
+    int key, value;
+    int freq = 1;               // new key starts at 1
+    Node prev, next;
+}
+
+// 2. DLL: one list per frequency (front = newest, back = oldest), same helpers as LRU
+class DLL {
+    Node head, tail;            // dummies
+    int size;                   // needed to know when a freq list becomes empty
+    void addFirst(Node n) { /* 4 pointers, size++ */ }
+    void remove(Node n)   { /* 2 pointers, size-- */ }
+    Node removeLast()     { Node last = tail.prev; remove(last); return last; }
+}
+
+// 3. LFUCache: two maps + minFreq
+class LFUCache implements Cache {
+    int capacity;
+    int minFreq = 0;                                   // smallest freq present -> who to evict
+    Map<Integer, Node> keyMap = new HashMap<>();        // key  -> node          (find in O(1))
+    Map<Integer, DLL>  freqMap = new HashMap<>();       // freq -> list of nodes (evict in O(1))
+
+    // 4. get: found -> bump its freq
+    public int get(int key) {
+        if (!keyMap.containsKey(key)) return -1;
+        Node node = keyMap.get(key);
+        touch(node);                                    // freq 1 -> 2
+        return node.value;
+    }
+
+    // 5. put: update, or evict (least freq, then least recent), then insert with freq 1
+    public void put(int key, int value) {
+        if (capacity == 0) return;
+        if (keyMap.containsKey(key)) {                  // existing -> update + bump freq
+            Node node = keyMap.get(key);
+            node.value = value;
+            touch(node);
+            return;
+        }
+        if (keyMap.size() == capacity) {               // full -> evict from the minFreq list
+            Node evicted = freqMap.get(minFreq).removeLast();   // tie on freq -> LRU (back) goes
+            keyMap.remove(evicted.key);
+        }
+        Node node = new Node(key, value);
+        keyMap.put(key, node);
+        freqMap.computeIfAbsent(1, f -> new DLL()).addFirst(node);
+        minFreq = 1;                                    // a new key always has the lowest freq
+    }
+
+    // 6. touch: move node from list[f] to front of list[f+1]
+    private void touch(Node node) {
+        DLL oldList = freqMap.get(node.freq);
+        oldList.remove(node);
+        if (node.freq == minFreq && oldList.size == 0) {
+            minFreq++;                                  // that was the last node with the min freq
+        }
+        node.freq++;
+        freqMap.computeIfAbsent(node.freq, f -> new DLL()).addFirst(node);
+    }
+}</script>
+<script type="text/plain" id="src-full">import java.util.*;
+
+// 1. Node: key, value and how many times it was used
+class Node {
+    int key;
+    int value;
+    int freq = 1;
+    Node prev;
+    Node next;
+
+    Node(int key, int value) {
+        this.key = key;
+        this.value = value;
+    }
+}
+
+// 2. DLL: one list per frequency, front = most recent, back = least recent
+class DLL {
+    Node head = new Node(0, 0);
+    Node tail = new Node(0, 0);
+    int size = 0;
+
+    DLL() {
+        head.next = tail;
+        tail.prev = head;
+    }
+
+    void addFirst(Node node) {
+        node.next = head.next;
+        node.prev = head;
+        head.next.prev = node;
+        head.next = node;
+        size++;
+    }
+
+    void remove(Node node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+        size--;
+    }
+
+    Node removeLast() {
+        Node last = tail.prev;
+        remove(last);
+        return last;
+    }
+}
+
+// 3. Cache interface
+interface Cache {
+    int get(int key);
+    void put(int key, int value);
+}
+
+// 4. LFUCache
+class LFUCache implements Cache {
+    private final int capacity;
+    private int minFreq = 0;
+    private final Map<Integer, Node> keyMap = new HashMap<>();  // key -> node
+    private final Map<Integer, DLL> freqMap = new HashMap<>();  // freq -> list of nodes with that freq
+
+    LFUCache(int capacity) {
+        this.capacity = capacity;
+    }
+
+    // 5. get
+    public synchronized int get(int key) {
+        if (!keyMap.containsKey(key)) {
+            return -1;
+        }
+        Node node = keyMap.get(key);
+        touch(node);
+        return node.value;
+    }
+
+    // 6. put
+    public synchronized void put(int key, int value) {
+        if (capacity == 0) {
+            return;
+        }
+        if (keyMap.containsKey(key)) {
+            Node node = keyMap.get(key);
+            node.value = value;
+            touch(node);
+            return;
+        }
+        if (keyMap.size() == capacity) {
+            DLL minList = freqMap.get(minFreq);
+            Node evicted = minList.removeLast();       // least freq, and LRU among them
+            keyMap.remove(evicted.key);
+            System.out.println("    evicted key " + evicted.key + " (freq " + evicted.freq + ")");
+        }
+        Node node = new Node(key, value);
+        keyMap.put(key, node);
+        freqMap.computeIfAbsent(1, f -> new DLL()).addFirst(node);
+        minFreq = 1;                                   // new key always has freq 1
+    }
+
+    // 7. touch: move node from freq list f to f+1
+    private void touch(Node node) {
+        DLL oldList = freqMap.get(node.freq);
+        oldList.remove(node);
+        if (node.freq == minFreq && oldList.size == 0) {
+            minFreq++;
+        }
+        node.freq++;
+        freqMap.computeIfAbsent(node.freq, f -> new DLL()).addFirst(node);
+    }
+
+    // for printing: key=value(freq) per frequency
+    String state() {
+        StringBuilder sb = new StringBuilder();
+        List<Integer> freqs = new ArrayList<>(freqMap.keySet());
+        Collections.sort(freqs);
+        for (int f : freqs) {
+            DLL list = freqMap.get(f);
+            if (list.size == 0) {
+                continue;
+            }
+            sb.append("f").append(f).append(":[");
+            Node cur = list.head.next;
+            while (cur != list.tail) {
+                sb.append(cur.key);
+                if (cur.next != list.tail) {
+                    sb.append(",");
+                }
+                cur = cur.next;
+            }
+            sb.append("] ");
+        }
+        return sb.append("minFreq=").append(minFreq).toString();
+    }
+}
+
+// Demo: input + output (LeetCode 460 example, capacity 2)
+public class LFUCacheDemo {
+    public static void main(String[] args) {
+        LFUCache cache = new LFUCache(2);
+
+        cache.put(1, 1);
+        System.out.println("put(1,1)   " + cache.state());
+        cache.put(2, 2);
+        System.out.println("put(2,2)   " + cache.state());
+        System.out.println("get(1) = " + cache.get(1) + "   " + cache.state());
+        System.out.println("put(3,3)");
+        cache.put(3, 3);
+        System.out.println("           " + cache.state());
+        System.out.println("get(2) = " + cache.get(2) + "  " + cache.state());
+        System.out.println("get(3) = " + cache.get(3) + "   " + cache.state());
+        System.out.println("put(4,4)");
+        cache.put(4, 4);
+        System.out.println("           " + cache.state());
+        System.out.println("get(1) = " + cache.get(1) + "  " + cache.state());
+        System.out.println("get(3) = " + cache.get(3) + "   " + cache.state());
+        System.out.println("get(4) = " + cache.get(4) + "   " + cache.state());
+    }
+}
+</script>
+<script>
+function hl(src) {
+  var esc = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var kw = /\b(import|class|interface|enum|implements|public|private|final|static|void|return|new|if|for|throw|try|catch|synchronized|null|this|long|double|int|boolean|true|false)\b/g;
+  var ty = /\b(String|List|Map|HashMap|ArrayList|Vehicle|VehicleType|SpotType|ParkingSpot|ParkingFloor|Ticket|SpotAllocationStrategy|NearestFirstStrategy|PricingStrategy|HourlyPricing|PaymentMethod|UpiPayment|FailingPayment|ParkingLot|ParkingLotDemo|System|RuntimeException|File|Filter|ExtensionFilter|MinSizeFilter|NameFilter|AndFilter|OrFilter|FileSearcher|FileSearchDemo|Arrays|Node|DLL|Cache|LFUCache|LFUCacheDemo|StringBuilder|Integer|Collections)\b/g;
+  return src.split('\n').map(function(line) {
+    var i = line.search(/\/\/|\/\*/), code = line, cm = '';
+    if (i >= 0) { code = line.slice(0, i); cm = line.slice(i); }
+    var parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    var h = parts.map(function(p, k) {
+      if (k % 2) return '<span class="st">' + esc(p) + '</span>';
+      return esc(p).replace(kw, '<span class="kw">$1</span>').replace(ty, '<span class="ty">$1</span>');
+    }).join('');
+    if (cm) h += '<span class="cm">' + esc(cm) + '</span>';
+    return h;
+  }).join('\n');
+}
+document.getElementById('interview').innerHTML = hl(document.getElementById('src-interview').textContent);
+document.getElementById('full').innerHTML = hl(document.getElementById('src-full').textContent);
+</script>
+</body>
+</html>
