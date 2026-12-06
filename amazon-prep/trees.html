@@ -662,5 +662,41 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · T10</div>
+<div class="q">
+  <h2>199. Binary Tree Right Side View <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/binary-tree-right-side-view/">leetcode.com/problems/binary-tree-right-side-view</a></div>
+  <p>Nodes visible from the right, top to bottom. [1,2,3,null,5,null,4] → [1,3,4] · [1,2] → [1,2].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>From the right you see the last node of each level.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> BFS level by level; when i == size − 1, push the node. DFS version: right first, push when ans.size() == depth. Left view: i == 0, or left first.</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">rightSideView</span>(<span class="t">TreeNode</span>* root) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt;ans;
+    <span class="k">if</span>(root==NULL)<span class="k">return</span> ans;
+    <span class="t">queue</span>&lt;<span class="t">TreeNode</span>*&gt;q; q.<span class="f">push</span>(root);
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="t">int</span> size=q.<span class="f">size</span>();
+        <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;size;i++){
+            <span class="t">TreeNode</span>* node=q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+            <span class="k">if</span>(i==size-<span class="n">1</span>) ans.<span class="f">push_back</span>(node-&gt;val);   <span class="c">// last of level = visible</span>
+            <span class="k">if</span>(node-&gt;left) q.<span class="f">push</span>(node-&gt;left);
+            <span class="k">if</span>(node-&gt;right) q.<span class="f">push</span>(node-&gt;right);
+        }
+    }
+    <span class="k">return</span> ans;
+}
+<span class="c">// DFS: right first, first node at each depth</span>
+<span class="k">void</span> <span class="f">dfs</span>(<span class="t">TreeNode</span>* node,<span class="t">int</span> depth,<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp;ans){
+    <span class="k">if</span>(node==NULL)<span class="k">return</span>;
+    <span class="k">if</span>(ans.<span class="f">size</span>()==depth) ans.<span class="f">push_back</span>(node-&gt;val);
+    <span class="f">dfs</span>(node-&gt;right,depth+<span class="n">1</span>,ans);
+    <span class="f">dfs</span>(node-&gt;left,depth+<span class="n">1</span>,ans);
+}</pre>
+  <p style="font-size:13px;font-family:monospace">[1] → 1 · [2, 3] → 3 · [5, 4] → 4 → [1, 3, 4]</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
