@@ -186,7 +186,7 @@
 </table></details>
 
 <h2 id="code">4. Interview code <span class="t">4 min</span></h2>
-<p class="muted">Written top-down: gateway first, then what it needs.</p>
+<p class="muted">Written top-down: gateway first, then what it needs. This is the full interview code; only <code>main</code> is left out.</p>
 <pre class="java" id="interview"></pre>
 <div class="stuck"><h3>Stuck on a line?</h3><details><summary><code>b[0] = Math.min(capacity, b[0] + (nowMs - b[1]) * refillPerMs)</code></summary><p>tokens = old tokens + time passed × refill speed, capped at the jar size.<br>e.g. 0.2 + 1100 ms × 0.001 = 1.3 → allowed, 0.3 left.</p></details><details><summary>The <code>while</code> loop in sliding window</summary><p>Removes times 1000 ms old or more from the front (oldest first).<br>e.g. at t=1000: [0, 400] → drop 0 → [400] → 1 &lt; 2 → allowed.</p></details><details><summary>Why <code>synchronized</code>? Why Redis?</summary><p>Two requests at once could both see "1 token" and both pass → lock it.<br>Many servers = many separate memories → keep the count in one shared Redis.</p></details></div>
 
@@ -229,9 +229,13 @@ Gateway: /login uses sliding window (2/sec), each user separate
 // TokenBucket / SlidingWindow -> classes that implement RateLimiter (two ways to count)
 // limiterPerApi   -> map: API name -> its limiter  ("/login" -> 2 requests per 1000 ms)
 
-// 1. ApiGateway: entry point
+// ApiGateway: entry point
 class ApiGateway {
     Map<String, RateLimiter> limiterPerApi = new HashMap<>();   // "/login" -> its limiter
+
+    void register(String api, RateLimiter limiter) {            // set the limit for an API
+        limiterPerApi.put(api, limiter);
+    }
 
     String handle(String api, String userId, long nowMs) {      // called for every request
         RateLimiter limiter = limiterPerApi.get(api);           // limit for this API
@@ -241,16 +245,21 @@ class ApiGateway {
     }
 }
 
-// 2. RateLimiter: the question handle() asks
+// RateLimiter: the question handle() asks
 interface RateLimiter {
     boolean allow(String userId, long nowMs);                   // true = let it through
 }
 
-// 3. TokenBucketLimiter: each user has a jar of tokens that refills over time
+// TokenBucketLimiter: each user has a jar of tokens that refills over time
 class TokenBucketLimiter implements RateLimiter {
     int capacity;                                               // jar size: 3
     double refillPerMs;                                         // 1 token/sec = 0.001 per ms
     Map<String, double[]> buckets = new HashMap<>();            // "u1" -> [tokens, lastRefillTime]
+
+    TokenBucketLimiter(int capacity, int refillPerSecond) {
+        this.capacity = capacity;
+        this.refillPerMs = refillPerSecond / 1000.0;
+    }
 
     public synchronized boolean allow(String userId, long nowMs) {
         // new user -> full jar
@@ -265,11 +274,16 @@ class TokenBucketLimiter implements RateLimiter {
     }
 }
 
-// 4. SlidingWindowLimiter: each user has a list of request times in the last window
+// SlidingWindowLimiter: each user has a list of request times in the last window
 class SlidingWindowLimiter implements RateLimiter {
     int maxRequests;                                            // 2
     long windowMs;                                              // 1000
     Map<String, Deque<Long>> logs = new HashMap<>();            // "u1" -> [400, 1000]
+
+    SlidingWindowLimiter(int maxRequests, long windowMs) {
+        this.maxRequests = maxRequests;
+        this.windowMs = windowMs;
+    }
 
     public synchronized boolean allow(String userId, long nowMs) {
         Deque<Long> q = logs.computeIfAbsent(userId, k -> new ArrayDeque<>());
