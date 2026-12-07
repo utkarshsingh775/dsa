@@ -568,5 +568,95 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · L9</div>
+<div class="q">
+  <h2>160. Intersection of Two Linked Lists <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/intersection-of-two-linked-lists/">leetcode.com/problems/intersection-of-two-linked-lists</a></div>
+  <p>Return the node where two lists join (same node, not same value), or NULL. A = 4→1→[8→4→5], B = 5→6→1→[8→4→5] → node 8.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>p walks A then B, q walks B then A. Both cover A + B in total, so the length difference cancels and they reach the joining node at the same step (or NULL together if there is none).</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> p = headA, q = headB. While p != q: p = (p == NULL) ? headB : p->next; q = (q == NULL) ? headA : q->next. Return p. Alt: count lengths, move the longer list ahead by the difference, then walk together.</p>
+  </div>
+<div class="vi" id="vi">
+<style>
+.vi{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vi svg{width:100%;height:auto;display:block}
+.vi .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vi button,.vi input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Simulation · 160</b>
+<label style="font-size:13px;color:#666;margin-left:auto">A only</label><input class="iA" value="4,1" style="width:80px">
+<label style="font-size:13px;color:#666">B only</label><input class="iB" value="5,6,1" style="width:80px">
+<label style="font-size:13px;color:#666">shared</label><input class="iC" value="8,4,5" style="width:80px">
+<button class="iRun">▶ Run</button><button class="iPause">⏸ Pause</button>
+<input class="iSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<svg class="iSvg" viewBox="0 0 680 250"></svg>
+<div class="msg iMsg"></div>
+<div style="font-size:15px">steps: p = <b class="iPs">0</b> · q = <b class="iQs">0</b> <span class="iErr" style="font-size:13px;color:#a32d2d;margin-left:10px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:6px">purple = list A only · teal = list B only · grey = shared tail · ↑p (purple tag) and ↑q (teal tag) · dashed arrow = jump to the other list's head after NULL · green = where they meet</div>
+<script>
+(function(){
+var R=document.getElementById('vi');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',A=[],B=[],C=[],acts=[],ai=0,timer=null,pos={};
+function delay(){return [0,3200,2200,1400,850,400][+q('.iSp').value];}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function seq(own,other){var s=[];own.forEach(function(v,i){s.push(own===A?'a'+i:'b'+i);});C.forEach(function(v,i){s.push('c'+i);});s.push('NULL');
+other.forEach(function(v,i){s.push(other===A?'a'+i:'b'+i);});C.forEach(function(v,i){s.push('c'+i);});s.push('NULL');return s;}
+function plan(){acts=[];var sp=seq(A,B),sq=seq(B,A),i=0,j=0;
+acts.push({p:sp[0],q:sq[0],i:0,j:0,m:'p starts at head of A, q at head of B.'});
+while(sp[i]!==sq[j]){var jp=sp[i]==='NULL',jq=sq[j]==='NULL';i++;j++;
+var m=(jp?'p hit NULL → jump to head of B. ':'p moves 1. ')+(jq?'q hit NULL → jump to head of A.':'q moves 1.');
+acts.push({p:sp[i],q:sq[j],i:i,j:j,jp:jp,jq:jq,m:m});if(i>40)break;}
+var meet=sp[i];acts.push({p:sp[i],q:sq[j],i:i,j:j,done:1,meet:meet,m:meet==='NULL'?'Both reached NULL together → no intersection.':'p == q → they meet at '+val(meet)+'. Both walked A + B = '+i+' steps, so they arrive together.'});}
+function val(id){if(id==='NULL')return 'NULL';var k=id[0],n=+id.slice(1);return k==='a'?A[n]:k==='b'?B[n]:C[n];}
+function layout(){pos={};var cx=Math.max(A.length,B.length)*70+90;
+A.forEach(function(v,i){pos['a'+i]=[cx-(A.length-i)*70,45];});B.forEach(function(v,i){pos['b'+i]=[cx-(B.length-i)*70,205];});
+C.forEach(function(v,i){pos['c'+i]=[cx+30+i*70,125];});var last=C.length?pos['c'+(C.length-1)]:[cx,125];pos['NULL']=[last[0]+70,125];}
+function draw(a){var s=q('.iSvg');s.innerHTML='';var df=el('defs',{});[['ia','#888'],['ij','#D85A30']].forEach(function(m){var mk=el('marker',{id:m[0],viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'});mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:m[1]}));df.appendChild(mk);});s.appendChild(df);
+function ln(f,t,col,dash){var p1=pos[f],p2=pos[t],dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L;
+var o={x1:p1[0]+ux*22,y1:p1[1]+uy*20,x2:p2[0]-ux*24,y2:p2[1]-uy*22,stroke:col||'#888','stroke-width':2,'marker-end':col==='#D85A30'?'url(#ij)':'url(#ia)'};if(dash)o['stroke-dasharray']='5 4';s.appendChild(el('line',o));}
+var first=C.length?'c0':'NULL';
+A.forEach(function(v,i){ln('a'+i,i<A.length-1?'a'+(i+1):first);});B.forEach(function(v,i){ln('b'+i,i<B.length-1?'b'+(i+1):first);});
+C.forEach(function(v,i){ln('c'+i,i<C.length-1?'c'+(i+1):'NULL');});
+if(a.jp&&A.length+B.length)ln('NULL',B.length?'b0':first,'#D85A30',1);if(a.jq&&A.length)ln('NULL','a0','#D85A30',1);
+Object.keys(pos).forEach(function(id){if(id==='NULL'){var t=el('text',{x:pos[id][0],y:pos[id][1]+5,'text-anchor':'middle','font-size':12,fill:'#999'});t.textContent='NULL';s.appendChild(t);return;}
+var k=id[0],f=k==='a'?'#EEEDFE':k==='b'?'#E1F5EE':'#F1EFE8',st=k==='a'?'#534AB7':k==='b'?'#0F6E56':'#888780';
+if(a.done&&a.meet===id){f='#C0DD97';st='#3B6D11';}
+s.appendChild(el('rect',{x:pos[id][0]-20,y:pos[id][1]-18,width:40,height:36,rx:8,fill:f,stroke:st,'stroke-width':2}));
+var t=el('text',{x:pos[id][0],y:pos[id][1]+6,'text-anchor':'middle','font-size':16,fill:'#2C2C2A'});t.textContent=val(id);s.appendChild(t);});
+function tag(id,txt,col,dy){var p=pos[id];var t=el('text',{x:p[0],y:p[1]+dy,'text-anchor':'middle','font-size':13,'font-weight':700,fill:col});t.textContent=txt;s.appendChild(t);}
+var same=a.p===a.q;tag(a.p,same?'↑p ↑q':'↑p','#534AB7',pos[a.p][1]<125?-24:34);if(!same)tag(a.q,'↑q','#0F6E56',pos[a.q][1]>125?34:(a.q==='NULL'?34:-24));
+if(same&&pos[a.p][1]===125&&a.p!=='NULL'){}
+q('.iPs').textContent=a.i;q('.iQs').textContent=a.j;}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];draw(a);q('.iMsg').textContent=a.m;timer=setTimeout(step,delay());}
+function parse(v){return v.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);}
+function start(){var er=q('.iErr');er.textContent='';var a=parse(q('.iA').value),b=parse(q('.iB').value),c=parse(q('.iC').value);
+if(a.length+b.length+c.length===0||a.length>4||b.length>4||c.length>4||[].concat(a,b,c).some(isNaN)||(a.length===0&&b.length===0)){er.textContent='Up to 4 numbers per part; A or B must have its own nodes';return;}
+clearTimeout(timer);A=a;B=b;C=c;layout();plan();ai=0;q('.iPause').textContent='⏸ Pause';step();}
+q('.iRun').onclick=start;
+q('.iPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.iPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.iPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>Code · Time O(n + m) · Space O(1)</h3>
+<pre><span class="t">ListNode</span> *<span class="f">getIntersectionNode</span>(<span class="t">ListNode</span> *headA, <span class="t">ListNode</span> *headB) {
+    <span class="t">ListNode</span>* p=headA;
+    <span class="t">ListNode</span>* q=headB;
+    <span class="k">while</span>(p!=q){
+        <span class="k">if</span>(p==NULL) p=headB;          <span class="c">// finished A → start B</span>
+        <span class="k">else</span> p=p-&gt;next;
+        <span class="k">if</span>(q==NULL) q=headA;          <span class="c">// finished B → start A</span>
+        <span class="k">else</span> q=q-&gt;next;
+    }
+    <span class="k">return</span> p;                        <span class="c">// meeting node, or NULL</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace">p: A-only 2 + shared 3 + NULL hop 1 + B-only 3 = 9 · q: B-only 3 + shared 3 + NULL hop 1 + A-only 2 = 9 → both land on 8 at step 9</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
