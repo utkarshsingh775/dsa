@@ -381,5 +381,97 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · L7</div>
+<div class="q">
+  <h2>21. Merge Two Sorted Lists <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/merge-two-sorted-lists/">leetcode.com/problems/merge-two-sorted-lists</a></div>
+  <p>Merge two sorted lists by relinking nodes. 1→2→4 + 1→3→4 → 1→1→2→3→4→4.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Compare the two heads; the smaller one goes next. A dummy node removes the special case for the first node.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> tail = &amp;dummy. While both have nodes: attach the smaller, move that list and tail. One runs out → attach the rest of the other. Return dummy.next.</p>
+  </div>
+<div class="vm" id="vm">
+<style>
+.vm{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vm svg{width:100%;height:auto;display:block}
+.vm .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vm button,.vm input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Simulation · 21</b>
+<label style="font-size:13px;color:#666;margin-left:auto">a</label><input class="mA" value="1,2,4" style="width:110px">
+<label style="font-size:13px;color:#666">b</label><input class="mB" value="1,3,4" style="width:110px">
+<button class="mRun">▶ Run</button><button class="mPause">⏸ Pause</button>
+<input class="mSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<svg class="mSvg" viewBox="0 0 680 260"></svg>
+<div class="msg mMsg"></div>
+<div style="font-size:12px;color:#888">blue ring = current head of a / b being compared · green = the smaller one, taken next · faded = already moved to the result · orange arrow = link just made from tail</div>
+<span class="mErr" style="font-size:13px;color:#a32d2d"></span>
+<script>
+(function(){
+var R=document.getElementById('vm');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',A=[],B=[],acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.mSp').value];}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function plan(){acts=[];var i=0,j=0,res=[];
+acts.push({i:i,j:j,res:[],m:'dummy node made, tail = dummy. Compare the heads of a and b.'});
+while(i<A.length&&j<B.length){
+if(A[i]<=B[j]){acts.push({i:i,j:j,res:res.slice(),pick:'a',m:'a '+A[i]+' ≤ b '+B[j]+' → take a('+A[i]+').'});res.push(['a',i]);i++;}
+else{acts.push({i:i,j:j,res:res.slice(),pick:'b',m:'a '+A[i]+' > b '+B[j]+' → take b('+B[j]+').'});res.push(['b',j]);j++;}
+acts.push({i:i,j:j,res:res.slice(),link:1,m:'tail->next = that node, tail moves forward.'});}
+if(i<A.length||j<B.length){var w=i<A.length?'a':'b';var rest=[];
+if(w==='a')while(i<A.length){rest.push(['a',i]);i++;}else while(j<B.length){rest.push(['b',j]);j++;}
+acts.push({i:i,j:j,res:res.slice(),m:(w==='a'?'b':'a')+' is empty → attach the rest of '+w+' in one go (already sorted).'});
+res=res.concat(rest);acts.push({i:i,j:j,res:res.slice(),link:1,m:'tail->next = rest of '+w+'.'});}
+acts.push({i:i,j:j,res:res.slice(),done:1,m:'Return dummy.next → '+res.map(function(r){return r[0]==='a'?A[r[1]]:B[r[1]];}).join(' → ')});}
+function draw(a){var s=q('.mSvg');s.innerHTML='';var df=el('defs',{});[['ma','#888'],['mh','#D85A30']].forEach(function(m){var mk=el('marker',{id:m[0],viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'});mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:m[1]}));df.appendChild(mk);});s.appendChild(df);
+var used={};a.res.forEach(function(r){used[r[0]+r[1]]=1;});
+function row(arr,y,tag,cur){var l=el('text',{x:10,y:y+5,'font-size':13,fill:'#666'});l.textContent=tag;s.appendChild(l);
+arr.forEach(function(v,k){var x=80+k*70;if(k<arr.length-1)s.appendChild(el('line',{x1:x+20,y1:y,x2:x+48,y2:y,stroke:used[tag+k]?'#ddd':'#888','stroke-width':2,'marker-end':'url(#ma)'}));
+var f='#F1EFE8',st='#888780',op=1;if(used[tag+k]){op=0.25;}
+if(!a.done&&k===cur&&!used[tag+k]){st='#185FA5';f='#E6F1FB';if(a.pick===tag){f='#C0DD97';st='#3B6D11';}}
+var g=el('g',{opacity:op});g.appendChild(el('rect',{x:x-20,y:y-18,width:40,height:36,rx:8,fill:f,stroke:st,'stroke-width':2}));
+var t=el('text',{x:x,y:y+6,'text-anchor':'middle','font-size':16,fill:'#2C2C2A'});t.textContent=v;g.appendChild(t);s.appendChild(g);});
+if(cur>=arr.length){var nt=el('text',{x:80+arr.length*70-30,y:y+5,'font-size':12,fill:'#aaa'});nt.textContent='(empty)';s.appendChild(nt);}}
+row(A,40,'a',a.i);row(B,220,'b',a.j);
+var ry=130,lab=el('text',{x:10,y:ry+5,'font-size':13,fill:'#666'});lab.textContent='result';s.appendChild(lab);
+s.appendChild(el('rect',{x:62,y:ry-18,width:44,height:36,rx:8,fill:'#fff',stroke:'#aaa','stroke-dasharray':'4 3'}));var dt=el('text',{x:84,y:ry+5,'text-anchor':'middle','font-size':11,fill:'#888'});dt.textContent='dummy';s.appendChild(dt);
+var px=84;a.res.forEach(function(r,k){var x=150+k*62,v=r[0]==='a'?A[r[1]]:B[r[1]],last=k===a.res.length-1;
+s.appendChild(el('line',{x1:px+22,y1:ry,x2:x-22,y2:ry,stroke:(last&&a.link)?'#D85A30':'#888','stroke-width':2,'marker-end':(last&&a.link)?'url(#mh)':'url(#ma)'}));
+var f=r[0]==='a'?'#EEEDFE':'#E1F5EE',st=r[0]==='a'?'#534AB7':'#0F6E56';
+s.appendChild(el('rect',{x:x-20,y:ry-18,width:40,height:36,rx:8,fill:f,stroke:st,'stroke-width':2}));var t=el('text',{x:x,y:ry+6,'text-anchor':'middle','font-size':16,fill:'#2C2C2A'});t.textContent=v;s.appendChild(t);
+var src=el('text',{x:x,y:ry+32,'text-anchor':'middle','font-size':10,fill:st});src.textContent='from '+r[0];s.appendChild(src);px=x;});
+var tx=a.res.length?150+(a.res.length-1)*62:84;var tt=el('text',{x:tx,y:ry-26,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#D85A30'});tt.textContent='↓ tail';s.appendChild(tt);}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];draw(a);q('.mMsg').textContent=a.m;timer=setTimeout(step,delay());}
+function parse(v){return v.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);}
+function start(){var er=q('.mErr');er.textContent='';var a=parse(q('.mA').value),b=parse(q('.mB').value);
+function ok(x){return x.length<=5&&!x.some(isNaN)&&x.every(function(v,i){return i===0||x[i-1]<=v;});}
+if(!ok(a)||!ok(b)||a.length+b.length===0){er.textContent='Enter two sorted lists, up to 5 numbers each';return;}
+clearTimeout(timer);A=a;B=b;plan();ai=0;q('.mPause').textContent='⏸ Pause';step();}
+q('.mRun').onclick=start;
+q('.mPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.mPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.mPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>Code · Time O(n + m) · Space O(1)</h3>
+<pre><span class="t">ListNode</span>* <span class="f">mergeTwoLists</span>(<span class="t">ListNode</span>* a, <span class="t">ListNode</span>* b) {
+    <span class="t">ListNode</span> dummy(<span class="n">0</span>);                  <span class="c">// fake head</span>
+    <span class="t">ListNode</span>* tail=&amp;dummy;
+    <span class="k">while</span>(a!=NULL &amp;&amp; b!=NULL){
+        <span class="k">if</span>(a-&gt;val&lt;=b-&gt;val){ tail-&gt;next=a; a=a-&gt;next; }   <span class="c">// smaller goes next</span>
+        <span class="k">else</span>{ tail-&gt;next=b; b=b-&gt;next; }
+        tail=tail-&gt;next;
+    }
+    <span class="k">if</span>(a!=NULL) tail-&gt;next=a;           <span class="c">// attach the rest</span>
+    <span class="k">else</span> tail-&gt;next=b;
+    <span class="k">return</span> dummy.next;
+}</pre>
+  <p style="font-size:13px">Used again in Flatten a Linked List (merge along bottom) and 23 Merge k Sorted Lists (min-heap).</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
