@@ -86,16 +86,16 @@
 </head>
 <body>
 <div class="wrap">
-<div class="planbar"><b>10 min:</b><a href="#story">Story 1</a><a href="#flow">Flow 2</a><a href="#skeleton">Big picture 1</a><a href="#code">Interview code 3</a><a href="#tables">Tables 2</a><a href="#say">Say it 1</a></div>
+<div class="planbar"><b>10 min:</b><a href="#story">Intuition 1</a><a href="#flow">Flow 2</a><a href="#tables">Tables 2</a><a href="#actions">Action items 2</a><a href="#code">Code 2</a><a href="#say">Say it 1</a></div>
 <h1>Rate Limiter · LLD</h1>
 <p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan</p>
 
 <div class="summary"><b>The question:</b> "Design a rate limiter. Each user may call an API only N times in a time window (for example 2 calls per second on /login). If they go over, reply 429 Too Many Requests. Different APIs can have different limits."<br><br>
 <b>In one line:</b> every request asks one yes/no question: <code>allow(user, now)</code>? The <b>gateway</b> asks it, and a <b>RateLimiter</b> answers it. Two ways to answer: <b>token bucket</b> (each user has a jar of tokens that slowly refills, each request takes one) or <b>sliding window</b> (remember each user's request times from the last second, allow if there are fewer than N).</div>
 
-<h2 id="story">1. The story <span class="t">1 min</span></h2>
+<h2 id="story">1. Intuition: what happens <span class="t">1 min</span></h2>
 <ol class="story"><li>User <code>u1</code> calls <code>/login</code>.</li><li>The request first hits the <b>ApiGateway</b> (front door). It needs only: which API + which user.</li><li>Gateway finds the limiter for <code>/login</code> and asks <code>allow("u1", now)</code>?</li><li>The limiter checks only u1's own jar (token bucket) or u1's last-second list (sliding window).</li><li>Yes → <b>200 OK</b>, request goes on. No → <b>429</b>, service never sees it.</li></ol>
-<!-- ======================= 1. FLOW ======================= -->
+<!-- ======================= 2. FLOW ======================= -->
 <h2 id="flow">2. Flow <span class="t">2 min</span></h2>
 <div class="flows">
 <div class="flow">
@@ -132,41 +132,24 @@
 </div>
 <p class="muted" style="font-size:14px">Nothing refills the jar in the background. When a request arrives, the code works out how many tokens <i>would</i> have dripped in since the last request and adds them. That is why there is no timer and no thread.</p>
 
-<!-- ======================= 2. INTERVIEW CODE ======================= -->
-<h2 id="skeleton">3. Big picture <span class="t">1 min</span></h2>
-<pre class="java" id="skel"></pre>
-<div class="callpath"><b>Call path:</b> <code>gateway.handle("/login", "u1")</code> → <code>limiterPerApi.get("/login")</code> → <code>limiter.allow("u1", now)</code> → <b>true</b>: "200 OK" · <b>false</b>: "429 Too Many Requests"</div>
-<script type="text/plain" id="src-skel">// 1. The yes/no question (interface)
-interface RateLimiter {
-    boolean allow(String userId, long nowMs);
-}
-
-// 2. Way 1 to answer it: a jar of tokens per user
-class TokenBucketLimiter implements RateLimiter { ... }
-
-// 3. Way 2 to answer it: list of the last 1 second's request times per user
-class SlidingWindowLimiter implements RateLimiter { ... }
-
-// 4. The front door: picks the limiter for the API and asks it
-class ApiGateway {
-    Map<String, RateLimiter> limiterPerApi;          // "/login" -> its limiter
-
-    String handle(String api, String userId, long nowMs) {
-        // limiter = limiterPerApi.get(api)
-        // limiter.allow(userId, nowMs): true -> "200 OK", false -> "429 Too Many Requests"
-    }
-}</script>
-<h2 id="code">4. Interview code <span class="t">3 min</span></h2>
-<p class="muted">Write it in this order: the interface (the yes/no question) → TokenBucketLimiter → SlidingWindowLimiter → ApiGateway. Short on time? Write token bucket fully and just describe sliding window in words.</p>
-<details class="codebox"><summary>Show code</summary>
-<pre class="java" id="interview"></pre>
-</details>
-<div class="stuck"><h3>Stuck on a line?</h3><details><summary><code>b[0] = Math.min(capacity, b[0] + (nowMs - b[1]) * refillPerMs)</code></summary><p>tokens = old tokens + time passed × refill speed, capped at the jar size.<br>e.g. 0.2 + 1100 ms × 0.001 = 1.3 → allowed, 0.3 left.</p></details><details><summary>The <code>while</code> loop in sliding window</summary><p>Removes times 1000 ms old or more from the front (oldest first).<br>e.g. at t=1000: [0, 400] → drop 0 → [400] → 1 &lt; 2 → allowed.</p></details><details><summary>Why <code>synchronized</code>? Why Redis?</summary><p>Two requests at once could both see "1 token" and both pass → lock it.<br>Many servers = many separate memories → keep the count in one shared Redis.</p></details></div>
-
 <!-- ======================= 3. TABLES ======================= -->
-<h2 id="tables">5. Tables <span class="t">2 min</span></h2>
-<p class="muted">The first two tables replay the demo one request at a time, so you can see the numbers move. Then: which algorithm to pick, and where the limits are stored.</p>
-<div class="tt">Table: token bucket trace (capacity 3, refill 1 token/sec, user u1)</div>
+<h2 id="tables">3. Tables: what we store <span class="t">2 min</span></h2>
+<p class="muted">Two things are stored: the rule for each API, and each user's current count.</p>
+<div class="tt">Table: rate_limit_rule (SQL: the limits for each API)</div>
+<table>
+<tr><th>api (PK)</th><th>algorithm</th><th>limit</th><th>window_ms</th><th>per</th></tr>
+<tr><td>/login</td><td>SLIDING_WINDOW</td><td>2</td><td>1000</td><td>USER</td></tr>
+<tr><td>/search</td><td>TOKEN_BUCKET</td><td>100</td><td>1000</td><td>USER</td></tr>
+<tr><td>/orders</td><td>TOKEN_BUCKET</td><td>1000</td><td>1000</td><td>API_KEY</td></tr>
+</table>
+<div class="tt">Table: limiter state per user (Redis, not SQL)</div>
+<table>
+<tr><th>Redis key</th><th>Value</th><th>Expires</th></tr>
+<tr><td><code>tb:/search:u1</code></td><td>tokens = 0.3, lastRefill = 1300</td><td>when idle long enough to be full again</td></tr>
+<tr><td><code>sw:/login:u1</code></td><td>times = [1000, 1450]</td><td>after 1 second</td></tr>
+</table>
+<p class="note">Rules change rarely, so they sit in SQL. The per-user counts change on every request, so they sit in Redis (fast, shared by all gateway servers).</p>
+<details class="codebox"><summary>Dry run: watch the numbers move (optional)</summary><div class="tt">Table: token bucket trace (capacity 3, refill 1 token/sec, user u1)</div>
 <table>
 <tr><th>Time</th><th>Tokens before</th><th>Refill since last</th><th>Result</th><th>Tokens after</th></tr>
 <tr><td>0 ms</td><td>3.0 (new)</td><td>0</td><td>ALLOWED</td><td>2.0</td></tr>
@@ -194,15 +177,41 @@ class ApiGateway {
 <tr><td style='font-family:inherit'>Sliding window log</td><td style='font-family:inherit'>N timestamps</td><td style='font-family:inherit'>No</td><td style='font-family:inherit'>Exact</td><td style='font-family:inherit'>Login / OTP, where exactness matters</td></tr>
 <tr><td style='font-family:inherit'>Fixed window counter</td><td style='font-family:inherit'>1 counter</td><td style='font-family:inherit'>Up to 2× at window edges</td><td style='font-family:inherit'>Rough</td><td style='font-family:inherit'>Simple dashboards</td></tr>
 <tr><td style='font-family:inherit'>Sliding window counter</td><td style='font-family:inherit'>2 counters</td><td style='font-family:inherit'>Smoothed</td><td style='font-family:inherit'>Close</td><td style='font-family:inherit'>High traffic, low memory</td></tr>
-</table>
-<div class="tt">Table: rate_limit_rule (database: config, read at startup)</div>
-<table>
-<tr><th>api (PK)</th><th>algorithm</th><th>limit</th><th>window_ms</th><th>per</th></tr>
-<tr><td>/login</td><td>SLIDING_WINDOW</td><td>2</td><td>1000</td><td>USER</td></tr>
-<tr><td>/search</td><td>TOKEN_BUCKET</td><td>100</td><td>1000</td><td>USER</td></tr>
-<tr><td>/orders</td><td>TOKEN_BUCKET</td><td>1000</td><td>1000</td><td>API_KEY</td></tr>
-</table>
-<p class="note">The counters/buckets themselves live in Redis, not a SQL table: key <code>rl:/login:u1</code> → tokens + timestamp, with a TTL, updated atomically with a Lua script so all gateway servers share one count.</p>
+</table></details>
+
+<!-- ======================= 4. ACTION ITEMS ======================= -->
+<h2 id="actions">4. Action items: what I build, in order <span class="t">2 min</span></h2>
+<ol class="story"><li>Make an <b>interface <code>RateLimiter</code></b> with one method <code>allow(user, now)</code> → true/false. This is the yes/no question.</li><li>Make <b><code>TokenBucketLimiter</code></b> that implements it: a map user → jar of tokens; refill by time passed, take 1 per request.</li><li>Make <b><code>SlidingWindowLimiter</code></b> that implements it: a map user → queue of request times; drop old ones, allow if fewer than N.</li><li>Make <b><code>ApiGateway</code></b>: it keeps a map API → limiter. Its <code>handle(api, user)</code> calls <code>limiter.allow()</code> and returns 200 or 429.</li><li>Pattern to name: <b>Strategy</b>. The gateway only knows the interface, so each API can use a different algorithm.</li></ol>
+<pre class="java" id="skel"></pre>
+<div class="callpath"><b>Who calls whom:</b> <code>gateway.handle("/login", "u1")</code> → <code>limiterPerApi.get("/login")</code> → <code>limiter.allow("u1", now)</code> → <b>true</b>: "200 OK" · <b>false</b>: "429 Too Many Requests"</div>
+<script type="text/plain" id="src-skel">// 1. The yes/no question (interface)
+interface RateLimiter {
+    boolean allow(String userId, long nowMs);
+}
+
+// 2. Way 1 to answer it: a jar of tokens per user
+class TokenBucketLimiter implements RateLimiter { ... }
+
+// 3. Way 2 to answer it: list of the last 1 second's request times per user
+class SlidingWindowLimiter implements RateLimiter { ... }
+
+// 4. The front door: picks the limiter for the API and asks it
+class ApiGateway {
+    Map<String, RateLimiter> limiterPerApi;          // "/login" -> its limiter
+
+    String handle(String api, String userId, long nowMs) {
+        // limiter = limiterPerApi.get(api)
+        // limiter.allow(userId, nowMs): true -> "200 OK", false -> "429 Too Many Requests"
+    }
+}</script>
+
+<!-- ======================= 5. CODE ======================= -->
+<h2 id="code">5. Interview code <span class="t">2 min</span></h2>
+<p class="muted">Write it in this order: the interface (the yes/no question) → TokenBucketLimiter → SlidingWindowLimiter → ApiGateway. Short on time? Write token bucket fully and just describe sliding window in words.</p>
+<details class="codebox"><summary>Show code</summary>
+<pre class="java" id="interview"></pre>
+</details>
+<div class="stuck"><h3>Stuck on a line?</h3><details><summary><code>b[0] = Math.min(capacity, b[0] + (nowMs - b[1]) * refillPerMs)</code></summary><p>tokens = old tokens + time passed × refill speed, capped at the jar size.<br>e.g. 0.2 + 1100 ms × 0.001 = 1.3 → allowed, 0.3 left.</p></details><details><summary>The <code>while</code> loop in sliding window</summary><p>Removes times 1000 ms old or more from the front (oldest first).<br>e.g. at t=1000: [0, 400] → drop 0 → [400] → 1 &lt; 2 → allowed.</p></details><details><summary>Why <code>synchronized</code>? Why Redis?</summary><p>Two requests at once could both see "1 token" and both pass → lock it.<br>Many servers = many separate memories → keep the count in one shared Redis.</p></details></div>
 
 <h2 id="say">6. Say it <span class="t">1 min</span></h2>
 <div class="say">"Gateway asks a RateLimiter interface, so each API can pick its algorithm (Strategy). Token bucket allows bursts and needs 2 numbers per user; sliding window is exact. Synchronized for threads, Redis when there are many servers."</div>
