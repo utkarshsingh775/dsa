@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Trie</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Trie Notes</div>
+<p style="font-size:14px"><b>Trie</b> = words stored letter by letter down a tree; shared prefixes share a path. Each node: <code>child[26]</code> + <code>isEnd</code>. Letter → index with <code>ch − 'a'</code>. Every operation is O(word length).</p>
+
+<div class="day newq">Mon, 7 Dec 2026 · TR1</div>
+<div class="q">
+  <h2>208. Implement Trie (Prefix Tree) <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/implement-trie-prefix-tree/">leetcode.com/problems/implement-trie-prefix-tree</a></div>
+  <p>insert(word), search(word) = exact word stored?, startsWith(prefix) = any word with this prefix? insert apple → search app false, startsWith app true → insert app → search app true.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Store words letter by letter down a tree. Each node has 26 child slots (a–z) and an isEnd flag meaning "a word ends here". Words with the same prefix share the same path.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Node: Node* child[26] (all NULL at first) and bool isEnd = false.</li><li>insert: start at root; for each letter, create the child if it is missing, then move into it; at the end mark isEnd = true.</li><li>search: walk letter by letter; a missing child → false; at the end return isEnd.</li><li>startsWith: walk the same way; if the whole prefix is found → true (no isEnd check).</li></ol>
+  </div>
+<div class="vt" id="vt">
+<style>
+.vt{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vt svg{width:100%;height:auto;display:block}
+.vt .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vt button,.vt input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+.vt .arr{display:flex;gap:2px;flex-wrap:wrap;margin-top:4px}
+.vt .arr div{width:22px;height:30px;border:1px solid #ccc;border-radius:4px;font:11px monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#999;background:#fff}
+.vt .arr div b{font-size:9px;color:#bbb;font-weight:400}
+.vt .arr .on{background:#EEEDFE;border-color:#534AB7;color:#26215C}
+.vt .arr .chk{outline:3px solid #185FA5}
+.vt .arr .new{background:#C0DD97;border-color:#3B6D11;color:#173404;outline:3px solid #3B6D11}
+.vt .arr .miss{outline:3px solid #A32D2D;background:#FCEBEB}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Simulation · Trie</b>
+<label style="font-size:13px;color:#666;margin-left:auto">ops</label><input class="tO" value="insert apple, search app, startsWith app, insert app, search app, insert bat, search bad" style="width:330px">
+<button class="tRun">▶ Run</button><button class="tPause">⏸ Pause</button>
+<input class="tSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<div style="font-size:15px;margin-bottom:4px">operation: <b class="tOp">–</b> &nbsp; result: <b class="tRes">–</b></div>
+<svg class="tSvg" viewBox="0 0 680 300"></svg>
+<div style="font-size:13px;color:#666;margin-top:6px">child[26] of the current node (<span class="tCur">root</span>) — a filled slot = child exists</div>
+<div class="arr tArr"></div>
+<div class="msg tMsg"></div>
+<div style="font-size:12px;color:#888">blue = node we are on · green = node just created · brown double ring = isEnd (a word ends here) · red = missing letter → false</div>
+<span class="tErr" style="font-size:13px;color:#a32d2d"></span>
+<script>
+(function(){
+var R=document.getElementById('vt');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',OPS=[],nodes=[],acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.tSp').value];}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function build(){nodes=[{id:0,ch:'',kids:{},par:-1,d:0}];OPS.forEach(function(o){if(o[0]!=='insert')return;var c=0;for(var i=0;i<o[1].length;i++){var ch=o[1][i];if(nodes[c].kids[ch]===undefined){var nid=nodes.length;nodes.push({id:nid,ch:ch,kids:{},par:c,d:nodes[c].d+1});nodes[c].kids[ch]=nid;}c=nodes[c].kids[ch];}});
+var leaf=0,md=0;(function f(id){var n=nodes[id];md=Math.max(md,n.d);var ks=Object.keys(n.kids).sort();if(!ks.length){n.x=leaf++;return;}ks.forEach(function(k){f(n.kids[k]);});n.x=(nodes[n.kids[ks[0]]].x+nodes[n.kids[ks[ks.length-1]]].x)/2;})(0);
+var W=680,dx=leaf>1?Math.min(110,(W-80)/(leaf-1)):0,off=(W-dx*(leaf-1))/2,dy=(300-50)/Math.max(md,1);nodes.forEach(function(n){n.px=off+n.x*dx;n.py=24+n.d*dy;});}
+function plan(){acts=[];var made={0:1},ends={};
+function snap(op,res,m,o){o=o||{};acts.push({op:op,res:res,m:m,made:JSON.parse(JSON.stringify(made)),ends:JSON.parse(JSON.stringify(ends)),cur:o.cur,hot:o.hot,miss:o.miss,chk:o.chk,neu:o.neu});}
+OPS.forEach(function(o){var op=o[0]+'("'+o[1]+'")',w=o[1],c=0;
+snap(op,'…','Start at root.',{cur:0});
+if(o[0]==='insert'){for(var i=0;i<w.length;i++){var ch=w[i],idx=ch.charCodeAt(0)-97,nx=nodes[c].kids[ch];
+if(!made[nx]){made[nx]=1;snap(op,'…',"'"+ch+"': idx = '"+ch+"' − 'a' = "+idx+". child["+idx+"] is NULL → child["+idx+"] = new Node() (26 NULL children, isEnd = false). Move into it.",{cur:c,chk:idx,neu:idx,hot:nx});}
+else snap(op,'…',"'"+ch+"': idx = "+idx+". child["+idx+"] already exists → just move into it (shared prefix).",{cur:c,chk:idx,hot:nx});
+c=nx;}
+ends[c]=1;snap(op,'done','Word finished → node->isEnd = true. "'+w+'" is stored.',{cur:c});}
+else{var ok=true;for(var i=0;i<w.length;i++){var ch=w[i],idx=ch.charCodeAt(0)-97,nx=nodes[c].kids[ch];
+if(nx===undefined||!made[nx]){snap(op,'false',"'"+ch+"': idx = "+idx+". child["+idx+"] is NULL → return false.",{cur:c,chk:idx,miss:idx});ok=false;break;}
+snap(op,'…',"'"+ch+"': child["+idx+"] exists → move.",{cur:c,chk:idx,hot:nx});c=nx;}
+if(ok){if(o[0]==='search'){var r=!!ends[c];snap(op,String(r),'All letters found. search checks isEnd → '+(r?'true: a word ends here.':'false: "'+w+'" is only a prefix of a stored word.'),{cur:c});}
+else snap(op,'true','All letters of the prefix found → startsWith returns true (no isEnd check).',{cur:c});}}});}
+function draw(a){var s=q('.tSvg');s.innerHTML='';
+nodes.forEach(function(n){if(n.par<0||!a.made[n.id])return;var p=nodes[n.par];var h=a.hot===n.id;s.appendChild(el('line',{x1:p.px,y1:p.py+14,x2:n.px,y2:n.py-14,stroke:h?'#185FA5':'#aaa','stroke-width':h?3:2}));
+});
+nodes.forEach(function(n){if(!a.made[n.id])return;var cur=a.cur===n.id,neu=a.hot===n.id&&a.neu!==undefined;
+var f=neu?'#C0DD97':cur?'#B5D4F4':'#F1EFE8',st=neu?'#3B6D11':cur?'#185FA5':'#888780';
+if(a.ends[n.id])s.appendChild(el('circle',{cx:n.px,cy:n.py,r:18,fill:'none',stroke:'#854F0B','stroke-width':2}));
+s.appendChild(el('circle',{cx:n.px,cy:n.py,r:14,fill:f,stroke:st,'stroke-width':2}));
+var t=el('text',{x:n.px,y:n.py+4,'text-anchor':'middle','font-size':12,fill:'#2C2C2A'});t.textContent=n.id===0?'root':n.ch;s.appendChild(t);});
+var cn=nodes[a.cur],box=q('.tArr');box.innerHTML='';
+for(var i=0;i<26;i++){var ch=String.fromCharCode(97+i),kid=cn.kids[ch],on=kid!==undefined&&a.made[kid]&&!(a.neu===i);var d=document.createElement('div');
+var cls=on?'on':'';if(a.chk===i)cls+=' chk';if(a.neu===i)cls='new';if(a.miss===i)cls='miss';d.className=cls;d.innerHTML=ch+'<b>'+i+'</b>';box.appendChild(d);}
+var path='';var c=a.cur;while(c>0){path=nodes[c].ch+path;c=nodes[c].par;}q('.tCur').textContent=path?'"'+path+'"':'root';
+q('.tOp').textContent=a.op;q('.tRes').textContent=a.res;}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];draw(a);q('.tMsg').textContent=a.m;timer=setTimeout(step,delay());}
+function start(){var er=q('.tErr');er.textContent='';var ok=true;
+var ops=q('.tO').value.split(',').map(function(t){return t.trim();}).filter(function(t){return t;}).map(function(t){var p=t.split(/\s+/);return [p[0],(p[1]||'').toLowerCase()];});
+ops.forEach(function(o){if(['insert','search','startsWith'].indexOf(o[0])<0||!/^[a-z]{1,8}$/.test(o[1]))ok=false;});
+if(!ok||!ops.length||ops.length>10){er.textContent='Use: insert word, search word, startsWith prefix (a–z, up to 8 letters, up to 10 ops)';return;}
+clearTimeout(timer);OPS=ops;build();if(nodes.length>30){er.textContent='Too many letters to draw — use fewer/shorter words';return;}plan();ai=0;q('.tPause').textContent='⏸ Pause';step();}
+q('.tRun').onclick=start;
+q('.tPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.tPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.tPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>Code · O(L) per operation · Space O(total letters × 26)</h3>
+<pre><span class="k">class</span> <span class="t">Trie</span> {
+    <span class="k">struct</span> <span class="t">Node</span> {
+        <span class="t">Node</span>* child[<span class="n">26</span>];
+        <span class="t">bool</span> isEnd;
+        <span class="t">Node</span>() {                                   <span class="c">// 1. a fresh node: no children, no word ends here</span>
+            <span class="k">for</span> (<span class="t">int</span> i = <span class="n">0</span>; i &lt; <span class="n">26</span>; i++) child[i] = NULL;
+            isEnd = <span class="k">false</span>;
+        }
+    };
+    <span class="t">Node</span>* root;
+<span class="k">public</span>:
+    <span class="t">Trie</span>() { root = <span class="k">new</span> <span class="t">Node</span>(); }
+
+    <span class="c">// 2. create missing letters, mark the end</span>
+    <span class="t">void</span> <span class="f">insert</span>(<span class="t">string</span> word) {
+        <span class="t">Node</span>* node = root;
+        <span class="k">for</span> (<span class="t">char</span> ch : word) {
+            <span class="t">int</span> idx = ch - <span class="n">'a'</span>;                         <span class="c">// 'a'→0 … 'z'→25</span>
+            <span class="k">if</span> (node-&gt;child[idx] == NULL) node-&gt;child[idx] = <span class="k">new</span> <span class="t">Node</span>();
+            node = node-&gt;child[idx];
+        }
+        node-&gt;isEnd = <span class="k">true</span>;
+    }
+
+    <span class="c">// 3. every letter must exist AND a word must end here</span>
+    <span class="t">bool</span> <span class="f">search</span>(<span class="t">string</span> word) {
+        <span class="t">Node</span>* node = root;
+        <span class="k">for</span> (<span class="t">char</span> ch : word) {
+            <span class="t">int</span> idx = ch - <span class="n">'a'</span>;
+            <span class="k">if</span> (node-&gt;child[idx] == NULL) <span class="k">return</span> <span class="k">false</span>;
+            node = node-&gt;child[idx];
+        }
+        <span class="k">return</span> node-&gt;isEnd;
+    }
+
+    <span class="c">// 4. every letter must exist (no end check)</span>
+    <span class="t">bool</span> <span class="f">startsWith</span>(<span class="t">string</span> prefix) {
+        <span class="t">Node</span>* node = root;
+        <span class="k">for</span> (<span class="t">char</span> ch : prefix) {
+            <span class="t">int</span> idx = ch - <span class="n">'a'</span>;
+            <span class="k">if</span> (node-&gt;child[idx] == NULL) <span class="k">return</span> <span class="k">false</span>;
+            node = node-&gt;child[idx];
+        }
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+};</pre>
+  <p style="font-size:13px;font-family:monospace">insert apple: a p p l e all new, e.isEnd · search app: a p p found, isEnd false → false · startsWith app → true · insert app: path exists, set 2nd p isEnd · search app → true</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+</body>
+</html>

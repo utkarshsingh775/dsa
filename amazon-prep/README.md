@@ -9,6 +9,7 @@ Revision notes for the Amazon SDE-1 loop, in the "LeetCode Daily" format: proble
 | [trees.html](trees.html) | Trees | 104, 110, 543, 124, 236, 662, Children Sum, 863, 2385, 199, 103, 98 |
 | [bsearch.html](bsearch.html) | Binary Search | 33, 153, Rotation count, 540, 162, 875, 1011, 410, 34 (+ lower/upper bound) |
 | [linkedlist.html](linkedlist.html) | Linked List | 206, 876, 141, 142 (+ loop length), 19, 234, 21, 2, 160, 25, Flatten, 138 |
+| [trie.html](trie.html) | Trie | 208 |
 | [dp.html](dp.html) | Dynamic Programming | 198, 213, 322, 62, 64, 55, 45, 416, 1143 (+ LCS family), 115, 72, 300 |
 
 Open the files locally in a browser, or via GitHub Pages. Each question starts on a new page when printed.
