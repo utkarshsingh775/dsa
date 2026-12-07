@@ -473,5 +473,100 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · L8</div>
+<div class="q">
+  <h2>2. Add Two Numbers <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/add-two-numbers/">leetcode.com/problems/add-two-numbers</a></div>
+  <p>Digits stored in reverse, one per node. 2→4→3 (342) + 5→6→4 (465) = 7→0→8 (807).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>The head is the ones place, so add column by column from the head like on paper, carrying over.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> dummy + tail, carry = 0. While l1 or l2 or carry: sum = carry + digits that exist; node = sum % 10; carry = sum / 10. Keep carry in the loop condition (99 + 1 = 100 needs an extra node).</p>
+  </div>
+<div class="va" id="va">
+<style>
+.va{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.va svg{width:100%;height:auto;display:block}
+.va .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.va button,.va input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Simulation · 2</b>
+<label style="font-size:13px;color:#666;margin-left:auto">l1</label><input class="aA" value="2,4,3" style="width:110px">
+<label style="font-size:13px;color:#666">l2</label><input class="aB" value="5,6,4" style="width:110px">
+<button class="aRun">▶ Run</button><button class="aPause">⏸ Pause</button>
+<input class="aSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<svg class="aSvg" viewBox="0 0 680 270"></svg>
+<div class="msg aMsg"></div>
+<div style="font-size:12px;color:#888">columns line up like paper addition (head = ones place) · blue = digits being added now · orange = carry · green = new result node · dashed = list already ended (counts as 0)</div>
+<span class="aErr" style="font-size:13px;color:#a32d2d"></span>
+<script>
+(function(){
+var R=document.getElementById('va');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',A=[],B=[],acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.aSp').value];}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function plan(){acts=[];var carry=0,res=[],k=0;
+acts.push({k:-1,carry:0,res:[],m:'dummy + tail, carry = 0. Head is the ones place, so add column by column from the left.'});
+while(k<A.length||k<B.length||carry){var a=k<A.length?A[k]:null,b=k<B.length?B[k]:null,sum=carry+(a||0)+(b||0);
+acts.push({k:k,carry:carry,res:res.slice(),m:'sum = carry '+carry+' + '+(a===null?'0 (l1 ended)':a)+' + '+(b===null?'0 (l2 ended)':b)+' = '+sum+'.'});
+var d=sum%10,c=Math.floor(sum/10);res.push(d);
+acts.push({k:k,carry:c,res:res.slice(),hot:1,m:'new node = sum % 10 = '+d+', carry = sum / 10 = '+c+'.'});carry=c;k++;}
+var num=function(x){return x.slice().reverse().join('')||'0';};
+acts.push({k:-1,carry:0,res:res.slice(),done:1,m:'Both lists empty and carry 0 → stop. '+num(A)+' + '+num(B)+' = '+num(res)+' → '+res.join(' → ')+'.'});}
+function draw(a){var s=q('.aSvg');s.innerHTML='';var n=Math.max(A.length,B.length)+1,W=680,gap=Math.min(90,(W-140)/Math.max(n,1));
+var df=el('defs',{});var mk=el('marker',{id:'am',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'});mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:'#888'}));df.appendChild(mk);s.appendChild(df);
+function X(k){return 110+k*gap;}
+function row(arr,y,tag,len){var l=el('text',{x:10,y:y+5,'font-size':13,fill:'#666'});l.textContent=tag;s.appendChild(l);
+for(var k=0;k<len;k++){var has=k<arr.length,x=X(k);
+if(has&&k<arr.length-1)s.appendChild(el('line',{x1:x+20,y1:y,x2:X(k+1)-22,y2:y,stroke:'#888','stroke-width':2,'marker-end':'url(#am)'}));
+var cur=k===a.k,f=has?'#F1EFE8':'#fff',st=has?'#888780':'#ccc';if(cur&&has){f='#B5D4F4';st='#185FA5';}
+var r=el('rect',{x:x-20,y:y-18,width:40,height:36,rx:8,fill:f,stroke:st,'stroke-width':2});if(!has)r.setAttribute('stroke-dasharray','4 3');s.appendChild(r);
+var t=el('text',{x:x,y:y+6,'text-anchor':'middle','font-size':16,fill:has?'#2C2C2A':'#bbb'});t.textContent=has?arr[k]:'0';s.appendChild(t);}}
+var len=Math.max(A.length,B.length,a.res.length);
+row(A,40,'l1',len);row(B,110,'l2',len);
+s.appendChild(el('line',{x1:60,y1:145,x2:X(len-1)+30,y2:145,stroke:'#444','stroke-width':1.5}));
+var l=el('text',{x:10,y:205,'font-size':13,fill:'#666'});l.textContent='result';s.appendChild(l);
+a.res.forEach(function(v,k){var x=X(k),y=200,hot=a.hot&&k===a.res.length-1;
+if(k<a.res.length-1)s.appendChild(el('line',{x1:x+20,y1:y,x2:X(k+1)-22,y2:y,stroke:'#888','stroke-width':2,'marker-end':'url(#am)'}));
+s.appendChild(el('rect',{x:x-20,y:y-18,width:40,height:36,rx:8,fill:hot?'#C0DD97':'#E1F5EE',stroke:hot?'#3B6D11':'#0F6E56','stroke-width':2}));
+var t=el('text',{x:x,y:y+6,'text-anchor':'middle','font-size':16,fill:'#2C2C2A'});t.textContent=v;s.appendChild(t);});
+if(a.k>=0){var cx=X(a.k+1),cg=el('g',{});cg.appendChild(el('rect',{x:cx-24,y:6,width:48,height:20,rx:6,fill:a.carry?'#FAC775':'#f3f2ee',stroke:a.carry?'#854F0B':'#ccc'}));
+var ct=el('text',{x:cx,y:20,'text-anchor':'middle','font-size':12,fill:'#412402'});ct.textContent='carry '+a.carry;cg.appendChild(ct);s.appendChild(cg);
+s.appendChild(el('rect',{x:X(a.k)-28,y:14,width:56,height:216,rx:10,fill:'none',stroke:'#185FA5','stroke-width':1.5,'stroke-dasharray':'5 4'}));}
+var pl=el('text',{x:40,y:80,'font-size':18,fill:'#888'});pl.textContent='+';s.appendChild(pl);}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];draw(a);q('.aMsg').textContent=a.m;timer=setTimeout(step,delay());}
+function parse(v){return v.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);}
+function start(){var er=q('.aErr');er.textContent='';var a=parse(q('.aA').value),b=parse(q('.aB').value);
+function ok(x){return x.length>=1&&x.length<=5&&x.every(function(v){return v>=0&&v<=9&&Math.floor(v)===v;});}
+if(!ok(a)||!ok(b)){er.textContent='Enter digits 0–9, 1 to 5 per list (ones place first)';return;}
+clearTimeout(timer);A=a;B=b;plan();ai=0;q('.aPause').textContent='⏸ Pause';step();}
+q('.aRun').onclick=start;
+q('.aPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.aPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.aPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>Code · Time O(max(n, m)) · Space O(max(n, m))</h3>
+<pre><span class="t">ListNode</span>* <span class="f">addTwoNumbers</span>(<span class="t">ListNode</span>* l1, <span class="t">ListNode</span>* l2) {
+    <span class="t">ListNode</span> dummy(<span class="n">0</span>);
+    <span class="t">ListNode</span>* tail=&amp;dummy;
+    <span class="t">int</span> carry=<span class="n">0</span>;
+    <span class="k">while</span>(l1!=NULL || l2!=NULL || carry!=<span class="n">0</span>){    <span class="c">// anything left</span>
+        <span class="t">int</span> sum=carry;
+        <span class="k">if</span>(l1!=NULL){ sum+=l1-&gt;val; l1=l1-&gt;next; }
+        <span class="k">if</span>(l2!=NULL){ sum+=l2-&gt;val; l2=l2-&gt;next; }
+        carry=sum/<span class="n">10</span>;                            <span class="c">// 1 if sum ≥ 10</span>
+        tail-&gt;next=<span class="k">new</span> <span class="t">ListNode</span>(sum%<span class="n">10</span>);        <span class="c">// digit to keep</span>
+        tail=tail-&gt;next;
+    }
+    <span class="k">return</span> dummy.next;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">2+5 = 7 (c0) · 4+6 = 10 → 0 (c1) · 3+4+1 = 8 → 7→0→8 · 99 + 1 → 0→0→1</p>
+  <p style="font-size:13px"><b>Follow-up 445</b> (normal order): reverse both, add, reverse the result — or use two stacks.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
