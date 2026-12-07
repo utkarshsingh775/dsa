@@ -81,5 +81,41 @@
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · B2</div>
+<div class="q">
+  <h2>153. Find Minimum in Rotated Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span> + Rotation Count</h2>
+  <div class="link"><a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/">leetcode.com/problems/find-minimum-in-rotated-sorted-array</a> · <a href="https://www.geeksforgeeks.org/find-rotation-count-rotated-sorted-array/">GFG rotation count</a></div>
+  <p>[4,5,6,7,0,1,2] → min 0 · rotated 4 times (index of the min).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>The min sits in the unsorted half. A sorted half's min is its first element: record it and search the other half. If the whole range is sorted, arr[low] is the min — stop.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> arr[low] &lt;= arr[high] → ans = min(ans, arr[low]), break. Left sorted → ans = min(ans, arr[low]), low = mid+1. Right sorted → ans = min(ans, arr[mid]), high = mid−1. <b>Rotation count</b> = index of the min: store the index whenever ans improves.</p>
+  </div>
+  <h3>My code · Time O(log n) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">findMin</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+    <span class="t">int</span> low=<span class="n">0</span>, high=arr.<span class="f">size</span>()-<span class="n">1</span>, ans=INT_MAX, mid;
+    <span class="k">while</span>(low&lt;=high){
+        mid=low+(high-low)/<span class="n">2</span>;
+        <span class="k">if</span>(arr[low]&lt;=arr[high]){          <span class="c">// whole range sorted → arr[low] is min</span>
+            ans=<span class="f">min</span>(ans,arr[low]);
+            <span class="k">break</span>;
+        }
+        <span class="k">if</span>(arr[low]&lt;=arr[mid]){           <span class="c">// left half sorted</span>
+            ans=<span class="f">min</span>(ans,arr[low]);
+            low=mid+<span class="n">1</span>;
+        }
+        <span class="k">else</span>{                             <span class="c">// right half sorted</span>
+            high=mid-<span class="n">1</span>;
+            ans=<span class="f">min</span>(ans,arr[mid]);
+        }
+    }
+    <span class="k">return</span> ans;
+}
+<span class="c">// Rotation count: same loop, but keep index</span>
+<span class="c">// if(arr[low] &lt; ans){ ans = arr[low]; index = low; }   /   if(arr[mid] &lt; ans){ ans = arr[mid]; index = mid; }</span>
+<span class="c">// return index;</span></pre>
+  <p style="font-size:13px;font-family:monospace">low0 high6 mid3: left sorted → ans 4, low 4 · low4 high6: 0 ≤ 2 → range sorted → ans 0, break</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
