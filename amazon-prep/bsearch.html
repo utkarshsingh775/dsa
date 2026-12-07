@@ -204,6 +204,25 @@ start();
     }
     <span class="k">return</span> arr[low];
 }</pre>
+  <h3>Alternative: plain if / else (no mid−−)</h3>
+<pre><span class="t">int</span> <span class="f">singleNonDuplicate</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+    <span class="t">int</span> n=arr.<span class="f">size</span>();
+    <span class="k">if</span>(n==<span class="n">1</span>) <span class="k">return</span> arr[<span class="n">0</span>];
+    <span class="k">if</span>(arr[<span class="n">0</span>]!=arr[<span class="n">1</span>]) <span class="k">return</span> arr[<span class="n">0</span>];            <span class="c">// single at the start</span>
+    <span class="k">if</span>(arr[n-<span class="n">1</span>]!=arr[n-<span class="n">2</span>]) <span class="k">return</span> arr[n-<span class="n">1</span>];    <span class="c">// single at the end</span>
+    <span class="t">int</span> low=<span class="n">1</span>, high=n-<span class="n">2</span>;                         <span class="c">// now mid-1 and mid+1 always exist</span>
+    <span class="k">while</span>(low&lt;=high){
+        <span class="t">int</span> mid=low+(high-low)/<span class="n">2</span>;
+        <span class="k">if</span>(arr[mid]!=arr[mid-<span class="n">1</span>] &amp;&amp; arr[mid]!=arr[mid+<span class="n">1</span>]) <span class="k">return</span> arr[mid];   <span class="c">// alone → found</span>
+        <span class="k">if</span>((mid%<span class="n">2</span>==<span class="n">1</span> &amp;&amp; arr[mid]==arr[mid-<span class="n">1</span>]) || (mid%<span class="n">2</span>==<span class="n">0</span> &amp;&amp; arr[mid]==arr[mid+<span class="n">1</span>]))
+            low=mid+<span class="n">1</span>;                            <span class="c">// pattern intact (even, odd) → single on the right</span>
+        <span class="k">else</span>
+            high=mid-<span class="n">1</span>;                           <span class="c">// pattern broken → single on the left</span>
+    }
+    <span class="k">return</span> -<span class="n">1</span>;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">low1 high7 mid4: not alone · even, 3 ≠ 4 → broken → high 3 · low1 high3 mid2: 2 ≠ 1 and 2 ≠ 3 → return 2</p>
+  <p style="font-size:13px"><b>One-line trick:</b> partner of mid = <code>mid ^ 1</code> (even → mid+1, odd → mid−1). <code>if(arr[mid]==arr[mid^1]) low=mid+1; else high=mid;</code> with <code>low &lt; high</code>.</p>
   <p style="font-size:13px">Template 2: <code>low &lt; high</code> with <code>high = mid</code> (mid may be the answer) — "shrink until one element is left".</p>
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
