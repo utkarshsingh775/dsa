@@ -126,7 +126,8 @@
   <p>1 → 2 → 3 → 4 → NULL becomes 4 → 3 → 2 → 1 → NULL.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Walk the list and flip each arrow backwards. Save next first, or you lose the rest of the list.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> next = curr->next; curr->next = prev; prev = curr; curr = next. When curr is NULL, prev is the new head.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Save curr-&gt;next.</li><li>Point curr-&gt;next back to prev.</li><li>Move prev and curr one step forward.</li><li>When curr is NULL, prev is the new head.</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(1)</h3>
 <pre><span class="t">ListNode</span>* <span class="f">reverseList</span>(<span class="t">ListNode</span>* head) {
@@ -159,7 +160,8 @@
   <p>Return the middle node; for even length, the second middle. 1→2→3→4→5 → 3 · 1→2→3→4→5→6 → 4.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Tortoise and hare: fast moves twice as fast, so when fast reaches the end, slow is at the middle.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> slow = fast = head; while fast and fast->next exist: slow 1 step, fast 2 steps. Return slow.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Start slow and fast at head.</li><li>While fast and fast-&gt;next exist, move slow 1 step and fast 2 steps.</li><li>Return slow.</li></ol>
   </div>
   <h3>My code · Time O(n) · Space O(1)</h3>
 <pre><span class="t">ListNode</span>* <span class="f">middleNode</span>(<span class="t">ListNode</span>* head) {
@@ -182,7 +184,8 @@
   <p>Does some node's next point back to an earlier node? 3 → 2 → 0 → −4 → (2) → true.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Two runners on a circular track: the fast one laps the slow one and they meet. No loop → fast runs off the end.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> slow 1 step, fast 2 steps while fast and fast->next exist; slow == fast → true; loop ends → false. Fast gains 1 step per move, so it can't jump over slow.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Move slow 1 step and fast 2 steps.</li><li>If they meet, there is a cycle.</li><li>If fast reaches the end, there isn't.</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(1)</h3>
 <pre><span class="t">bool</span> <span class="f">hasCycle</span>(<span class="t">ListNode</span> *head) {
@@ -208,6 +211,8 @@
     <p style="margin:6px 0 0"><b>Phase 1: slow/fast meet inside the loop. Phase 2: slow back to head, both move 1 step — they meet at the loop start.</b></p>
     <p style="margin:6px 0 0"><b>Why:</b> slow walked L + d, fast 2(L + d); the extra L + d is whole laps, so L = laps·C − d. Walking L from the meeting point finishes the lap at the start. <b>Length:</b> after meeting, hold one still and count steps for the other to come back.</p>
     <p style="margin:6px 0 0;font-family:monospace;font-size:13px">head ──L──► [start] ──d──► [meet] ──(C − d)──► back to start</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Move slow and fast until they meet.</li><li>Put slow back at head.</li><li>Move both 1 step at a time; where they meet is the start of the loop.</li><li>Length of the loop: from the meeting point, count steps until you come back.</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(1)</h3>
 <pre><span class="t">ListNode</span> *<span class="f">detectCycle</span>(<span class="t">ListNode</span> *head) {
@@ -240,7 +245,8 @@
   <p>Delete the n-th node from the end in one pass. 1→2→3→4→5, n=2 → 1→2→3→5.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Keep a gap of n between fast and slow. When fast is on the last node, slow is just before the node to delete.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> fast moves n steps. fast == NULL → delete head (return head->next). Move both while fast->next exists. slow->next = slow->next->next. Brute force: length L, delete (L − n + 1)-th from front (2 passes).</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Move fast n steps ahead.</li><li>If fast is NULL, remove the head.</li><li>Move both until fast is on the last node.</li><li>Skip the node after slow.</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(1)</h3>
 <pre><span class="t">ListNode</span>* <span class="f">removeNthFromEnd</span>(<span class="t">ListNode</span>* head, <span class="t">int</span> n) {
@@ -268,7 +274,8 @@
   <p>Same forwards and backwards, O(1) space. 1→2→2→1 → true · 1→2 → false.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Find the middle of the list, reverse the right half, then compare the left half and the right half one by one.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> slow/fast with fast->next &amp;&amp; fast->next->next (slow stops at the end of the first half). slow->next = reverse(slow->next). Walk first from head and temp from the reversed half; any mismatch → false. Reverse it back at the end to restore the list.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Find the end of the first half with slow and fast.</li><li>Reverse the second half.</li><li>Compare the two halves node by node.</li><li>Reverse the second half back to restore the list.</li></ol>
   </div>
 <div class="vp" id="vp">
 <style>
@@ -388,7 +395,8 @@ start();
   <p>Merge two sorted lists by relinking nodes. 1→2→4 + 1→3→4 → 1→1→2→3→4→4.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Compare the two heads; the smaller one goes next. A dummy node removes the special case for the first node.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> tail = &amp;dummy. While both have nodes: attach the smaller, move that list and tail. One runs out → attach the rest of the other. Return dummy.next.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Start a dummy node and a tail pointer.</li><li>Attach the smaller head and move that list forward.</li><li>When one list is empty, attach the rest of the other.</li><li>Return dummy.next.</li></ol>
   </div>
 <div class="vm" id="vm">
 <style>
@@ -480,7 +488,8 @@ start();
   <p>Digits stored in reverse, one per node. 2→4→3 (342) + 5→6→4 (465) = 7→0→8 (807).</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>The head is the ones place, so add column by column from the head like on paper, carrying over.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> dummy + tail, carry = 0. While l1 or l2 or carry: sum = carry + digits that exist; node = sum % 10; carry = sum / 10. Keep carry in the loop condition (99 + 1 = 100 needs an extra node).</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Start a dummy node, a tail and carry = 0.</li><li>While either list or the carry is left, add the carry and the digits that exist.</li><li>Make a node with sum % 10, and set carry = sum / 10.</li><li>Return dummy.next.</li></ol>
   </div>
 <div class="va" id="va">
 <style>
@@ -575,7 +584,8 @@ start();
   <p>Return the node where two lists join (same node, not same value), or NULL. A = 4→1→[8→4→5], B = 5→6→1→[8→4→5] → node 8.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>p walks A then B, q walks B then A. Both cover A + B in total, so the length difference cancels and they reach the joining node at the same step (or NULL together if there is none).</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> p = headA, q = headB. While p != q: p = (p == NULL) ? headB : p->next; q = (q == NULL) ? headA : q->next. Return p. Alt: count lengths, move the longer list ahead by the difference, then walk together.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Start p at headA and q at headB.</li><li>Move both one step; when one reaches NULL, send it to the other list's head.</li><li>When p == q, return it (the join node, or NULL).</li></ol>
   </div>
 <div class="vi" id="vi">
 <style>

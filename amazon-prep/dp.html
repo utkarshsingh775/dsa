@@ -62,6 +62,8 @@
     <p style="margin:6px 0 0"><b>At every house I either pick it (take arr[i] and jump to i+2) or don't pick it (go to i+1), and take the max. No houses left → 0.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i) = max( arr[i] + f(i+2), f(i+1) ) &nbsp;·&nbsp; f(i ≥ n) = 0 &nbsp;·&nbsp; answer f(0)</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n (calls f(i+1), f(i+2)), so tabulation goes i = n−1 → 0. Base case i ≥ n → 0 becomes dp[n] = dp[n+1] = 0.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i) = max(pick: nums[i] + f(i−2), skip: f(i−1)).</li><li>Base cases: f(0) = nums[0], f(negative) = 0.</li><li>Tabulate from 0 to n−1, then keep only prev and prev2.</li></ol>
   </div>
 
   <h3>1 · Recursion · O(2ⁿ)</h3>
@@ -168,6 +170,8 @@
     <p style="margin:6px 0 0"><b>First and last can't both be robbed, so run House Robber twice: once skipping the last house (0..n−2), once skipping the first (1..n−1), and take the max. n == 1 → arr[0].</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i, end) = max( arr[i] + f(i+2, end), f(i+1, end) ) &nbsp;·&nbsp; f(i &gt; end) = 0</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes start → end, so the loop goes end → start. Base case i &gt; end → 0 becomes next1 = next2 = 0.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Houses are in a circle, so the first and last can't both be robbed.</li><li>Run House Robber on nums without the last house.</li><li>Run it again without the first house.</li><li>Return the larger result (1 house → return it).</li></ol>
   </div>
 
   <h3>Space Optimised · Time O(n) · Space O(1)</h3>
@@ -230,6 +234,8 @@
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = n−1 → 0 and amt goes down, so tabulation goes i = 0 → n−1 and a = 0 → amount. Base case becomes <b>row 0</b>, so the main loop starts at i = 1.</p>
     <p style="margin:6px 0 0">0/1 vs unlimited: after picking, 0/1 moves on; unlimited <b>stays at i</b>. Same pattern: 518 Coin Change II, Rod Cutting, Unbounded Knapsack.</p>
     <p style="margin:6px 0 0"><b>Sister problems:</b> 518 Coin Change II → count ways: min → +, no "+1", base: divisible → 1 else 0 · Unbounded Knapsack → max value: min → max, +1 → +val[i], base (W / wt[0]) × val[0] · Rod Cutting → same as unbounded knapsack with piece length = i + 1.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, amount) = min(skip: f(i−1, amount), take: 1 + f(i, amount − coin)); stay at i on take (unlimited coins).</li><li>Base case i = 0: amount % coin == 0 → amount / coin, else infinity.</li><li>Tabulate dp[i][amount]; infinity at the end → −1.</li></ol>
   </div>
 
   <h3>Tabulation · O(n·amount)</h3>
@@ -316,6 +322,8 @@
     <p style="margin:6px 0 0;font-family:monospace">f(i, j) = f(i+1, j) + f(i, j+1) &nbsp;·&nbsp; f(m−1, n−1) = 1 &nbsp;·&nbsp; f(off grid) = 0 &nbsp;·&nbsp; answer f(0, 0)</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes (0,0) → (m−1, n−1), so tabulation goes (m−1, n−1) → (0,0): i = m−1 → 0, j = n−1 → 0. Base f(m−1, n−1) = 1 becomes dp[m−1][n−1] = 1; off grid = 0 becomes "only add that side if it's inside".</p>
     <p style="margin:6px 0 0">New vs pick / notpick: the choice is <b>which direction to move</b>, still combined with + because we count.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, j) = f(i−1, j) + f(i, j−1) (come from above or from the left).</li><li>Base cases: f(0, 0) = 1, outside the grid = 0.</li><li>Tabulate row by row, then keep only the previous row.</li></ol>
   </div>
 
   <h3>1 · Recursion (top-left → bottom-right)</h3>
@@ -410,6 +418,8 @@
     <p style="margin:6px 0 0;font-family:monospace">f(i, j) = grid[i][j] + min( f(i+1, j), f(i, j+1) ) &nbsp;·&nbsp; f(m−1, n−1) = grid[m−1][n−1] &nbsp;·&nbsp; f(off grid) = INF</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes (0,0) → (m−1, n−1), so tabulation goes i = m−1 → 0, j = n−1 → 0. Base becomes dp[m−1][n−1] = grid[m−1][n−1]; off grid = INF becomes "default 1e9 if that side is outside".</p>
     <p style="margin:6px 0 0">⚠️ Use <b>1e9</b>, not INT_MAX: grid + INT_MAX overflows.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, j) = grid[i][j] + min(f(i−1, j), f(i, j−1)).</li><li>Base cases: f(0, 0) = grid[0][0], outside the grid = infinity.</li><li>Tabulate row by row, then keep only the previous row.</li></ol>
   </div>
 
   <h3>2 · My Memoization · O(m·n)</h3>
@@ -547,6 +557,8 @@
     <p style="margin:6px 0 0;font-family:monospace">f(i) = f(i+1) || f(i+2) || … || f(i+nums[i]) &nbsp;·&nbsp; f(i ≥ n−1) = true</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n−1, so tabulation goes i = n−1 → 0. Base f(i ≥ n−1) = true becomes dp[n−1] = true (a jump past the end also counts).</p>
     <p style="margin:6px 0 0">Interview: say the DP idea first, then "it's O(n²); I only need the farthest reachable index → greedy O(n)".</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Keep maxReach, the farthest index you can reach.</li><li>For each i: if i &gt; maxReach, return false.</li><li>Update maxReach = max(maxReach, i + nums[i]).</li><li>If you finish the loop, return true.</li></ol>
   </div>
 
   <h3>3 · Tabulation · O(n²)</h3>
@@ -608,6 +620,8 @@
     <p style="margin:6px 0 0">In plain words: each jump is a round. Scan everything I can reach with the current number of jumps, remember the farthest I could go from any of them; when I finish scanning that range, that's one more jump and my new range ends at farthest. Loop only to n−2 so I don't count an extra jump at the last index.</p>
     <p style="margin:6px 0 0;font-family:monospace">f(i) = 1 + min( f(i+1), …, f(i+nums[i]) ) &nbsp;·&nbsp; f(i ≥ n−1) = 0</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n−1, so tabulation goes i = n−1 → 0. Base f(i ≥ n−1) = 0 becomes dp[n−1] = 0.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Keep the current level's range [l, r] and a jump count.</li><li>Scan the range and find the farthest index reachable from it.</li><li>Next range = r + 1 to farthest; add 1 jump.</li><li>Stop when r reaches the last index.</li></ol>
   </div>
 
   <h3>1 · Recursion</h3>
@@ -720,6 +734,8 @@
     <p style="margin:6px 0 0"><b>Odd total → false. Otherwise: can I pick numbers that add up to total/2? Subset sum: at each number pick it (target − arr[i], move to i−1 because each is used once) or don't (i−1). Either works → true.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i, t) = f(i−1, t) || f(i−1, t − arr[i]) &nbsp;·&nbsp; f(i, 0) = true &nbsp;·&nbsp; f(0, t) = (arr[0] == t)</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = n−1 → 0 and t goes down, so tabulation goes i = 0 → n−1, t = 0 → target. Base: column 0 = true; row 0: only dp[0][arr[0]] = true. Main loop starts at i = 1.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the total is odd, return false.</li><li>Target = total / 2.</li><li>f(i, target) = notTake f(i−1, target) or take f(i−1, target − nums[i]).</li><li>Base cases: target 0 → true; i = 0 → nums[0] == target.</li></ol>
   </div>
 
   <table>
@@ -810,6 +826,8 @@
     <p style="margin:6px 0 0"><b>Compare the last chars. Match → 1 + f(i−1, j−1) (move both). No match → max(f(i−1, j), f(i, j−1)) (drop one from either). Empty string → 0.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">match: 1 + f(i−1, j−1) &nbsp;·&nbsp; else: max(f(i−1, j), f(i, j−1)) &nbsp;·&nbsp; f(i&lt;0 or j&lt;0) = 0</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes (n−1, m−1) → base at −1, so tabulation goes i = 1 → n, j = 1 → m with a <b>+1 shift</b> (dp[i][j] = first i and first j chars). Base −1 becomes row 0 = col 0 = 0; s1[i] becomes s1[i−1].</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, j) = LCS of s1[0..i] and s2[0..j].</li><li>Characters match → 1 + f(i−1, j−1).</li><li>No match → max(f(i−1, j), f(i, j−1)).</li><li>Tabulation: shift indices by 1 (dp[0][*] = dp[*][0] = 0).</li></ol>
   </div>
 
   <h3>1 · Recursion</h3>
@@ -961,6 +979,8 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:6px 0 0;font-family:monospace">match: f(i−1, j−1) + f(i−1, j) &nbsp;·&nbsp; else: f(i−1, j) &nbsp;·&nbsp; f(i, −1) = 1 &nbsp;·&nbsp; f(−1, j ≥ 0) = 0</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> same +1 shift as LCS: i = 1 → n, j = 1 → m. Base j &lt; 0 → 1 becomes column 0 = 1; i &lt; 0 → 0 becomes row 0 = 0.</p>
     <p style="margin:6px 0 0">vs LCS: in LCS a match always uses the char (1 + diagonal). Here a match is a <b>choice</b> (use + skip), added.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, j) = ways t[0..j] appears in s[0..i].</li><li>Match → f(i−1, j−1) + f(i−1, j) (use it, or skip it).</li><li>No match → f(i−1, j).</li><li>Base cases: j &lt; 0 → 1, i &lt; 0 → 0 (check j first).</li></ol>
   </div>
 
   <h3>1 · Recursion</h3>
@@ -1042,6 +1062,8 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:6px 0 0"><b>Compare last chars. Match → free, move both. No match → 1 + min of the 3 operations. s1 used up → insert the rest of s2 (j+1); s2 used up → delete the rest of s1 (i+1).</b></p>
     <p style="margin:6px 0 0;font-family:monospace">match: f(i−1, j−1) &nbsp;·&nbsp; else: 1 + min( f(i, j−1), f(i−1, j), f(i−1, j−1) ) &nbsp;·&nbsp; f(−1, j) = j+1 &nbsp;·&nbsp; f(i, −1) = i+1</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> +1 shift, i = 1 → n, j = 1 → m. Base f(−1, j) = j+1 becomes row 0: dp[0][j] = j; f(i, −1) = i+1 becomes column 0: dp[i][0] = i.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, j) = edits to turn word1[0..i] into word2[0..j].</li><li>Match → f(i−1, j−1).</li><li>No match → 1 + min(insert f(i, j−1), delete f(i−1, j), replace f(i−1, j−1)).</li><li>Base cases: i &lt; 0 → j + 1, j &lt; 0 → i + 1.</li></ol>
   </div>
 
   <table>
@@ -1139,6 +1161,8 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:6px 0 0"><b>Base case f(n, prev) = 0:</b> starting at index n is past the end → no numbers left → nothing to add.</p>
     <p style="margin:6px 0 0;font-family:monospace">f(i, prev) = max( f(i+1, prev), 1 + f(i+1, i) if prev == −1 or nums[i] &gt; nums[prev] ) &nbsp;·&nbsp; f(n, prev) = 0</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> i = n−1 → 0, prev = i−1 → −1. Shift <code>prev+1</code> only when indexing dp. Memo n rows (i = n returns early), tabulation n+1 rows (row n is the base).</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dp[i] = length of the LIS ending at i, starting at 1.</li><li>For each prev &lt; i with nums[prev] &lt; nums[i]: dp[i] = max(dp[i], dp[prev] + 1).</li><li>Answer = max of dp.</li><li>O(n log n): keep a temp array and lower_bound each number into it.</li></ol>
   </div>
 
   <h3>1 · Recursion</h3>

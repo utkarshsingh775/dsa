@@ -62,6 +62,8 @@
       <li>Pop a node: it's <b>safe</b>, add it to <code>ans</code>. For each node in <code>adj[node]</code>, do <code>indegree--</code>. When it hits <b>0</b>, <b>all</b> of that node's original edges lead to safe nodes, so push it. (Kahn's topo sort on the reversed graph.)</li>
       <li>Nodes on a <b>cycle</b> keep waiting on each other, so they never reach 0 and never get pushed: <b>unsafe</b>. Finally, <code>sort(ans)</code>.</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Reverse every edge and count each node's indegree in the reversed graph.</li><li>Push the terminal nodes (indegree 0).</li><li>Pop a node, mark it safe, and decrease its neighbours' indegree; push any that reach 0.</li><li>Sort the safe list.</li></ol>
   </div>
 
   <h3>My Code · Time O(V + E + V log V) · Space O(V + E)</h3>
@@ -232,6 +234,8 @@
       <li>Build <code>adj</code> and <code>indegree</code> in the <b>same loop</b>, then run <b>Kahn's</b>.</li>
       <li>Count the processed nodes with <code>c</code>. <code>c == V</code> → no cycle → <b>true</b>. Cycle nodes never reach indegree 0, so <code>c &lt; V</code> → <b>false</b>.</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Build adj (b → a) and indegree.</li><li>Push every node with indegree 0.</li><li>Pop, count it, and decrease its neighbours' indegree; push any that reach 0.</li><li>Return count == V.</li></ol>
   </div>
 
   <h3>My Code · Time O(V + E) · Space O(V + E)</h3>
@@ -308,6 +312,8 @@
       <li>Kahn's pops nodes in a valid order, so <b>push each popped node into <code>ans</code></b> instead of <code>c++</code>.</li>
       <li><b>Always check at the end:</b> <code>ans.size() == V</code> → return <code>ans</code>, else return <code>{}</code>. Without this, a cycle returns a <b>partial</b> order (wrong).</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Same as 207 (Kahn's algorithm).</li><li>Add each popped node to the order.</li><li>If order.size() == V, return it; otherwise return an empty list (cycle).</li></ol>
   </div>
 
   <h3>Code · Time O(V + E) · Space O(V + E)</h3>
@@ -385,6 +391,8 @@
       <li>After BFS, if any <code>1</code> is left in <code>vis</code>, it could never be reached, so return <b>−1</b>.</li>
       <li>I copy <code>grid</code> into <code>vis</code> so the input isn't changed.</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Push every rotten orange and count the fresh ones.</li><li>BFS minute by minute: rot the fresh neighbours and push them.</li><li>Add a minute for each level that rotted something.</li><li>If fresh oranges are left, return −1.</li></ol>
   </div>
 
   <h3>My Code · Time O(m·n) · Space O(m·n)</h3>
@@ -482,6 +490,8 @@
       <li>Only <b>4 directions</b>. The 8-direction loop (−1..1 × −1..1) would join diagonal land, which is wrong here.</li>
       <li><b>DFS also works</b> (order doesn't matter for counting), but recursion can go m·n deep, so BFS is safer for big grids.</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Go through every cell.</li><li>When you find an unvisited '1', add 1 island and BFS/DFS to mark the whole island visited.</li><li>Return the count.</li></ol>
   </div>
 
   <h3>My Code (BFS) · Time O(m·n) · Space O(m·n)</h3>
@@ -575,6 +585,8 @@
       <li>For each query, <b>DFS from src</b> carrying <code>prod</code> (= src / current node). When <code>node == dst</code>, return <code>prod</code>.</li>
       <li>Missing variable → <b>−1</b>. No path (separate groups) → <b>−1</b>. Fresh <code>vis</code> for every query.</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Build a graph: a → b with weight v and b → a with weight 1/v.</li><li>For each query, DFS from a, multiplying the weights along the path.</li><li>When you reach b, return the product; if you can't, return −1.</li></ol>
   </div>
 
   <div class="idea" style="background:#eef4ff;border-left-color:#2b5fd9">🧠 <b>What was new for me</b>
@@ -692,6 +704,8 @@
       <li><b>Minimum moves</b> on unweighted edges → <b>BFS</b>. The first time the target is popped is the shortest.</li>
       <li><code>!vis.count(x)</code> = "x is new"; <code>!dead.count(x)</code> = "x is not a deadend". Mark visited <b>on push</b>.</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If "0000" is a deadend, return −1.</li><li>BFS from "0000"; for each code, turn each wheel up and down (8 neighbours).</li><li>Skip visited codes and deadends.</li><li>When you reach the target, return the level.</li></ol>
   </div>
 
   <h3>Code (with example on each line) · Time O(10⁴) · Space O(10⁴)</h3>
@@ -779,6 +793,8 @@
       <li>Mark <code>con = 1</code> <b>before</b> calling dfs, so a cell is never visited twice.</li>
       <li>Same as Number of Islands, but DFS starts <b>only from border cells</b>.</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>From every 'O' on the border, DFS/BFS and mark the connected 'O's as safe.</li><li>Flip every unmarked 'O' to 'X'.</li><li>Put the safe ones back to 'O'.</li></ol>
   </div>
 
   <h3>My Code (DFS) · Time O(n·m) · Space O(n·m)</h3>
@@ -881,6 +897,8 @@
       <li>Same shape always gives the <b>same list in the same order</b>: outer loop always starts at the top-left cell, DFS uses a fixed direction order.</li>
       <li><code>set&lt;vector&lt;pair&lt;int,int&gt;&gt;&gt;</code> removes duplicate shapes.</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>For each unvisited land cell, start a BFS/DFS with it as the base.</li><li>Store each cell of the island as (row − base row, col − base col).</li><li>Add the shape to a set.</li><li>Return the set's size.</li></ol>
   </div>
 
   <h3>Code · Time O(n·m · log K) · Space O(n·m)</h3>
@@ -974,6 +992,8 @@
       <li>Fails exactly when there's an <b>odd-length cycle</b> (like a triangle).</li>
       <li>Graph can be in <b>pieces</b> → outer loop starts a new BFS from every uncoloured node (like Number of Islands).</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Colour each uncoloured node 0 and BFS from it.</li><li>Give each neighbour the opposite colour.</li><li>If a neighbour already has the same colour, return false.</li><li>If every component passes, return true.</li></ol>
   </div>
 
   <h3>Code (BFS) · Time O(V + E) · Space O(V)</h3>
@@ -1072,6 +1092,8 @@
       <li>⚠️ With a matrix, BFS/DFS is <b>O(n²)</b>, not O(V + E), because finding neighbours means scanning a whole row.</li>
       <li>Use a <code>vis</code> array <b>per city</b> so each city is DFS'd once. My first version zeroed the matrix instead: correct, but a city could be DFS'd once per edge → O(n³).</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Go through every city.</li><li>For each unvisited city, add 1 province and DFS/BFS to mark everything connected to it.</li><li>Return the count.</li></ol>
   </div>
 
   <h3>My Code (zeroes the matrix) · correct, but O(n³) worst</h3>
@@ -1185,6 +1207,8 @@
       <li>Joining <b>k groups</b> takes <b>k − 1</b> cables.</li>
       <li>Input is an <b>edge list</b> → build <code>adj</code> first, add both <code>a → b</code> and <code>b → a</code>.</li>
     </ol>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If edges &lt; n − 1, return −1.</li><li>Count the connected components.</li><li>Return components − 1.</li></ol>
   </div>
 
   <h3>Code (DFS) · Time O(V + E) · Space O(V + E)</h3>

@@ -148,7 +148,8 @@
   <p>Nodes on the longest root-to-leaf path. [3,9,20,null,null,15,7] → 3.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>My depth = 1 (me) + the deeper of my two children.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> null → 0; ask left, ask right; return 1 + max(left, right).</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL, return 0.</li><li>Get the depth of left and right.</li><li>Return 1 + the bigger one.</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(h)</h3>
 <pre><span class="t">int</span> maxDepth(<span class="t">TreeNode</span>* root) {
@@ -168,7 +169,8 @@
   <p>Balanced if at every node |left height − right height| ≤ 1.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Compute height like 104, but send −1 up as a signal once any node is unbalanced.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> child returned −1 → return −1; abs(left − right) &gt; 1 → return −1; else return 1 + max(left, right).</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL, return 0.</li><li>Get the left height; if it is −1, return −1. Same for the right.</li><li>If they differ by more than 1, return −1.</li><li>Otherwise return 1 + max(left, right).</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(h)</h3>
 <pre><span class="t">bool</span> isBalanced(<span class="t">TreeNode</span>* root) {
@@ -194,7 +196,8 @@
   <p>Longest path in edges between any two nodes (need not pass through root).</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>The longest path bending at a node = left height + right height. Check it at every node, keep the max.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> compute height like 104; at each node maxi = max(maxi, lh + rh); return max(lh, rh) + 1 (parent can use only one side).</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL, return 0.</li><li>Get lh and rh.</li><li>Update maxi with lh + rh (the path bending here).</li><li>Return 1 + max(lh, rh).</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(h)</h3>
 <pre><span class="t">int</span> height(<span class="t">TreeNode</span>* node, <span class="t">int</span> &amp;maxi) {
@@ -220,7 +223,8 @@
   <p>Largest sum of values along any path; values can be negative.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Diameter with values. Best path bending at a node = val + left gain + right gain; a negative side is ignored (take 0).</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> left = max(0, gain(left)), right = max(0, gain(right)); ans = max(ans, val + left + right); return val + max(left, right). Start ans at INT_MIN (all-negative tree).</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL, return 0.</li><li>Get the left and right gains; drop a negative one (use 0).</li><li>Update maxi with val + left + right.</li><li>Return val + the bigger gain.</li></ol>
   </div>
   <h3>My code · Time O(n) · Space O(h)</h3>
 <pre><span class="t">int</span> solve(<span class="t">TreeNode</span>* node, <span class="t">int</span> &amp;maxi) {
@@ -248,7 +252,8 @@
   <p>Deepest node with both p and q under it (a node is under itself). [3,5,1,6,2,0,8,null,null,7,4]: p=5,q=1 → 3 · p=6,q=4 → 5 · p=5,q=4 → 5.</p>
   <div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Left says "I found p", right says "I found q" → the current node is the first node whose left and right subtrees hold the two targets → return myself.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> null, p or q → return the node. Ask left and right. Left NULL → return right. Right NULL → return left. Both found → return root.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL, p or q, return it.</li><li>Ask the left and right subtrees.</li><li>If both found something, this node is the LCA.</li><li>Otherwise return whichever side isn't NULL.</li></ol>
   </div>
   <div class="vl" id="vl">
 <style>
@@ -358,7 +363,8 @@ start();
   <p>Width of a level = leftmost to rightmost, counting the empty spots in between. Return the max width.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Number the nodes like a heap (root 0, left 2i+1, right 2i+2), so missing nodes still use up their numbers. Width of a level = last − first + 1.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> BFS level by level with (node, pos). Shift each pos by the level's first pos (k = s − mini) so numbers don't overflow. first = k of i==0, last = k of i==size−1. maxi = max(maxi, last − first + 1).</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS with (node, position).</li><li>At each level, subtract the level's first position so numbers stay small.</li><li>Note the first and last positions; push children at 2k+1 and 2k+2.</li><li>Update maxi with last − first + 1.</li></ol>
   </div>
   <div class="vw" id="vw">
 <style>
@@ -477,7 +483,8 @@ start();
   <p>Change the tree so every node = left child + right child. Values can only be increased.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Values can't go down, so push the bigger value down first (children never end up too small), then on the way back up set parent = left + right.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> going down: children sum ≥ node → node = children sum; else both children = node. Recurse left and right. Coming back up: if the node has a child, node = left + right.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Going down: if the children sum is ≥ the node, set the node to that sum; otherwise set both children to the node's value.</li><li>Recurse left and right.</li><li>Coming back up: if the node has children, set it to left + right.</li></ol>
   </div>
 <div class="vc" id="vc">
 <style>
@@ -583,7 +590,8 @@ start();
   <p>All nodes exactly k edges from target, moving up or down. target 5, k 2 → [7, 4, 1].</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>A tree only goes down. Store each node's parent, so every node has 3 neighbours (left, right, parent) — now it's a graph. BFS k levels from target.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> 1) BFS the tree once, parent[child] = node. 2) BFS from target with vis; push unvisited left, right, parent. 3) When dist == k, the queue is the answer.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS the tree once and store each node's parent.</li><li>BFS from the target with a visited map, pushing left, right and parent.</li><li>Stop when the distance equals k.</li><li>The queue now holds the answer.</li></ol>
   </div>
 <div class="vk" id="vk">
 <style>
@@ -719,7 +727,8 @@ start();
   <p>Infection starts at value start and spreads each minute to left, right and parent. Minutes until the whole tree is infected. [1,5,3,null,4,10,6,9,2], start 3 → 4.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Exactly 863: parent map, then BFS from start. 863 stops at level k; here keep going until the queue is empty and count the levels that infected someone new.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> 1) BFS the tree: parent[child] = node, find the start node. 2) BFS from start with vis, push unvisited left, right, parent. 3) Level spread anyone → time++.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS once: store parents and find the start node.</li><li>BFS from start with a visited map, pushing left, right and parent.</li><li>Add 1 minute for each level that infects someone new.</li><li>Return the minutes when the queue is empty.</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(n)</h3>
 <pre><span class="t">int</span> <span class="f">amountOfTime</span>(<span class="t">TreeNode</span>* root, <span class="t">int</span> start) {
@@ -760,7 +769,8 @@ start();
   <p>Nodes visible from the right, top to bottom. [1,2,3,null,5,null,4] → [1,3,4] · [1,2] → [1,2].</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>From the right you see the last node of each level.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> BFS level by level; when i == size − 1, push the node. DFS version: right first, push when ans.size() == depth. Left view: i == 0, or left first.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS level by level.</li><li>In each level, the last node (i == size − 1) is the one you see.</li><li>Add it to the answer.</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(n)</h3>
 <pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">rightSideView</span>(<span class="t">TreeNode</span>* root) {
@@ -796,7 +806,8 @@ start();
   <p>Level order with direction alternating each level. [3,9,20,null,null,15,7] → [[3],[20,9],[15,7]].</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Plain BFS; only the order you write each level flips.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> level vector of size `size`; put node at idx = i (left→right) or size−1−i (right→left). Always push left then right. Flip the flag after each level.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS level by level with a leftToRight flag.</li><li>Place each node at index i or size − 1 − i in the level vector.</li><li>Add the level, then flip the flag.</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(n)</h3>
 <pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">zigzagLevelOrder</span>(<span class="t">TreeNode</span>* root) {
@@ -832,7 +843,8 @@ start();
   <p>Everything in the left subtree &lt; node &lt; everything in the right subtree. Trap: [5,4,6,null,null,3,7] is false (3 sits in 5's right subtree).</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Each node must stay inside a (min, max) range set by its ancestors; parent-vs-child alone is not enough.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> start (−∞, +∞). Going left: max = node val. Going right: min = node val. Outside the range → false. Use long long limits. Alt: inorder must be strictly increasing.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Start with the range (−∞, +∞).</li><li>If the node is outside its range, return false.</li><li>Go left with max = node value, and right with min = node value.</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(h)</h3>
 <pre><span class="t">bool</span> <span class="f">check</span>(<span class="t">TreeNode</span>* node,<span class="t">long long</span> mini,<span class="t">long long</span> maxi){

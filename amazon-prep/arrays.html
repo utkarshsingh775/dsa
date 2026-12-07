@@ -113,6 +113,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Keep adding to a running sum and track the max. If the sum becomes negative, throw it away and start fresh, because a negative prefix only drags down what comes next.</b></p>
     <p style="margin:6px 0 0">Update maxi <b>before</b> resetting, so an all-negative array returns its biggest number. DP view: dp[i] = max(nums[i], nums[i] + dp[i−1]); Kadane is that with O(1) space.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Add the current number to sum.</li><li>Update maxi with sum (before resetting, so an all-negative array still works).</li><li>If sum drops below 0, reset it to 0 and start fresh.</li></ol>
   </div>
 
   <h3>Code · Time O(n) · Space O(1)</h3>
@@ -156,6 +158,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>A slice either stays in the middle (plain Kadane max), or it wraps. If it wraps, what you leave out is one chunk in the middle, so picked = total − left-out. To pick the most, leave out the smallest chunk = Kadane with min.</b></p>
     <p style="margin:6px 0 0">answer = max(Kadane max, total − Kadane min). Catch: if every number is negative, total − min = 0 means "pick nothing", which is not allowed → return Kadane max.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>In one loop, run Kadane for the max (curMax, maxi), Kadane for the min (curMin, mini), and add up total.</li><li>If maxi &lt; 0, every number is negative → return maxi.</li><li>Otherwise return max(maxi, total − mini).</li></ol>
   </div>
 
   <h3>Code · Time O(n) · Space O(1)</h3>
@@ -195,6 +199,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
     <p style="margin:6px 0 0"><b>Compute the current prefix sum → check how many times (current − k) has appeared → add that frequency to ans → store current in the map.</b></p>
     <p style="margin:6px 0 0"><b>Why current − k:</b> at every index I ask "which earlier prefix can I chop off from the beginning so the remaining part sums to k?" k = current − previous, so previous = current − k. For [1,2,3] the prefixes are 1, 3, 6. At 6, chop off prefix 3 → remaining [3] = k.</p>
     <p style="margin:6px 0 0">mp[0] = 1 at the start = the empty prefix, so subarrays starting at index 0 count. Check first, store after.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put mp[0] = 1 for the empty prefix.</li><li>Add the current number to the prefix sum.</li><li>Add mp[sum − k] to the answer (earlier prefixes you can chop off).</li><li>Store the current sum: mp[sum]++.</li></ol>
   </div>
 
   <h3>My code · Time O(n log n) with map, O(n) with unordered_map · Space O(n)</h3>
@@ -237,6 +243,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Exactly 560 with ^ instead of +. Chunk XOR = current ^ previous (the earlier part cancels, a^a = 0). Want current ^ previous = k → previous = current ^ k. Add how many times I've seen current ^ k, then store current.</b></p>
     <p style="margin:6px 0 0">mp[0] = 1 (empty prefix has XOR 0). Keep counts: at i=3 the prefix XOR 4 was seen twice → 2 subarrays end there.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put mp[0] = 1.</li><li>XOR the current number into xr.</li><li>Add mp[xr ^ k] to the answer.</li><li>Store xr: mp[xr]++.</li></ol>
   </div>
 
   <h3>Code · Time O(n) · Space O(n)</h3>
@@ -278,6 +286,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Keep calculating the current sum. Required = current − k (25 − 15 = 10). If that required sum exists in the map, then from right after its index till the current index there is a subarray with sum k. Length = i − mp[required], keep the max.</b></p>
     <p style="margin:6px 0 0">Map stores the <b>first</b> index of each sum and is never overwritten → shortest chop → longest subarray. mp[0] = −1 (empty prefix before index 0). Zeros are why overwriting breaks it: [1,0,0,1], k=1 → 3.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put mp[0] = −1.</li><li>Add the current number to the prefix sum.</li><li>If sum − k is in the map, update ans with i − mp[sum − k].</li><li>Store sum with index i only if it isn't in the map yet (keep the first index).</li></ol>
   </div>
 
   <h3>Code · Time O(n) · Space O(n)</h3>
@@ -323,6 +333,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Longest Sum K with k = 0, so required = current. If I've seen this same prefix sum before, everything between then and now adds to 0. Length = i − first index of that sum.</b></p>
     <p style="margin:6px 0 0">if seen → measure, else → store. Because a seen sum is never stored again, the first index stays automatically. mp[0] = −1.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put mp[0] = −1.</li><li>Add the current number to the prefix sum.</li><li>If this sum was seen before, update ans with i − mp[sum].</li><li>Otherwise store mp[sum] = i.</li></ol>
   </div>
 
   <h3>Code · Time O(n) · Space O(n)</h3>
@@ -356,6 +368,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
 
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Turn every 0 into −1. Equal 0s and 1s = the −1s and +1s cancel = sum 0. So it's Largest Subarray with Sum 0: same prefix sum seen before → the part in between is balanced.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Treat 0 as −1 and 1 as +1, and keep a prefix sum.</li><li>Put mp[0] = −1.</li><li>If the sum was seen before, update ans with i − mp[sum].</li><li>Otherwise store mp[sum] = i.</li></ol>
   </div>
 
   <h3>Code · Time O(n) · Space O(n)</h3>
@@ -391,6 +405,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Everything except i = (product of everything on its left) × (product of everything on its right). One pass from the left, one from the right, multiplying into the same ans array.</b></p>
     <p style="margin:6px 0 0">Store first, then include: ans[i] *= curr comes before curr *= nums[i], so nums[i] never multiplies itself.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Fill ans with 1s.</li><li>Left to right: ans[i] *= product so far, then multiply nums[i] into the product.</li><li>Right to left: same with a fresh product, so ans[i] = left part × right part.</li></ol>
   </div>
 
   <h3>My code · Time O(n) · Space O(1) extra</h3>
@@ -427,6 +443,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Same remainder twice → the part in between is divisible by k (two numbers with the same remainder differ by a multiple of k). So it's 560, but I look up the same remainder instead of sum − k.</b></p>
     <p style="margin:6px 0 0">mp[0] = 1 (empty prefix). Negative fix: rem = ((sum % k) + k) % k, because in C++ -2 % 5 = -2, but it should count as 3.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put mp[0] = 1.</li><li>Add the current number to sum and take rem = ((sum % k) + k) % k.</li><li>Add mp[rem] to the answer (same remainder seen before).</li><li>Store rem: mp[rem]++.</li></ol>
   </div>
 
   <h3>Code · Time O(n) · Space O(k)</h3>
@@ -460,6 +478,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Grow right; while the sum is enough, record the length and shrink from the left.</b></p>
     <p style="margin:6px 0 0">Works only because all numbers are positive: adding always raises the sum, removing always lowers it. Each element enters and leaves once → O(n).</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Add nums[right] to sum (grow the window).</li><li>While sum ≥ target: update ans with the window length, remove nums[left], move left.</li><li>Return 0 if ans never changed.</li></ol>
   </div>
 
   <h3>Code · Time O(n) · Space O(1)</h3>
@@ -500,6 +520,8 @@ auto [a, b] = pr;                               // unpack a pair</pre>
   <div class="idea">💡 <b>Intuition (Hinglish)</b>
     <p style="margin:6px 0 0"><b>Queue = kaam ke start points (chop points i). Front se: jo answer de chuka, use nikaalo. Back se: jo mujhse purana bhi hai aur bada bhi, use nikaalo. Phir khud ko daalo.</b></p>
     <p style="margin:6px 0 0">pre[j] − pre[i] = sum of nums[i..j−1], length j − i. Front pop: is start ka best answer mil gaya, aage sirf lamba milega. Back pop: j baad mein hai (chhota subarray) aur prefix chhota hai (bada sum) → har tarah better. Each index pushed/popped once → O(n).</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Build pre with n + 1 entries.</li><li>For each j: while pre[j] − pre[front] ≥ k, record j − front and pop the front.</li><li>While pre[back] ≥ pre[j], pop the back.</li><li>Push j.</li></ol>
   </div>
 
   <h3>Code · Time O(n) · Space O(n)</h3>
@@ -644,6 +666,8 @@ start();
   <div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>The front of the queue always holds the biggest element of the current window. New element smaller → just add it at the back. New element bigger → pop from the back until the back is bigger, then add. Pop from the front only when the front index goes out of the window.</b></p>
     <p style="margin:6px 0 0">Front pop = window moved past it. Back pop = a new bigger element came. Front = answer once the window is full.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Pop the front if its index has left the window.</li><li>Pop the back while it is smaller than the new element.</li><li>Push the new index.</li><li>Once the window is full, the front is this window's answer.</li></ol>
   </div>
 
   <h3>My code · Time O(n) · Space O(k)</h3>
@@ -684,6 +708,8 @@ start();
   <p>Largest product of a continuous subarray. [2,3,-2,4] → 6.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Product from the left and product from the right; take the max of both at every step. Reset to 1 after a zero. Even negatives → whole part is positive; odd → drop one negative, so the answer is a prefix or a suffix.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If prefix or suffix became 0, reset it to 1.</li><li>Multiply nums[i] into prefix and nums[n−1−i] into suffix.</li><li>Update ans with the larger of the two.</li></ol>
   </div>
   <h3>Code · Time O(n) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">maxProduct</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
@@ -710,6 +736,8 @@ start();
   <div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Find the smaller side. On that side: if the bar is less than its max, water can be stored → add max − bar. Else update the max to the current bar. Then move: from the left go rightwards, from the right go leftwards.</b></p>
     <p style="margin:6px 0 0">Water on a bar = min(tallest left, tallest right) − its height. The smaller side's max is already the min, so it can be settled right away.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Keep left, right, maxleft and maxright.</li><li>Work on the smaller side.</li><li>If the bar is below that side's max, add max − bar to the water; otherwise update the max.</li><li>Move that pointer inward.</li></ol>
   </div>
   <h3>My code · Time O(n) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">trap</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; A) {
@@ -742,7 +770,8 @@ start();
   <p>Bars of width 1; largest rectangle area. [2,1,5,6,2,3] → 10 (5×2).</p>
   <div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Each bar's rectangle spreads until a smaller bar on both sides. Keep a monotonically increasing stack. When a smaller bar arrives, it is the right boundary for every taller bar on top of the stack.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> pop the top, height = h[top]. Right boundary = i, left boundary = new top (the smaller bar under it). width = i − newTop − 1, or i if the stack is empty. ans = max(ans, height × width). Push i. At the end use height 0 to flush the stack.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>For each bar (plus a height-0 bar at the end), pop while the top is taller than the current bar.</li><li>For each popped bar: height = its height, width = i − new top − 1 (or i if the stack is empty).</li><li>Update ans with height × width.</li><li>Push i.</li></ol>
   </div>
   <div class="v84" id="v84">
 <style>

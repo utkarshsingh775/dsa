@@ -57,7 +57,8 @@
   <p>Sorted array rotated at some pivot; find target's index or −1 in O(log n). [4,5,6,7,0,1,2], 0 → 4.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Cut at mid — one half is always sorted. If the key lies inside the sorted half, go there; otherwise go to the other half.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> arr[s] &lt;= arr[mid] → left sorted: key in [arr[s], arr[mid]) → e = mid−1, else s = mid+1. Else right sorted: key in (arr[mid], arr[e]] → s = mid+1, else e = mid−1.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Find mid; if it is the key, return mid.</li><li>If the left half is sorted: go left when the key lies in it, else go right.</li><li>Otherwise the right half is sorted: go right when the key lies in it, else go left.</li></ol>
   </div>
   <h3>My code · Time O(log n) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">search</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr, <span class="t">int</span> key) {
@@ -88,7 +89,8 @@
   <p>[4,5,6,7,0,1,2] → min 0 · rotated 4 times (index of the min).</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>The min sits in the unsorted half. A sorted half's min is its first element: record it and search the other half. If the whole range is sorted, arr[low] is the min — stop.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> arr[low] &lt;= arr[high] → ans = min(ans, arr[low]), break. Left sorted → ans = min(ans, arr[low]), low = mid+1. Right sorted → ans = min(ans, arr[mid]), high = mid−1. <b>Rotation count</b> = index of the min: store the index whenever ans improves.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the range is already sorted, arr[low] is the min: take it and stop.</li><li>If the left half is sorted, take arr[low] and go right.</li><li>Otherwise take arr[mid] and go left.</li><li>Rotation count: also store the index of the min.</li></ol>
   </div>
   <h3>My code · Time O(log n) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">findMin</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
@@ -124,8 +126,9 @@
   <p>Every element appears twice except one; sorted; O(log n). [1,1,2,3,3,4,4,8,8] → 2.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Left of the single, every pair sits at (even, odd). Right of the single, everything shifts by one → (odd, even). So any mid tells you which side of the single you are on.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> check the two ends first (so mid−1 and mid+1 always exist), search low = 1 … high = n−2. mid differs from both neighbours → it's the single. (mid odd and == mid−1) or (mid even and == mid+1) → pattern intact → single on the right → low = mid+1. Else pattern broken → single on the left → high = mid−1.</p>
     <p style="margin:6px 0 0;font-family:monospace;font-size:13px">index 0 1 2 3 4 5 6 7 8 · value 1 1 2 3 3 4 4 8 8 · pairs (0,1) | single at 2 | (3,4) (5,6) (7,8)</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Check the first and last elements separately.</li><li>If mid differs from both neighbours, it is the answer.</li><li>If the pair at mid is intact (odd and equals the left, or even and equals the right), go right.</li><li>Otherwise go left.</li></ol>
   </div>
 <div class="v5" id="v5">
 <style>
@@ -235,7 +238,8 @@ start();
   <p>Peak = bigger than both neighbours (outside = −∞). Return any peak index in O(log n). [1,2,1,3,5,6,4] → 1 or 5.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Uphill at mid (bigger than the left) → keep walking right and you must hit a peak, since the array ends at −∞. Downhill → a peak is on the left.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> check ends first, search 1..n−2. arr[mid] &gt; both neighbours → return mid. arr[mid] &gt; arr[mid−1] (uphill) → low = mid+1. Else → high = mid−1.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Check the first and last elements separately.</li><li>If mid is bigger than both neighbours, it is a peak.</li><li>If mid is bigger than its left (uphill), go right.</li><li>Otherwise go left.</li></ol>
   </div>
   <h3>My code · Time O(log n) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">findPeakElement</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
@@ -264,7 +268,8 @@ start();
   <p>Min speed k (bananas/hour, one pile per hour) to finish within h hours. [3,6,7,11], h=8 → 4.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Search the answer range, not the array: k ∈ [1, max pile]. If k works, every faster k works too (monotonic yes/no) → find the first k that works.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> hours(k) = Σ ceil(pile/k) — even 1 leftover banana takes a whole hour. hours(mid) ≤ h → ans = mid, high = mid−1 (try slower). Else low = mid+1.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Search speeds from 1 to the biggest pile.</li><li>For mid, add up ceil(pile / mid) for each pile.</li><li>If the hours fit in h, save mid and try slower; otherwise go faster.</li></ol>
   </div>
   <h3>Code · Time O(n log max) · Space O(1)</h3>
 <pre><span class="t">long long</span> <span class="f">hoursNeeded</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; piles,<span class="t">int</span> k){
@@ -296,7 +301,8 @@ start();
   <p>Ship packages in order; min daily capacity to finish within days. [1..10], days 5 → 15.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Search the answer: capacity ∈ [max weight, sum of weights]. Bigger capacity always works if a smaller one did → find the first capacity that works.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> daysNeeded(cap): load packages in order; next one doesn't fit → new day. daysNeeded(mid) ≤ days → ans = mid, high = mid−1. Else low = mid+1.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Search capacity from the biggest weight to the total weight.</li><li>For mid, count the days: load packages in order, start a new day when the next one doesn't fit.</li><li>If the days fit, save mid and try smaller; otherwise go bigger.</li></ol>
   </div>
   <h3>Code · Time O(n log sum) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">daysNeeded</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; weights,<span class="t">int</span> cap){
@@ -329,7 +335,8 @@ start();
   <p>Split into k continuous parts, minimise the largest part sum. [7,2,5,10,8], k=2 → 18. Same as Book Allocation / Painter's Partition.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>1011 in disguise: parts = days, largest part sum = ship capacity. Range [max element, sum].</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> partsNeeded(limit): keep adding; next would go over → new part. parts ≤ k → ans = mid, high = mid−1. Else low = mid+1.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Search the limit from the biggest element to the total sum.</li><li>For mid, count the parts: add numbers until the next one would go over.</li><li>If parts ≤ k, save mid and try smaller; otherwise go bigger.</li></ol>
   </div>
   <h3>Code · Time O(n log sum) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">partsNeeded</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums,<span class="t">int</span> limit){
@@ -362,7 +369,8 @@ start();
   <p>[5,7,7,8,8,10], target 8 → [3,4]; not present → [−1,−1].</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Binary search twice and don't stop when you find target: save it and keep searching — left for the first, right for the last.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> found → ans = mid; first → high = mid−1, last → low = mid+1. Smaller → low = mid+1. Bigger → high = mid−1. Count = last − first + 1.</p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Binary search for the first position: on a hit, save it and keep searching left.</li><li>Binary search again for the last position: on a hit, save it and keep searching right.</li><li>Return both (−1 if not found).</li></ol>
   </div>
 <div class="v34" id="v34">
 <style>
