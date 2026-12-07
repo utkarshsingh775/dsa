@@ -355,5 +355,118 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · B8</div>
+<div class="q">
+  <h2>34. Find First and Last Position of Element in Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/">leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array</a></div>
+  <p>[5,7,7,8,8,10], target 8 → [3,4]; not present → [−1,−1].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Binary search twice and don't stop when you find target: save it and keep searching — left for the first, right for the last.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> found → ans = mid; first → high = mid−1, last → low = mid+1. Smaller → low = mid+1. Bigger → high = mid−1. Count = last − first + 1.</p>
+  </div>
+<div class="v34" id="v34">
+<style>
+.v34{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.v34 .arr{display:flex;gap:6px;margin-top:6px}
+.v34 .cw{display:flex;flex-direction:column;align-items:center;width:48px}
+.v34 .ptr{height:40px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:12px monospace;font-weight:700}
+.v34 .ptr span{display:block;line-height:13px}
+.v34 .c{width:48px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #bbb;border-radius:8px;font:16px monospace;background:#fff;transition:all .35s}
+.v34 .ix{font-size:11px;color:#999;margin-top:2px}
+.v34 .gone{opacity:.25}
+.v34 .mid{background:#B5D4F4;border-color:#185FA5;color:#042C53}
+.v34 .hit{background:#C0DD97;border-color:#3B6D11;color:#173404}
+.v34 .first{box-shadow:0 0 0 3px #534AB7}
+.v34 .last{box-shadow:0 0 0 3px #D85A30}
+.v34 .msg{font-size:15px;line-height:1.55;min-height:48px;margin:12px 0 10px;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.v34 button,.v34 input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · 34</b>
+<label style="font-size:13px;color:#666;margin-left:auto">nums</label><input class="fN" value="5,7,7,8,8,8,10" style="width:170px">
+<label style="font-size:13px;color:#666">target</label><input class="fT" value="8" style="width:44px">
+<button class="fRun">▶ Run</button><button class="fPause">⏸ Pause</button>
+<input class="fSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<div class="arr fArr"></div>
+<div class="msg fMsg"></div>
+<div style="font-size:15px">pass: <b class="fP">–</b> · low = <b class="fL">–</b> · high = <b class="fH">–</b> · mid = <b class="fM">–</b> · first = <b class="fF" style="color:#534AB7">–</b> · last = <b class="fLa" style="color:#D85A30">–</b> <span class="fErr" style="font-size:13px;color:#a32d2d;margin-left:10px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:8px">blue = mid · green = mid equals target · purple ring = best "first" so far · orange ring = best "last" so far · faded = outside low..high</div>
+<script>
+(function(){
+var R=document.getElementById('v34');function q(c){return R.querySelector(c);}
+var A=[],T=0,acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.fSp').value];}
+function plan(){acts=[];var F=-1,L=-1;
+[['first',true],['last',false]].forEach(function(ps){var lo=0,hi=A.length-1,ans=-1,name=ps[0],isF=ps[1];
+acts.push({p:name,lo:lo,hi:hi,F:F,L:L,m:'Pass '+(isF?'1: find FIRST':'2: find LAST')+' '+T+'. low = 0, high = '+hi+'.'});
+while(lo<=hi){var mid=lo+Math.floor((hi-lo)/2);
+if(A[mid]===T){ans=mid;if(isF)F=mid;else L=mid;
+acts.push({p:name,lo:lo,hi:hi,mid:mid,hit:1,F:F,L:L,m:'mid = '+mid+', nums[mid] = '+A[mid]+' == target → save '+name+' = '+mid+'. Keep looking '+(isF?'LEFT → high = mid − 1 = '+(mid-1):'RIGHT → low = mid + 1 = '+(mid+1))+'.'});
+if(isF)hi=mid-1;else lo=mid+1;}
+else if(A[mid]<T){acts.push({p:name,lo:lo,hi:hi,mid:mid,F:F,L:L,m:'mid = '+mid+', '+A[mid]+' < '+T+' → go right → low = '+(mid+1)+'.'});lo=mid+1;}
+else{acts.push({p:name,lo:lo,hi:hi,mid:mid,F:F,L:L,m:'mid = '+mid+', '+A[mid]+' > '+T+' → go left → high = '+(mid-1)+'.'});hi=mid-1;}}
+acts.push({p:name,lo:lo,hi:hi,F:F,L:L,m:'low > high → pass done. '+name+' = '+ans+'.'});});
+acts.push({p:'done',lo:-1,hi:-2,F:F,L:L,done:1,m:'Answer = ['+F+', '+L+']'+(F>=0?'. Count = last − first + 1 = '+(L-F+1)+'.':' (not found).')});}
+function render(a){var box=q('.fArr');box.innerHTML='';
+A.forEach(function(v,i){var w=document.createElement('div');w.className='cw';var p=[];
+if(!a.done){if(i===a.lo)p.push('<span style="color:#3B6D11">low</span>');if(i===a.hi)p.push('<span style="color:#A32D2D">high</span>');if(a.mid===i)p.push('<span style="color:#185FA5">mid ▼</span>');}
+var cls='c';if(!a.done&&(i<a.lo||i>a.hi))cls+=' gone';if(a.mid===i)cls+=a.hit?' hit':' mid';
+if(i===a.F)cls+=' first';if(i===a.L)cls+=' last';if(a.done&&a.F>=0&&i>=a.F&&i<=a.L)cls+=' hit';
+w.innerHTML='<div class="ptr">'+p.join('')+'</div><div class="'+cls+'">'+v+'</div><div class="ix">'+i+'</div>';box.appendChild(w);});
+q('.fP').textContent=a.p;q('.fL').textContent=a.done?'–':a.lo;q('.fH').textContent=a.done?'–':a.hi;q('.fM').textContent=a.mid===undefined?'–':a.mid;
+q('.fF').textContent=a.F;q('.fLa').textContent=a.L;}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];render(a);q('.fMsg').textContent=a.m;timer=setTimeout(step,delay());}
+function start(){var er=q('.fErr');er.textContent='';
+var arr=q('.fN').value.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);
+var t=Number(q('.fT').value);
+if(!arr.length||arr.length>13||arr.some(isNaN)||!arr.every(function(x,i){return i===0||arr[i-1]<=x;})){er.textContent='Enter a sorted array (up to 13 numbers)';return;}
+if(q('.fT').value.trim()===''||isNaN(t)){er.textContent='Enter a target';return;}
+clearTimeout(timer);A=arr;T=t;plan();ai=0;q('.fPause').textContent='⏸ Pause';step();}
+q('.fRun').onclick=start;
+q('.fPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.fPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.fPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>Code · Time O(log n) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">findPos</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums,<span class="t">int</span> target,<span class="t">bool</span> first){
+    <span class="t">int</span> low=<span class="n">0</span>, high=nums.<span class="f">size</span>()-<span class="n">1</span>, ans=-<span class="n">1</span>;
+    <span class="k">while</span>(low&lt;=high){
+        <span class="t">int</span> mid=low+(high-low)/<span class="n">2</span>;
+        <span class="k">if</span>(nums[mid]==target){
+            ans=mid;                          <span class="c">// found one, maybe not first/last</span>
+            <span class="k">if</span>(first) high=mid-<span class="n">1</span>;            <span class="c">// look further left</span>
+            <span class="k">else</span> low=mid+<span class="n">1</span>;                  <span class="c">// look further right</span>
+        }
+        <span class="k">else if</span>(nums[mid]&lt;target) low=mid+<span class="n">1</span>;
+        <span class="k">else</span> high=mid-<span class="n">1</span>;
+    }
+    <span class="k">return</span> ans;
+}
+<span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">searchRange</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums, <span class="t">int</span> target) {
+    <span class="k">return</span> {<span class="f">findPos</span>(nums,target,<span class="k">true</span>), <span class="f">findPos</span>(nums,target,<span class="k">false</span>)};
+}</pre>
+  <h3>Lower bound and upper bound</h3>
+  <p style="font-size:14px"><b>lower_bound(x)</b> = first index with value <b>≥ x</b>. <b>upper_bound(x)</b> = first index with value <b>&gt; x</b>. Not found → n (one past the end).</p>
+  <p style="font-size:13px;font-family:monospace">nums = [5, 7, 7, 8, 8, 10] (idx 0..5)<br>lower_bound(8) = 3 · upper_bound(8) = 5 · lower_bound(9) = 5 · upper_bound(9) = 5 · lower_bound(11) = 6 = n</p>
+<pre><span class="c">// lower bound: first index with nums[i] &gt;= x</span>
+<span class="t">int</span> <span class="f">lowerBound</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums,<span class="t">int</span> x){
+    <span class="t">int</span> low=<span class="n">0</span>, high=nums.<span class="f">size</span>()-<span class="n">1</span>, ans=nums.<span class="f">size</span>();
+    <span class="k">while</span>(low&lt;=high){
+        <span class="t">int</span> mid=low+(high-low)/<span class="n">2</span>;
+        <span class="k">if</span>(nums[mid]&gt;=x){ ans=mid; high=mid-<span class="n">1</span>; }   <span class="c">// candidate, try further left</span>
+        <span class="k">else</span> low=mid+<span class="n">1</span>;
+    }
+    <span class="k">return</span> ans;
+}
+<span class="c">// upper bound: same, just &gt; instead of &gt;=</span>
+<span class="c">// STL: lower_bound(nums.begin(), nums.end(), x) - nums.begin();</span>
+<span class="c">//      upper_bound(nums.begin(), nums.end(), x) - nums.begin();</span></pre>
+  <p style="font-size:13px"><b>Uses:</b> first = lower_bound(t) (check nums[first] == t) · last = upper_bound(t) − 1 · count = upper − lower · insert position (35) = lower_bound · floor = upper_bound − 1 · ceil = lower_bound.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
