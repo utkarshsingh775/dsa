@@ -261,5 +261,116 @@
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · L6</div>
+<div class="q">
+  <h2>234. Palindrome Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/palindrome-linked-list/">leetcode.com/problems/palindrome-linked-list</a></div>
+  <p>Same forwards and backwards, O(1) space. 1→2→2→1 → true · 1→2 → false.</p>
+  <div class="idea">💡 <b>Intuition (in my words)</b>
+    <p style="margin:6px 0 0"><b>Find the middle of the list, reverse the right half, then compare the left half and the right half one by one.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> slow/fast with fast->next &amp;&amp; fast->next->next (slow stops at the end of the first half). slow->next = reverse(slow->next). Walk dummy from head and slow from slow->next; any mismatch → false.</p>
+  </div>
+<div class="vp" id="vp">
+<style>
+.vp{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vp svg{width:100%;height:auto;display:block}
+.vp .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vp button,.vp input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Simulation · 234</b>
+<label style="font-size:13px;color:#666;margin-left:auto">list</label><input class="pN" value="1,2,3,2,1" style="width:160px">
+<button class="pRun">▶ Run</button><button class="pPause">⏸ Pause</button>
+<input class="pSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<svg class="pSvg" viewBox="0 0 680 230"></svg>
+<div class="msg pMsg"></div>
+<div style="font-size:15px">phase: <b class="pPh">–</b> <span class="pErr" style="font-size:13px;color:#a32d2d;margin-left:10px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:8px">arrows = next pointers (orange = just changed) · tags under a node = which pointers sit on it · green / red = values matched / mismatched</div>
+<script>
+(function(){
+var R=document.getElementById('vp');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',V=[],acts=[],ai=0,timer=null;
+var PC={slow:'#185FA5',fast:'#A32D2D',prev:'#534AB7',temp:'#0F6E56',front:'#854F0B',dummy:'#993556'};
+function delay(){return [0,3200,2200,1400,850,400][+q('.pSp').value];}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function plan(){acts=[];var n=V.length,nx=[];for(var i=0;i<n;i++)nx.push(i+1<n?i+1:null);
+function snap(ph,m,ptr,o){o=o||{};acts.push({ph:ph,m:m,nx:nx.slice(),ptr:JSON.parse(JSON.stringify(ptr)),hot:o.hot,col:o.col||{}});}
+var slow=0,fast=0;snap('1 · find middle','slow = fast = head.',{slow:0,fast:0});
+while(nx[fast]!==null&&nx[nx[fast]]!==null){slow=nx[slow];fast=nx[nx[fast]];snap('1 · find middle','fast->next and fast->next->next exist → slow 1 step, fast 2 steps.',{slow:slow,fast:fast});}
+snap('1 · find middle','fast can\'t take 2 more steps → stop. slow = '+V[slow]+' (index '+slow+') = end of the first half.',{slow:slow,fast:fast});
+var prev=null,temp=nx[slow];var col={};for(var c=slow+1;c<n;c++)col[c]='half';
+snap('2 · reverse right half','reverse(slow->next): temp = '+(temp===null?'NULL':V[temp])+', prev = NULL.',{slow:slow,temp:temp,prev:prev},{col:col});
+while(temp!==null){var front=nx[temp];
+snap('2 · reverse right half','front = temp->next = '+(front===null?'NULL':V[front])+' (save the rest).',{slow:slow,temp:temp,prev:prev,front:front},{col:col});
+nx[temp]=prev;snap('2 · reverse right half','temp->next = prev → '+V[temp]+' now points to '+(prev===null?'NULL':V[prev])+'.',{slow:slow,temp:temp,prev:prev,front:front},{hot:temp,col:col});
+prev=temp;temp=front;snap('2 · reverse right half','prev = temp, temp = front.',{slow:slow,temp:temp,prev:prev},{col:col});}
+nx[slow]=prev;snap('3 · reconnect','slow->next = reverse(...) = '+V[prev]+' (the new head of the right half).',{slow:slow,prev:prev},{hot:slow,col:col});
+slow=nx[slow];var dummy=0;snap('4 · compare','slow = slow->next = '+V[slow]+', dummy = head = '+V[0]+'.',{slow:slow,dummy:dummy},{col:col});
+var cc={};while(slow!==null){var ok=V[dummy]===V[slow];cc[dummy]=ok?'ok':'bad';cc[slow]=ok?'ok':'bad';
+snap('4 · compare','dummy '+V[dummy]+(ok?' == ':' != ')+'slow '+V[slow]+(ok?' → match, move both.':' → mismatch → return false.'),{slow:slow,dummy:dummy},{col:JSON.parse(JSON.stringify(cc))});
+if(!ok){acts.push({ph:'done',m:'Not a palindrome → false.',nx:nx.slice(),ptr:{},col:cc,end:1});return;}
+dummy=nx[dummy];slow=nx[slow];}
+acts.push({ph:'done',m:'slow reached NULL with every pair matching → true (palindrome).',nx:nx.slice(),ptr:{},col:cc,end:1});}
+function draw(a){var s=q('.pSvg');s.innerHTML='';var n=V.length,W=680,gap=(W-80)/Math.max(n-1,1),y=90;
+var df=el('defs',{});[['pa','#888'],['ph','#D85A30']].forEach(function(m){var mk=el('marker',{id:m[0],viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'});mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:m[1]}));df.appendChild(mk);});s.appendChild(df);
+function X(i){return 40+i*gap;}
+a.nx.forEach(function(j,i){var hot=a.hot===i,col=hot?'#D85A30':'#888',mk=hot?'url(#ph)':'url(#pa)';
+if(j===null){var t=el('text',{x:X(i)+(i===n-1?32:0),y:y-(i===n-1?0:34),'text-anchor':'middle','font-size':11,fill:hot?'#D85A30':'#aaa'});t.textContent=(i===n-1&&!hot)?'→ NULL':'next: NULL';if(i!==n-1||hot||a.nx[i]===null)s.appendChild(t);return;}
+if(j===i+1)s.appendChild(el('line',{x1:X(i)+22,y1:y-4,x2:X(j)-22,y2:y-4,stroke:col,'stroke-width':2,'marker-end':mk}));
+else if(j===i-1)s.appendChild(el('line',{x1:X(i)-22,y1:y+6,x2:X(j)+22,y2:y+6,stroke:col,'stroke-width':2,'marker-end':mk}));
+else{var mx=(X(i)+X(j))/2;s.appendChild(el('path',{d:'M'+X(i)+','+(y-20)+' Q'+mx+','+(y-80)+' '+X(j)+','+(y-20),fill:'none',stroke:col,'stroke-width':2,'marker-end':mk}));}});
+V.forEach(function(v,i){var c=a.col[i],f='#F1EFE8',st='#888780';if(c==='half'){f='#EEEDFE';st='#534AB7';}if(c==='ok'){f='#C0DD97';st='#3B6D11';}if(c==='bad'){f='#F7C1C1';st='#A32D2D';}
+s.appendChild(el('rect',{x:X(i)-20,y:y-18,width:40,height:36,rx:8,fill:f,stroke:st,'stroke-width':2}));
+var t=el('text',{x:X(i),y:y+6,'text-anchor':'middle','font-size':16,fill:'#2C2C2A'});t.textContent=v;s.appendChild(t);
+var ix=el('text',{x:X(i),y:y+32,'text-anchor':'middle','font-size':10,fill:'#aaa'});ix.textContent=i;s.appendChild(ix);
+var row=0;Object.keys(a.ptr).forEach(function(k){if(a.ptr[k]===i){var tg=el('text',{x:X(i),y:y+50+row*16,'text-anchor':'middle','font-size':12,'font-weight':700,fill:PC[k]});tg.textContent='↑ '+k;s.appendChild(tg);row++;}});});
+var nulls=Object.keys(a.ptr).filter(function(k){return a.ptr[k]===null;});if(nulls.length){var t2=el('text',{x:W-10,y:y+50,'text-anchor':'end','font-size':12,fill:'#888'});t2.textContent=nulls.join(', ')+' = NULL';s.appendChild(t2);}}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];draw(a);q('.pMsg').textContent=a.m;q('.pPh').textContent=a.ph;timer=setTimeout(step,delay());}
+function start(){var er=q('.pErr');er.textContent='';var arr=q('.pN').value.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);
+if(arr.length<2||arr.length>9||arr.some(isNaN)){er.textContent='Enter 2 to 9 numbers';return;}
+clearTimeout(timer);V=arr;plan();ai=0;q('.pPause').textContent='⏸ Pause';step();}
+q('.pRun').onclick=start;
+q('.pPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.pPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.pPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>My code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">ListNode</span>* <span class="f">reverse</span>(<span class="t">ListNode</span>* head){
+    <span class="t">ListNode</span>* prev=NULL;
+    <span class="t">ListNode</span>* front;
+    <span class="t">ListNode</span>* temp=head;
+    <span class="k">while</span>(temp!=NULL){
+        front=temp-&gt;next;
+        temp-&gt;next=prev;
+        prev=temp;
+        temp=front;
+    }
+    <span class="k">return</span> prev;
+}
+<span class="t">bool</span> <span class="f">isPalindrome</span>(<span class="t">ListNode</span>* head) {
+    <span class="k">if</span>(head==NULL || head-&gt;next==NULL)<span class="k">return</span> <span class="k">true</span>;   <span class="c">// check head==NULL first</span>
+    <span class="t">ListNode</span>* slow=head;
+    <span class="t">ListNode</span>* fast=head;
+    <span class="k">while</span>(fast-&gt;next!=NULL &amp;&amp; fast-&gt;next-&gt;next!=NULL){   <span class="c">// 1. middle</span>
+        slow=slow-&gt;next;
+        fast=fast-&gt;next-&gt;next;
+    }
+    slow-&gt;next=<span class="f">reverse</span>(slow-&gt;next);                      <span class="c">// 2. reverse right half</span>
+    slow=slow-&gt;next;
+    <span class="t">ListNode</span>* dummy=head;
+    <span class="k">while</span>(slow!=NULL){                                   <span class="c">// 3. compare</span>
+        <span class="k">if</span>(dummy-&gt;val!=slow-&gt;val)<span class="k">return</span> <span class="k">false</span>;
+        dummy=dummy-&gt;next;
+        slow=slow-&gt;next;
+    }
+    <span class="k">return</span> <span class="k">true</span>;
+}</pre>
+  <p style="font-size:13px">Easy version first in an interview: copy values into a vector and two-pointer it (O(n) space), then optimise.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
