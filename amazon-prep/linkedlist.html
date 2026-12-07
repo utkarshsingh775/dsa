@@ -266,9 +266,9 @@
   <h2>234. Palindrome Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/palindrome-linked-list/">leetcode.com/problems/palindrome-linked-list</a></div>
   <p>Same forwards and backwards, O(1) space. 1→2→2→1 → true · 1→2 → false.</p>
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Find the middle of the list, reverse the right half, then compare the left half and the right half one by one.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> slow/fast with fast->next &amp;&amp; fast->next->next (slow stops at the end of the first half). slow->next = reverse(slow->next). Walk dummy from head and slow from slow->next; any mismatch → false.</p>
+    <p style="margin:6px 0 0"><b>Action:</b> slow/fast with fast->next &amp;&amp; fast->next->next (slow stops at the end of the first half). slow->next = reverse(slow->next). Walk first from head and temp from the reversed half; any mismatch → false. Reverse it back at the end to restore the list.</p>
   </div>
 <div class="vp" id="vp">
 <style>
@@ -337,36 +337,45 @@ start();
 </script>
 </div>
 
-  <h3>My code · Time O(n) · Space O(1)</h3>
-<pre><span class="t">ListNode</span>* <span class="f">reverse</span>(<span class="t">ListNode</span>* head){
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">ListNode</span>* <span class="f">reverseList</span>(<span class="t">ListNode</span>* head){
     <span class="t">ListNode</span>* prev=NULL;
-    <span class="t">ListNode</span>* front;
-    <span class="t">ListNode</span>* temp=head;
-    <span class="k">while</span>(temp!=NULL){
-        front=temp-&gt;next;
-        temp-&gt;next=prev;
-        prev=temp;
-        temp=front;
+    <span class="t">ListNode</span>* curr=head;
+    <span class="k">while</span>(curr!=NULL){
+        <span class="t">ListNode</span>* next=curr-&gt;next;
+        curr-&gt;next=prev;
+        prev=curr;
+        curr=next;
     }
     <span class="k">return</span> prev;
 }
 <span class="t">bool</span> <span class="f">isPalindrome</span>(<span class="t">ListNode</span>* head) {
-    <span class="k">if</span>(head==NULL || head-&gt;next==NULL)<span class="k">return</span> <span class="k">true</span>;   <span class="c">// check head==NULL first</span>
+    <span class="k">if</span>(head==NULL || head-&gt;next==NULL) <span class="k">return</span> <span class="k">true</span>;
+
+    <span class="c">// 1. slow stops at the end of the first half</span>
     <span class="t">ListNode</span>* slow=head;
     <span class="t">ListNode</span>* fast=head;
-    <span class="k">while</span>(fast-&gt;next!=NULL &amp;&amp; fast-&gt;next-&gt;next!=NULL){   <span class="c">// 1. middle</span>
+    <span class="k">while</span>(fast-&gt;next!=NULL &amp;&amp; fast-&gt;next-&gt;next!=NULL){
         slow=slow-&gt;next;
         fast=fast-&gt;next-&gt;next;
     }
-    slow-&gt;next=<span class="f">reverse</span>(slow-&gt;next);                      <span class="c">// 2. reverse right half</span>
-    slow=slow-&gt;next;
-    <span class="t">ListNode</span>* dummy=head;
-    <span class="k">while</span>(slow!=NULL){                                   <span class="c">// 3. compare</span>
-        <span class="k">if</span>(dummy-&gt;val!=slow-&gt;val)<span class="k">return</span> <span class="k">false</span>;
-        dummy=dummy-&gt;next;
-        slow=slow-&gt;next;
+
+    <span class="c">// 2. reverse the second half</span>
+    <span class="t">ListNode</span>* second=<span class="f">reverseList</span>(slow-&gt;next);
+
+    <span class="c">// 3. compare both halves</span>
+    <span class="t">ListNode</span>* first=head;
+    <span class="t">ListNode</span>* temp=second;
+    <span class="t">bool</span> ans=<span class="k">true</span>;
+    <span class="k">while</span>(temp!=NULL){
+        <span class="k">if</span>(first-&gt;val!=temp-&gt;val){ ans=<span class="k">false</span>; <span class="k">break</span>; }
+        first=first-&gt;next;
+        temp=temp-&gt;next;
     }
-    <span class="k">return</span> <span class="k">true</span>;
+
+    <span class="c">// 4. restore the list (good to mention)</span>
+    slow-&gt;next=<span class="f">reverseList</span>(second);
+    <span class="k">return</span> ans;
 }</pre>
   <p style="font-size:13px">Easy version first in an interview: copy values into a vector and two-pointer it (O(n) space), then optimise.</p>
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
