@@ -106,5 +106,63 @@
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · L3</div>
+<div class="q">
+  <h2>141. Linked List Cycle <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/linked-list-cycle/">leetcode.com/problems/linked-list-cycle</a></div>
+  <p>Does some node's next point back to an earlier node? 3 → 2 → 0 → −4 → (2) → true.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Two runners on a circular track: the fast one laps the slow one and they meet. No loop → fast runs off the end.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> slow 1 step, fast 2 steps while fast and fast->next exist; slow == fast → true; loop ends → false. Fast gains 1 step per move, so it can't jump over slow.</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">bool</span> <span class="f">hasCycle</span>(<span class="t">ListNode</span> *head) {
+    <span class="t">ListNode</span>* slow=head;
+    <span class="t">ListNode</span>* fast=head;
+    <span class="k">while</span>(fast!=NULL &amp;&amp; fast-&gt;next!=NULL){
+        slow=slow-&gt;next;            <span class="c">// 1 step</span>
+        fast=fast-&gt;next-&gt;next;      <span class="c">// 2 steps</span>
+        <span class="k">if</span>(slow==fast) <span class="k">return</span> <span class="k">true</span>; <span class="c">// caught up → loop</span>
+    }
+    <span class="k">return</span> <span class="k">false</span>;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">slow 2, fast 0 · slow 0, fast 2 · slow −4, fast −4 → true</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · L4</div>
+<div class="q">
+  <h2>142. Linked List Cycle II (start) + Length of Loop <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/linked-list-cycle-ii/">leetcode.com/problems/linked-list-cycle-ii</a> · <a href="https://www.geeksforgeeks.org/problems/find-length-of-loop/1">GFG length of loop</a></div>
+  <p>Return the node where the loop starts (or NULL); and the number of nodes in the loop.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Phase 1: slow/fast meet inside the loop. Phase 2: slow back to head, both move 1 step — they meet at the loop start.</b></p>
+    <p style="margin:6px 0 0"><b>Why:</b> slow walked L + d, fast 2(L + d); the extra L + d is whole laps, so L = laps·C − d. Walking L from the meeting point finishes the lap at the start. <b>Length:</b> after meeting, hold one still and count steps for the other to come back.</p>
+    <p style="margin:6px 0 0;font-family:monospace;font-size:13px">head ──L──► [start] ──d──► [meet] ──(C − d)──► back to start</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">ListNode</span> *<span class="f">detectCycle</span>(<span class="t">ListNode</span> *head) {
+    <span class="t">ListNode</span>* slow=head;
+    <span class="t">ListNode</span>* fast=head;
+    <span class="k">while</span>(fast!=NULL &amp;&amp; fast-&gt;next!=NULL){
+        slow=slow-&gt;next;
+        fast=fast-&gt;next-&gt;next;
+        <span class="k">if</span>(slow==fast){                 <span class="c">// phase 1: met</span>
+            slow=head;                  <span class="c">// phase 2: back to head</span>
+            <span class="k">while</span>(slow!=fast){          <span class="c">// both 1 step</span>
+                slow=slow-&gt;next;
+                fast=fast-&gt;next;
+            }
+            <span class="k">return</span> slow;                <span class="c">// loop start</span>
+        }
+    }
+    <span class="k">return</span> NULL;
+}
+<span class="c">// Length of loop: after slow == fast</span>
+<span class="c">// int len = 1; fast = fast-&gt;next; while(fast != slow){ len++; fast = fast-&gt;next; } return len;</span></pre>
+  <p style="font-size:13px;font-family:monospace">met at −4 → slow = 3, fast = −4 → slow 2, fast 2 → start 2 · length: −4 → 2 → 0 → −4 = 3</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
