@@ -50,6 +50,97 @@
 <div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Tree Notes</div>
 <p style="font-size:14px"><b>Height pattern:</b> 104 returns 1 + max(L, R). 110 adds abs(L − R) &gt; 1 → −1. 543 adds ans = max(ans, L + R). 124 adds ans = max(ans, val + L + R) with L, R ≥ 0, returns val + max(L, R).</p>
 
+
+<div class="q" style="margin-bottom:30px">
+  <h2>🧱 Full code template (end to end: include, node, build from level order, print, find, solutions, main)</h2>
+  <p style="font-size:14px">Build uses −1 for null. findNode gets p and q by value for LCA-style questions. Output: levels 3 / 5 1 / 6 2 0 8 / 7 4, Depth 4, LCA(6, 4) = 5. (Compiled and run.)</p>
+<pre><span class="k">#include &lt;bits/stdc++.h&gt;</span>
+<span class="k">using</span> <span class="k">namespace</span> std;
+
+<span class="c">// 1. Define the node</span>
+<span class="k">struct</span> <span class="t">TreeNode</span> {
+    <span class="t">int</span> val;
+    <span class="t">TreeNode</span>* left;
+    <span class="t">TreeNode</span>* right;
+    <span class="t">TreeNode</span>(<span class="t">int</span> x) : val(x), left(NULL), right(NULL) {}
+};
+
+<span class="c">// 2. Build a tree from level order, -1 = null: {3,9,20,-1,-1,15,7}</span>
+<span class="t">TreeNode</span>* buildTree(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+    <span class="k">if</span> (arr.empty() || arr[0] == -1) <span class="k">return</span> NULL;
+    <span class="t">TreeNode</span>* root = new <span class="t">TreeNode</span>(arr[0]);
+    <span class="t">queue</span>&lt;<span class="t">TreeNode</span>*&gt; q;
+    q.push(root);
+    <span class="t">int</span> i = 1;
+    <span class="k">while</span> (!q.empty() &amp;&amp; i &lt; arr.size()) {
+        <span class="t">TreeNode</span>* node = q.front(); q.pop();
+        <span class="k">if</span> (i &lt; arr.size() &amp;&amp; arr[i] != -1) {          <span class="c">// left child</span>
+            node-&gt;left = new <span class="t">TreeNode</span>(arr[i]);
+            q.push(node-&gt;left);
+        }
+        i++;
+        <span class="k">if</span> (i &lt; arr.size() &amp;&amp; arr[i] != -1) {          <span class="c">// right child</span>
+            node-&gt;right = new <span class="t">TreeNode</span>(arr[i]);
+            q.push(node-&gt;right);
+        }
+        i++;
+    }
+    <span class="k">return</span> root;
+}
+
+<span class="c">// 3. Print level by level</span>
+<span class="t">void</span> printLevelOrder(<span class="t">TreeNode</span>* root) {
+    <span class="k">if</span> (root == NULL) <span class="k">return</span>;
+    <span class="t">queue</span>&lt;<span class="t">TreeNode</span>*&gt; q;
+    q.push(root);
+    <span class="k">while</span> (!q.empty()) {
+        <span class="t">int</span> size = q.size();
+        <span class="k">for</span> (<span class="t">int</span> i = 0; i &lt; size; i++) {
+            <span class="t">TreeNode</span>* node = q.front(); q.pop();
+            cout &lt;&lt; node-&gt;val &lt;&lt; &quot; &quot;;
+            <span class="k">if</span> (node-&gt;left) q.push(node-&gt;left);
+            <span class="k">if</span> (node-&gt;right) q.push(node-&gt;right);
+        }
+        cout &lt;&lt; endl;
+    }
+}
+
+<span class="c">// 4. Find a node by value (needed <span class="k">for</span> LCA / distance K style questions)</span>
+<span class="t">TreeNode</span>* findNode(<span class="t">TreeNode</span>* root, <span class="t">int</span> x) {
+    <span class="k">if</span> (root == NULL || root-&gt;val == x) <span class="k">return</span> root;
+    <span class="t">TreeNode</span>* l = findNode(root-&gt;left, x);
+    <span class="k">if</span> (l != NULL) <span class="k">return</span> l;
+    <span class="k">return</span> findNode(root-&gt;right, x);
+}
+
+<span class="c">// 5. Solutions</span>
+<span class="t">int</span> maxDepth(<span class="t">TreeNode</span>* root) {
+    <span class="k">if</span> (root == NULL) <span class="k">return</span> 0;
+    <span class="k">return</span> 1 + max(maxDepth(root-&gt;left), maxDepth(root-&gt;right));
+}
+<span class="t">TreeNode</span>* lowestCommonAncestor(<span class="t">TreeNode</span>* root, <span class="t">TreeNode</span>* p, <span class="t">TreeNode</span>* q) {
+    <span class="k">if</span> (root == NULL || root == p || root == q) <span class="k">return</span> root;
+    <span class="t">TreeNode</span>* left = lowestCommonAncestor(root-&gt;left, p, q);
+    <span class="t">TreeNode</span>* right = lowestCommonAncestor(root-&gt;right, p, q);
+    <span class="k">if</span> (left == NULL) <span class="k">return</span> right;
+    <span class="k">else</span> <span class="k">if</span> (right == NULL) <span class="k">return</span> left;
+    <span class="k">else</span> <span class="k">return</span> root;
+}
+
+<span class="c">// 6. main</span>
+<span class="t">int</span> main() {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; arr = {3, 5, 1, 6, 2, 0, 8, -1, -1, 7, 4};
+    <span class="t">TreeNode</span>* root = buildTree(arr);
+    printLevelOrder(root);
+    cout &lt;&lt; &quot;Depth: &quot; &lt;&lt; maxDepth(root) &lt;&lt; endl;
+    <span class="t">TreeNode</span>* p = findNode(root, 6);
+    <span class="t">TreeNode</span>* q = findNode(root, 4);
+    cout &lt;&lt; &quot;LCA(6, 4): &quot; &lt;&lt; lowestCommonAncestor(root, p, q)-&gt;val &lt;&lt; endl;
+    <span class="k">return</span> 0;
+}
+</pre>
+</div>
+
 <div class="day newq">Sun, 6 Dec 2026 · T1</div>
 <div class="q">
   <h2>104. Maximum Depth of Binary Tree <span style="font-size:13px;color:#c0561a">· Easy</span></h2>

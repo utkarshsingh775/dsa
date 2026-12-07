@@ -50,6 +50,75 @@
 <div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Linked List Notes</div>
 <p style="font-size:14px"><b>Tricks:</b> slow/fast (middle, cycle, cycle start, palindrome) · gap of n (nth from end) · prev/curr/next reversal (206, k-group) · dummy node (merge, add, flatten) · A→B / B→A switch (intersection) · map original→copy (random pointer).</p>
 
+
+<div class="q" style="margin-bottom:30px">
+  <h2>🧱 Full code template (end to end: include, node, build, print, solution, main)</h2>
+  <p style="font-size:14px">In an interview you may need to write everything yourself. Swap step 4 for any solution. Output: <code>Before: 1 -> 2 -> 3 -> 4 -> 5</code> / <code>After: 1 -> 2 -> 3 -> 5</code>. (Compiled and run.)</p>
+<pre><span class="k">#include &lt;bits/stdc++.h&gt;</span>
+<span class="k">using</span> <span class="k">namespace</span> std;
+
+<span class="c">// 1. Define the node</span>
+<span class="k">struct</span> <span class="t">ListNode</span> {
+    <span class="t">int</span> val;
+    <span class="t">ListNode</span>* next;
+    <span class="t">ListNode</span>(<span class="t">int</span> x) : val(x), next(NULL) {}
+};
+
+<span class="c">// 2. Build a list from a <span class="t">vector</span>: {1,2,3} -&gt; 1 -&gt; 2 -&gt; 3</span>
+<span class="t">ListNode</span>* buildList(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+    <span class="k">if</span> (arr.empty()) <span class="k">return</span> NULL;
+    <span class="t">ListNode</span>* head = new <span class="t">ListNode</span>(arr[0]);
+    <span class="t">ListNode</span>* tail = head;
+    <span class="k">for</span> (<span class="t">int</span> i = 1; i &lt; arr.size(); i++) {
+        tail-&gt;next = new <span class="t">ListNode</span>(arr[i]);   <span class="c">// attach at the end</span>
+        tail = tail-&gt;next;
+    }
+    <span class="k">return</span> head;
+}
+
+<span class="c">// 3. Print the list</span>
+<span class="t">void</span> printList(<span class="t">ListNode</span>* head) {
+    <span class="k">while</span> (head != NULL) {
+        cout &lt;&lt; head-&gt;val;
+        <span class="k">if</span> (head-&gt;next != NULL) cout &lt;&lt; &quot; -&gt; &quot;;
+        head = head-&gt;next;
+    }
+    cout &lt;&lt; endl;
+}
+
+<span class="c">// 4. The solution (19. Remove Nth Node From End)</span>
+<span class="t">ListNode</span>* removeNthFromEnd(<span class="t">ListNode</span>* head, <span class="t">int</span> n) {
+    <span class="t">ListNode</span>* fast = head;
+    <span class="t">ListNode</span>* slow = head;
+    <span class="k">for</span> (<span class="t">int</span> i = 0; i &lt; n; i++) fast = fast-&gt;next;   <span class="c">// gap of n</span>
+    <span class="k">if</span> (fast == NULL) {                              <span class="c">// delete the head</span>
+        <span class="t">ListNode</span>* newHead = head-&gt;next;
+        delete head;
+        <span class="k">return</span> newHead;
+    }
+    <span class="k">while</span> (fast-&gt;next != NULL) {                     <span class="c">// move together</span>
+        fast = fast-&gt;next;
+        slow = slow-&gt;next;
+    }
+    <span class="t">ListNode</span>* del = slow-&gt;next;
+    slow-&gt;next = slow-&gt;next-&gt;next;                   <span class="c">// skip the node</span>
+    delete del;
+    <span class="k">return</span> head;
+}
+
+<span class="c">// 5. main: read input, build, call, print</span>
+<span class="t">int</span> main() {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; arr = {1, 2, 3, 4, 5};
+    <span class="t">int</span> n = 2;
+    <span class="t">ListNode</span>* head = buildList(arr);
+    cout &lt;&lt; &quot;Before: &quot;; printList(head);
+    head = removeNthFromEnd(head, n);
+    cout &lt;&lt; &quot;After:  &quot;; printList(head);
+    <span class="k">return</span> 0;
+}
+</pre>
+</div>
+
 <div class="day newq">Mon, 7 Dec 2026 · L1</div>
 <div class="q">
   <h2>206. Reverse Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
@@ -161,6 +230,34 @@
 <span class="c">// Length of loop: after slow == fast</span>
 <span class="c">// int len = 1; fast = fast-&gt;next; while(fast != slow){ len++; fast = fast-&gt;next; } return len;</span></pre>
   <p style="font-size:13px;font-family:monospace">met at −4 → slow = 3, fast = −4 → slow 2, fast 2 → start 2 · length: −4 → 2 → 0 → −4 = 3</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · L5</div>
+<div class="q">
+  <h2>19. Remove Nth Node From End of List <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/">leetcode.com/problems/remove-nth-node-from-end-of-list</a></div>
+  <p>Delete the n-th node from the end in one pass. 1→2→3→4→5, n=2 → 1→2→3→5.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Keep a gap of n between fast and slow. When fast is on the last node, slow is just before the node to delete.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> fast moves n steps. fast == NULL → delete head (return head->next). Move both while fast->next exists. slow->next = slow->next->next. Brute force: length L, delete (L − n + 1)-th from front (2 passes).</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">ListNode</span>* <span class="f">removeNthFromEnd</span>(<span class="t">ListNode</span>* head, <span class="t">int</span> n) {
+    <span class="t">ListNode</span>* fast=head;
+    <span class="t">ListNode</span>* slow=head;
+    <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;n;i++) fast=fast-&gt;next;   <span class="c">// gap of n</span>
+    <span class="k">if</span>(fast==NULL) <span class="k">return</span> head-&gt;next;       <span class="c">// n == length → delete head</span>
+    <span class="k">while</span>(fast-&gt;next!=NULL){                <span class="c">// until fast is last</span>
+        fast=fast-&gt;next;
+        slow=slow-&gt;next;
+    }
+    <span class="t">ListNode</span>* del=slow-&gt;next;
+    slow-&gt;next=slow-&gt;next-&gt;next;            <span class="c">// skip the node</span>
+    <span class="k">delete</span> del;
+    <span class="k">return</span> head;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">gap: fast 3, slow 1 · slow 2/fast 4 · slow 3/fast 5 → 3->next = 5 · edge [1,2], n=2 → [2]</p>
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
