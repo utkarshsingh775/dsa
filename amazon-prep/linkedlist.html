@@ -658,5 +658,114 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · L10</div>
+<div class="q">
+  <h2>25. Reverse Nodes in k-Group <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/reverse-nodes-in-k-group/">leetcode.com/problems/reverse-nodes-in-k-group</a></div>
+  <p>Reverse every block of k nodes; a last block with fewer than k stays as it is. 1→2→3→4→5, k=2 → 2→1→4→3→5 · k=3 → 3→2→1→4→5.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Cut out k nodes, reverse them with the normal 206 reverse, and stitch them back: the previous group's tail points to this group's new head (kth), and the old first node becomes this group's tail.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> kth = getKth(temp, k); none → prevTail->next = temp, stop. nextGroup = kth->next; kth->next = NULL; reverse(temp). First group → head = kth, else prevTail->next = kth. prevTail = temp; temp = nextGroup.</p>
+  </div>
+<div class="vg" id="vg">
+<style>
+.vg{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vg svg{width:100%;height:auto;display:block}
+.vg .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vg button,.vg input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Simulation · 25</b>
+<label style="font-size:13px;color:#666;margin-left:auto">list</label><input class="gN" value="1,2,3,4,5,6,7,8" style="width:170px">
+<label style="font-size:13px;color:#666">k</label><input class="gK" value="3" style="width:44px">
+<button class="gRun">▶ Run</button><button class="gPause">⏸ Pause</button>
+<input class="gSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<svg class="gSvg" viewBox="0 0 680 240"></svg>
+<div class="msg gMsg"></div>
+<div style="font-size:15px">result so far: <b class="gRes">–</b> <span class="gErr" style="font-size:13px;color:#a32d2d;margin-left:10px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:6px">shaded band = current group of k · orange arrow = pointer just changed · tags = temp, kth, prevTail, nextGroup, head · grey group = fewer than k left, stays as it is</div>
+<script>
+(function(){
+var R=document.getElementById('vg');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',V=[],K=2,acts=[],ai=0,timer=null;
+var PC={temp:'#0F6E56',kth:'#A32D2D',prevTail:'#534AB7',nextGroup:'#854F0B',head:'#185FA5',prev:'#993556',curr:'#185FA5'};
+function delay(){return [0,3200,2200,1400,850,400][+q('.gSp').value];}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function plan(){acts=[];var n=V.length,nx=[];for(var i=0;i<n;i++)nx.push(i+1<n?i+1:null);
+var head=0,temp=0,prevTail=null,done=[];
+function order(){var o=[],c=head,g=0;while(c!==null&&g<40){o.push(V[c]);c=nx[c];g++;}return o.join(' → ');}
+function snap(m,ptr,o){o=o||{};acts.push({m:m,nx:nx.slice(),ptr:ptr,hot:o.hot||[],band:o.band,left:o.left,res:order()});}
+snap('Start: temp = head ('+V[0]+'), prevTail = NULL.',{temp:0,head:0});
+while(temp!==null){var kth=temp,c=1;while(kth!==null&&c<K){kth=nx[kth];c++;}
+if(kth===null){if(prevTail!==null){nx[prevTail]=temp;}snap('getKth: fewer than k = '+K+' nodes left → '+(prevTail!==null?'prevTail->next = temp ('+V[temp]+'), leave them as they are.':'leave them.'),{temp:temp,prevTail:prevTail,head:head},{hot:prevTail!==null?[prevTail]:[],left:[temp,n-1]});break;}
+snap('getKth(temp, '+K+') = '+V[kth]+' → the group is '+V.slice(temp,kth+1).join(', ')+'.',{temp:temp,kth:kth,prevTail:prevTail,head:head},{band:[temp,kth]});
+var nextGroup=nx[kth];nx[kth]=null;
+snap('nextGroup = kth->next = '+(nextGroup===null?'NULL':V[nextGroup])+'. Cut: kth->next = NULL.',{temp:temp,kth:kth,prevTail:prevTail,nextGroup:nextGroup,head:head},{band:[temp,kth],hot:[kth]});
+var prev=null,curr=temp;while(curr!==null){var nxt=nx[curr];nx[curr]=prev;
+snap('reverse: '+V[curr]+'->next = '+(prev===null?'NULL':V[prev])+'.',{curr:curr,kth:kth,prevTail:prevTail,nextGroup:nextGroup,head:head},{band:[temp,kth],hot:[curr]});prev=curr;curr=nxt;}
+if(temp===head){head=kth;snap('First group → head = kth ('+V[kth]+').',{temp:temp,kth:kth,nextGroup:nextGroup,head:head},{band:[temp,kth]});}
+else{nx[prevTail]=kth;snap('Link previous group: prevTail ('+V[prevTail]+')->next = kth ('+V[kth]+').',{temp:temp,kth:kth,prevTail:prevTail,nextGroup:nextGroup,head:head},{band:[temp,kth],hot:[prevTail]});}
+prevTail=temp;temp=nextGroup;done.push(1);
+snap('prevTail = old first node ('+V[prevTail]+', now this group\'s tail). temp = nextGroup ('+(temp===null?'NULL':V[temp])+').',{temp:temp,prevTail:prevTail,head:head},{});}
+acts.push({m:'Done → '+order()+'.',nx:nx.slice(),ptr:{head:head},hot:[],res:order(),end:1});}
+function draw(a){var s=q('.gSvg');s.innerHTML='';var n=V.length,W=680,gap=(W-80)/Math.max(n-1,1),y=110;
+var df=el('defs',{});[['ga','#888'],['gh','#D85A30']].forEach(function(m){var mk=el('marker',{id:m[0],viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'});mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:m[1]}));df.appendChild(mk);});s.appendChild(df);
+function X(i){return 40+i*gap;}
+for(var g=0;g*K<n;g++){var a0=g*K,a1=Math.min(n-1,g*K+K-1);s.appendChild(el('rect',{x:X(a0)-28,y:y-34,width:X(a1)-X(a0)+56,height:68,rx:12,fill:g%2?'#FAEEDA':'#F1EFE8',opacity:0.45}));}
+if(a.band)s.appendChild(el('rect',{x:X(a.band[0])-30,y:y-36,width:X(a.band[1])-X(a.band[0])+60,height:72,rx:12,fill:'none',stroke:'#185FA5','stroke-width':2,'stroke-dasharray':'6 4'}));
+if(a.left)s.appendChild(el('rect',{x:X(a.left[0])-30,y:y-36,width:X(a.left[1])-X(a.left[0])+60,height:72,rx:12,fill:'#ddd',opacity:0.5}));
+a.nx.forEach(function(j,i){if(j===null)return;var hot=a.hot.indexOf(i)>=0,col=hot?'#D85A30':'#888',mk=hot?'url(#gh)':'url(#ga)';
+if(j===i+1)s.appendChild(el('line',{x1:X(i)+20,y1:y-4,x2:X(j)-22,y2:y-4,stroke:col,'stroke-width':2,'marker-end':mk}));
+else if(j===i-1)s.appendChild(el('line',{x1:X(i)-20,y1:y+6,x2:X(j)+22,y2:y+6,stroke:col,'stroke-width':2,'marker-end':mk}));
+else{var up=j>i,mx=(X(i)+X(j))/2,cy=up?y-90:y+90,sy=up?y-20:y+20;s.appendChild(el('path',{d:'M'+X(i)+','+sy+' Q'+mx+','+cy+' '+X(j)+','+sy,fill:'none',stroke:col,'stroke-width':2,'marker-end':mk}));}});
+V.forEach(function(v,i){s.appendChild(el('rect',{x:X(i)-20,y:y-18,width:40,height:36,rx:8,fill:'#fff',stroke:'#888780','stroke-width':2}));
+var t=el('text',{x:X(i),y:y+6,'text-anchor':'middle','font-size':16,fill:'#2C2C2A'});t.textContent=v;s.appendChild(t);
+var row=0;Object.keys(a.ptr).forEach(function(k){if(a.ptr[k]===i){var tg=el('text',{x:X(i),y:y+52+row*15,'text-anchor':'middle','font-size':11,'font-weight':700,fill:PC[k]});tg.textContent='↑'+k;s.appendChild(tg);row++;}});});}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];draw(a);q('.gMsg').textContent=a.m;q('.gRes').textContent=a.res;timer=setTimeout(step,delay());}
+function start(){var er=q('.gErr');er.textContent='';var arr=q('.gN').value.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);var k=Number(q('.gK').value);
+if(arr.length<2||arr.length>9||arr.some(isNaN)){er.textContent='Enter 2 to 9 numbers';return;}if(!(k>=1&&k<=arr.length)){er.textContent='k must be 1..length';return;}
+clearTimeout(timer);V=arr;K=k;plan();ai=0;q('.gPause').textContent='⏸ Pause';step();}
+q('.gRun').onclick=start;
+q('.gPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.gPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.gPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">ListNode</span>* <span class="f">reverseList</span>(<span class="t">ListNode</span>* head){
+    <span class="t">ListNode</span>* prev=NULL; <span class="t">ListNode</span>* curr=head;
+    <span class="k">while</span>(curr!=NULL){ <span class="t">ListNode</span>* next=curr-&gt;next; curr-&gt;next=prev; prev=curr; curr=next; }
+    <span class="k">return</span> prev;
+}
+<span class="t">ListNode</span>* <span class="f">getKth</span>(<span class="t">ListNode</span>* curr,<span class="t">int</span> k){             <span class="c">// k-th node from curr (1-based)</span>
+    <span class="k">while</span>(curr!=NULL &amp;&amp; k&gt;<span class="n">1</span>){ curr=curr-&gt;next; k--; }
+    <span class="k">return</span> curr;
+}
+<span class="t">ListNode</span>* <span class="f">reverseKGroup</span>(<span class="t">ListNode</span>* head, <span class="t">int</span> k) {
+    <span class="t">ListNode</span>* temp=head;
+    <span class="t">ListNode</span>* prevTail=NULL;                         <span class="c">// tail of the previous reversed group</span>
+    <span class="k">while</span>(temp!=NULL){
+        <span class="t">ListNode</span>* kth=<span class="f">getKth</span>(temp,k);
+        <span class="k">if</span>(kth==NULL){                               <span class="c">// fewer than k left</span>
+            <span class="k">if</span>(prevTail!=NULL) prevTail-&gt;next=temp;   <span class="c">// attach as it is</span>
+            <span class="k">break</span>;
+        }
+        <span class="t">ListNode</span>* nextGroup=kth-&gt;next;               <span class="c">// save the next group</span>
+        kth-&gt;next=NULL;                              <span class="c">// cut this group off</span>
+        <span class="f">reverseList</span>(temp);                           <span class="c">// kth is the head now, temp the tail</span>
+        <span class="k">if</span>(temp==head) head=kth;                     <span class="c">// first group → new head</span>
+        <span class="k">else</span> prevTail-&gt;next=kth;                     <span class="c">// link previous group to this one</span>
+        prevTail=temp;
+        temp=nextGroup;
+    }
+    <span class="k">return</span> head;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">k=2: [1,2] → 2→1 (head 2) · [3,4] → 4→3, 1->next = 4 · [5] &lt; k → 3->next = 5 → 2→1→4→3→5</p>
+  <p style="font-size:13px"><b>24 Swap Nodes in Pairs</b> = this with k = 2.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
