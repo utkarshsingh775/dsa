@@ -92,7 +92,7 @@
 </head>
 <body>
 <div class="wrap">
-<div class="planbar"><b>10 min:</b><a href="#story">Intuition 1</a><a href="#flow">Flow 2</a><a href="#tables">Tables 2</a><a href="#code">Code top-down 4</a><a href="#say">Say it 1</a></div>
+<div class="planbar"><b>10 min:</b><a href="#story">Intuition 1</a><a href="#flow">Flow 2</a><a href="#tables">Tables 2</a><a href="#code">Code 4</a><a href="#say">Say it 1</a></div>
 <h1>Rate Limiter · LLD</h1>
 <p class="muted">Amazon SDE-1 prep · 07 Dec 2026 · Revise: 08 Dec · 14 Dec · 06 Jan</p>
 
@@ -185,63 +185,9 @@
 <tr><td style='font-family:inherit'>Sliding window counter</td><td style='font-family:inherit'>2 counters</td><td style='font-family:inherit'>Smoothed</td><td style='font-family:inherit'>Close</td><td style='font-family:inherit'>High traffic, low memory</td></tr>
 </table></details>
 
-<h2 id="code">4. Code, written top-down <span class="t">4 min</span></h2>
-<p class="muted">Start from where the request enters (the gateway), then write whatever it needs, one piece at a time. Java doesn't care about the order of classes, so write them in the order you explain them. Short on time? Write token bucket fully and just describe sliding window.</p><div class="bstep"><h3><span class="ord">Write 1st</span><code>ApiGateway</code>: the entry point, every request comes here</h3>
-<pre class="java" data-src="b0"></pre><ul><li><b>The map</b> stores, for each API, the limiter that guards it. So <code>/login</code> has its own rule ("2 per 1000 ms") and <code>/search</code> has a different one.</li><li><b><code>handle()</code></b> runs for every request. It does not count anything itself. It only finds the right limiter and asks it one question: <code>allow(userId, now)</code>?</li><li>We used the type <code>RateLimiter</code> but haven't written it yet.</li></ul><p class="next">→ So next we write that question as an interface.</p></div>
-<script type="text/plain" id="src-b0">class ApiGateway {
-    // which API has which limit
-    // "/login"  -> SlidingWindowLimiter(2 requests per 1000 ms)
-    // "/search" -> TokenBucketLimiter(3 tokens, +1 per second)
-    Map<String, RateLimiter> limiterPerApi = new HashMap<>();
-
-    // called for EVERY request: which API, which user, what time
-    String handle(String api, String userId, long nowMs) {
-        RateLimiter limiter = limiterPerApi.get(api);       // find the limit for this API
-        if (limiter == null) return "200 OK";              // no limit set -> let it through
-        if (limiter.allow(userId, nowMs)) return "200 OK"; // ask: can this user go now?
-        return "429 Too Many Requests";                     // no -> block
-    }
-}</script><div class="bstep"><h3><span class="ord">Write 2nd</span><code>RateLimiter</code> interface: the question handle() asks</h3>
-<pre class="java" data-src="b1"></pre><ul><li>The gateway doesn't care <b>how</b> the counting is done. Anything that can answer <code>allow()</code> can be plugged in.</li><li>This is the <b>Strategy</b> pattern: one interface, different ways to answer it.</li></ul><p class="next">→ Now write the two ways to answer it.</p></div>
-<script type="text/plain" id="src-b1">interface RateLimiter {
-    boolean allow(String userId, long nowMs);   // true = let it through, false = block
-}</script><div class="bstep"><h3><span class="ord">Write 3rd</span><code>TokenBucketLimiter</code>: answer 1, a jar of tokens per user</h3>
-<pre class="java" data-src="b2"></pre><ul><li>Each user has their own jar: <code>buckets.get("u1")</code> = [tokens left, last time we refilled].</li><li>On each request: first top up the jar for the time that passed, then take 1 token if there is one.</li><li>Allows a short burst (up to the jar size), then a steady rate.</li></ul></div>
-<script type="text/plain" id="src-b2">class TokenBucketLimiter implements RateLimiter {
-    int capacity;                                    // jar size, e.g. 3
-    double refillPerMs;                              // 1 token per sec = 0.001 per ms
-    Map<String, double[]> buckets = new HashMap<>(); // "u1" -> [tokens, lastRefillTime]
-
-    public synchronized boolean allow(String userId, long nowMs) {
-        // new user -> full jar
-        double[] b = buckets.computeIfAbsent(userId, k -> new double[]{capacity, nowMs});
-        // add tokens for the time passed since last request, never above capacity
-        b[0] = Math.min(capacity, b[0] + (nowMs - b[1]) * refillPerMs);
-        b[1] = nowMs;
-        if (b[0] >= 1) {                             // at least 1 token -> take it, allow
-            b[0] -= 1;
-            return true;
-        }
-        return false;                                // jar empty -> block
-    }
-}</script><div class="bstep"><h3><span class="ord">Write 4th</span><code>SlidingWindowLimiter</code>: answer 2, a list of recent request times per user</h3>
-<pre class="java" data-src="b3"></pre><ul><li>Each user has their own list of request times from the last <code>windowMs</code>.</li><li>Drop the old ones, count what's left, allow if fewer than N.</li><li>Exact, but stores up to N timestamps per user (token bucket stores just 2 numbers).</li></ul></div>
-<script type="text/plain" id="src-b3">class SlidingWindowLimiter implements RateLimiter {
-    int maxRequests;                                  // e.g. 2
-    long windowMs;                                    // e.g. 1000
-    Map<String, Deque<Long>> logs = new HashMap<>();  // "u1" -> [400, 1000]  (times of recent requests)
-
-    public synchronized boolean allow(String userId, long nowMs) {
-        Deque<Long> q = logs.computeIfAbsent(userId, k -> new ArrayDeque<>());
-        // throw away requests older than the window (oldest are at the front)
-        while (!q.isEmpty() && nowMs - q.peekFirst() >= windowMs) q.pollFirst();
-        if (q.size() < maxRequests) {                 // room left -> note this request, allow
-            q.addLast(nowMs);
-            return true;
-        }
-        return false;                                 // already N in the last window -> block
-    }
-}</script><div class="callpath"><b>Who calls whom:</b> <code>gateway.handle("/login", "u1")</code> → <code>limiterPerApi.get("/login")</code> → <code>limiter.allow("u1", now)</code> → <b>true</b>: "200 OK" · <b>false</b>: "429 Too Many Requests"</div>
+<h2 id="code">4. Interview code <span class="t">4 min</span></h2>
+<p class="muted">Written top-down: gateway first, then what it needs.</p>
+<pre class="java" id="interview"></pre>
 <div class="stuck"><h3>Stuck on a line?</h3><details><summary><code>b[0] = Math.min(capacity, b[0] + (nowMs - b[1]) * refillPerMs)</code></summary><p>tokens = old tokens + time passed × refill speed, capped at the jar size.<br>e.g. 0.2 + 1100 ms × 0.001 = 1.3 → allowed, 0.3 left.</p></details><details><summary>The <code>while</code> loop in sliding window</summary><p>Removes times 1000 ms old or more from the front (oldest first).<br>e.g. at t=1000: [0, 400] → drop 0 → [400] → 1 &lt; 2 → allowed.</p></details><details><summary>Why <code>synchronized</code>? Why Redis?</summary><p>Two requests at once could both see "1 token" and both pass → lock it.<br>Many servers = many separate memories → keep the count in one shared Redis.</p></details></div>
 
 <h2 id="say">5. Say it <span class="t">1 min</span></h2>
@@ -278,54 +224,62 @@ Gateway: /login uses sliding window (2/sec), each user separate
 
 </div>
 
-<script type="text/plain" id="src-interview">// 1. Interface: one method, many algorithms (token bucket, sliding window, fixed window...)
-interface RateLimiter {
-    boolean allow(String userId, long nowMs);
-}
+<script type="text/plain" id="src-interview">// ApiGateway      -> every request comes here; finds the limiter for the API and asks it allow()
+// RateLimiter     -> interface: the yes/no question allow(user, now)
+// TokenBucket / SlidingWindow -> classes that implement RateLimiter (two ways to count)
+// limiterPerApi   -> map: API name -> its limiter  ("/login" -> 2 requests per 1000 ms)
 
-// 2. Token bucket: allows short bursts up to capacity, then a steady rate
-class TokenBucketLimiter implements RateLimiter {
-    int capacity;                                    // 3 tokens max (burst size)
-    double refillPerMs;                              // 1 token/sec = 0.001 per ms
-    Map<String, double[]> buckets = new HashMap<>(); // "u1" -> [tokens, lastRefillMs]
+// 1. ApiGateway: entry point
+class ApiGateway {
+    Map<String, RateLimiter> limiterPerApi = new HashMap<>();   // "/login" -> its limiter
 
-    public synchronized boolean allow(String userId, long nowMs) {
-        double[] b = buckets.computeIfAbsent(userId, k -> new double[]{capacity, nowMs});  // new user = full
-        b[0] = Math.min(capacity, b[0] + (nowMs - b[1]) * refillPerMs);   // refill for the time passed
-        b[1] = nowMs;
-        if (b[0] >= 1) {                             // have a token -> spend it
-            b[0] -= 1;
-            return true;
-        }
-        return false;                                // empty -> 429
+    String handle(String api, String userId, long nowMs) {      // called for every request
+        RateLimiter limiter = limiterPerApi.get(api);           // limit for this API
+        if (limiter == null) return "200 OK";                  // no limit set
+        if (limiter.allow(userId, nowMs)) return "200 OK";     // user still has quota
+        return "429 Too Many Requests";
     }
 }
 
-// 3. Sliding window log: exact "max N requests in any window"
+// 2. RateLimiter: the question handle() asks
+interface RateLimiter {
+    boolean allow(String userId, long nowMs);                   // true = let it through
+}
+
+// 3. TokenBucketLimiter: each user has a jar of tokens that refills over time
+class TokenBucketLimiter implements RateLimiter {
+    int capacity;                                               // jar size: 3
+    double refillPerMs;                                         // 1 token/sec = 0.001 per ms
+    Map<String, double[]> buckets = new HashMap<>();            // "u1" -> [tokens, lastRefillTime]
+
+    public synchronized boolean allow(String userId, long nowMs) {
+        // new user -> full jar
+        double[] b = buckets.computeIfAbsent(userId, k -> new double[]{capacity, nowMs});
+        b[0] = Math.min(capacity, b[0] + (nowMs - b[1]) * refillPerMs);   // refill for time passed
+        b[1] = nowMs;
+        if (b[0] >= 1) {                                        // have a token -> use it
+            b[0] -= 1;
+            return true;
+        }
+        return false;                                           // jar empty -> block
+    }
+}
+
+// 4. SlidingWindowLimiter: each user has a list of request times in the last window
 class SlidingWindowLimiter implements RateLimiter {
-    int maxRequests;                                 // 2
-    long windowMs;                                   // 1000
-    Map<String, Deque<Long>> logs = new HashMap<>(); // "u1" -> [0, 400]
+    int maxRequests;                                            // 2
+    long windowMs;                                              // 1000
+    Map<String, Deque<Long>> logs = new HashMap<>();            // "u1" -> [400, 1000]
 
     public synchronized boolean allow(String userId, long nowMs) {
         Deque<Long> q = logs.computeIfAbsent(userId, k -> new ArrayDeque<>());
-        while (!q.isEmpty() && nowMs - q.peekFirst() >= windowMs) q.pollFirst();   // drop old ones
-        if (q.size() < maxRequests) {
+        // drop requests older than the window
+        while (!q.isEmpty() && nowMs - q.peekFirst() >= windowMs) q.pollFirst();
+        if (q.size() < maxRequests) {                           // room left -> allow
             q.addLast(nowMs);
             return true;
         }
         return false;
-    }
-}
-
-// 4. ApiGateway: different limiter per API
-class ApiGateway {
-    Map<String, RateLimiter> limiterPerApi;          // "/login" -> SlidingWindow(2/sec)
-
-    String handle(String api, String userId, long nowMs) {
-        RateLimiter limiter = limiterPerApi.get(api);
-        if (limiter != null && !limiter.allow(userId, nowMs)) return "429 Too Many Requests";
-        return "200 OK";
     }
 }</script>
 <script type="text/plain" id="src-full">import java.util.*;
