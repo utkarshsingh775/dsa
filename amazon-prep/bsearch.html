@@ -322,5 +322,38 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · B7</div>
+<div class="q">
+  <h2>410. Split Array Largest Sum <span style="font-size:13px;color:#c0561a">· Hard</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Search on answer</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/split-array-largest-sum/">leetcode.com/problems/split-array-largest-sum</a></div>
+  <p>Split into k continuous parts, minimise the largest part sum. [7,2,5,10,8], k=2 → 18. Same as Book Allocation / Painter's Partition.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>1011 in disguise: parts = days, largest part sum = ship capacity. Range [max element, sum].</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> partsNeeded(limit): keep adding; next would go over → new part. parts ≤ k → ans = mid, high = mid−1. Else low = mid+1.</p>
+  </div>
+  <h3>Code · Time O(n log sum) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">partsNeeded</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums,<span class="t">int</span> limit){
+    <span class="t">int</span> parts=<span class="n">1</span>, sum=<span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;nums.<span class="f">size</span>();i++){
+        <span class="k">if</span>(sum+nums[i]&gt;limit){ parts++; sum=nums[i]; }   <span class="c">// over limit → new part</span>
+        <span class="k">else</span> sum+=nums[i];
+    }
+    <span class="k">return</span> parts;
+}
+<span class="t">int</span> <span class="f">splitArray</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums, <span class="t">int</span> k) {
+    <span class="t">int</span> low=*<span class="f">max_element</span>(nums.<span class="f">begin</span>(),nums.<span class="f">end</span>());
+    <span class="t">int</span> high=<span class="f">accumulate</span>(nums.<span class="f">begin</span>(),nums.<span class="f">end</span>(),<span class="n">0</span>);
+    <span class="t">int</span> ans=high;
+    <span class="k">while</span>(low&lt;=high){
+        <span class="t">int</span> mid=low+(high-low)/<span class="n">2</span>;
+        <span class="k">if</span>(<span class="f">partsNeeded</span>(nums,mid)&lt;=k){ ans=mid; high=mid-<span class="n">1</span>; }
+        <span class="k">else</span> low=mid+<span class="n">1</span>;
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">mid 21 → 2 ✓ · 15 → 3 ✗ · 18 → 2 ✓ · 16 → 3 ✗ · 17 → 3 ✗ → 18</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
