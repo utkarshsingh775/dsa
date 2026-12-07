@@ -664,8 +664,15 @@ start();
   <div class="link"><a href="https://leetcode.com/problems/reverse-nodes-in-k-group/">leetcode.com/problems/reverse-nodes-in-k-group</a></div>
   <p>Reverse every block of k nodes; a last block with fewer than k stays as it is. 1→2→3→4→5, k=2 → 2→1→4→3→5 · k=3 → 3→2→1→4→5.</p>
   <div class="idea">💡 <b>Intuition</b>
-    <p style="margin:6px 0 0"><b>Cut out k nodes, reverse them with the normal 206 reverse, and stitch them back: the previous group's tail points to this group's new head (kth), and the old first node becomes this group's tail.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> kth = getKth(temp, k); none → prevTail->next = temp, stop. nextGroup = kth->next; kth->next = NULL; reverse(temp). First group → head = kth, else prevTail->next = kth. prevTail = temp; temp = nextGroup.</p>
+    <p style="margin:6px 0 0"><b>Work one block of k nodes at a time: cut the block out, reverse it, and stitch it back in. The previous block's tail points to this block's new head; the block's old first node becomes its tail.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px">
+      <li>Get the k-th node from temp. If there aren't k nodes left, attach the rest to the previous tail and stop.</li>
+      <li>Save the start of the next group (kth->next), then cut this group off (kth->next = NULL).</li>
+      <li>Reverse the group. Now kth is its head and temp is its tail.</li>
+      <li>Stitch: if it's the first group, head = kth; otherwise previous tail->next = kth.</li>
+      <li>Move on: previous tail = temp, temp = next group.</li>
+    </ol>
   </div>
 <div class="vg" id="vg">
 <style>
@@ -734,30 +741,35 @@ start();
 </div>
 
   <h3>Code · Time O(n) · Space O(1)</h3>
-<pre><span class="t">ListNode</span>* <span class="f">reverseList</span>(<span class="t">ListNode</span>* head){
+<pre><span class="t">ListNode</span>* <span class="f">reverseList</span>(<span class="t">ListNode</span>* head){              <span class="c">// normal 206 reverse</span>
     <span class="t">ListNode</span>* prev=NULL; <span class="t">ListNode</span>* curr=head;
     <span class="k">while</span>(curr!=NULL){ <span class="t">ListNode</span>* next=curr-&gt;next; curr-&gt;next=prev; prev=curr; curr=next; }
     <span class="k">return</span> prev;
 }
-<span class="t">ListNode</span>* <span class="f">getKth</span>(<span class="t">ListNode</span>* curr,<span class="t">int</span> k){             <span class="c">// k-th node from curr (1-based)</span>
+<span class="t">ListNode</span>* <span class="f">getKth</span>(<span class="t">ListNode</span>* curr,<span class="t">int</span> k){             <span class="c">// walk k-1 steps; NULL if fewer than k nodes</span>
     <span class="k">while</span>(curr!=NULL &amp;&amp; k&gt;<span class="n">1</span>){ curr=curr-&gt;next; k--; }
     <span class="k">return</span> curr;
 }
 <span class="t">ListNode</span>* <span class="f">reverseKGroup</span>(<span class="t">ListNode</span>* head, <span class="t">int</span> k) {
-    <span class="t">ListNode</span>* temp=head;
-    <span class="t">ListNode</span>* prevTail=NULL;                         <span class="c">// tail of the previous reversed group</span>
+    <span class="t">ListNode</span>* temp=head;                            <span class="c">// first node of the current group</span>
+    <span class="t">ListNode</span>* prevTail=NULL;                        <span class="c">// tail of the previous (already reversed) group</span>
     <span class="k">while</span>(temp!=NULL){
+        <span class="c">// 1. get the k-th node of this group</span>
         <span class="t">ListNode</span>* kth=<span class="f">getKth</span>(temp,k);
-        <span class="k">if</span>(kth==NULL){                               <span class="c">// fewer than k left</span>
-            <span class="k">if</span>(prevTail!=NULL) prevTail-&gt;next=temp;   <span class="c">// attach as it is</span>
+        <span class="k">if</span>(kth==NULL){                              <span class="c">// fewer than k nodes left</span>
+            <span class="k">if</span>(prevTail!=NULL) prevTail-&gt;next=temp;  <span class="c">// keep them as they are</span>
             <span class="k">break</span>;
         }
-        <span class="t">ListNode</span>* nextGroup=kth-&gt;next;               <span class="c">// save the next group</span>
-        kth-&gt;next=NULL;                              <span class="c">// cut this group off</span>
-        <span class="f">reverseList</span>(temp);                           <span class="c">// kth is the head now, temp the tail</span>
-        <span class="k">if</span>(temp==head) head=kth;                     <span class="c">// first group → new head</span>
-        <span class="k">else</span> prevTail-&gt;next=kth;                     <span class="c">// link previous group to this one</span>
-        prevTail=temp;
+        <span class="c">// 2. save the next group, cut this one off</span>
+        <span class="t">ListNode</span>* nextGroup=kth-&gt;next;
+        kth-&gt;next=NULL;
+        <span class="c">// 3. reverse the group → kth is its head, temp is its tail</span>
+        <span class="f">reverseList</span>(temp);
+        <span class="c">// 4. stitch the group in</span>
+        <span class="k">if</span>(temp==head) head=kth;                    <span class="c">// first group: whole list now starts at kth</span>
+        <span class="k">else</span> prevTail-&gt;next=kth;                    <span class="c">// later groups: previous tail → this group's head</span>
+        <span class="c">// 5. move on to the next group</span>
+        prevTail=temp;                               <span class="c">// this group's tail</span>
         temp=nextGroup;
     }
     <span class="k">return</span> head;
