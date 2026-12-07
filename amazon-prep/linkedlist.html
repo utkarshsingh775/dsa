@@ -890,5 +890,102 @@ start();
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · L12</div>
+<div class="q">
+  <h2>138. Copy List with Random Pointer <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/copy-list-with-random-pointer/">leetcode.com/problems/copy-list-with-random-pointer</a></div>
+  <p>Each node has next and random (any node or NULL). Make a deep copy: all new nodes, same next/random shape, nothing pointing into the old list.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>A random pointer can point to a node whose copy doesn't exist yet. So first make every copy, remembering original → copy in a map; then wire next and random by looking copies up in the map.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Pass 1: walk the list and make a copy of every node; store mp[original] = copy.</li><li>Pass 2: walk again; set mp[curr]-&gt;next = mp[curr-&gt;next].</li><li>In the same pass, set mp[curr]-&gt;random = mp[curr-&gt;random] (mp[NULL] is NULL).</li><li>Return mp[head].</li></ol>
+  </div>
+<div class="vr" id="vr">
+<style>
+.vr{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vr svg{width:100%;height:auto;display:block}
+.vr .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vr button,.vr input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+.vr .mp{display:flex;gap:6px;flex-wrap:wrap;font:13px monospace;min-height:28px;align-items:center}
+.vr .mp span{padding:3px 7px;border:1px solid #534AB7;border-radius:6px;background:#EEEDFE;color:#26215C}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Simulation · 138</b>
+<label style="font-size:13px;color:#666;margin-left:auto">val:randomIndex</label><input class="rN" value="7:-1,13:0,11:4,10:2,1:0" style="width:210px">
+<button class="rRun">▶ Run</button><button class="rPause">⏸ Pause</button>
+<input class="rSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<svg class="rSvg" viewBox="0 0 680 300"></svg>
+<div style="display:flex;gap:8px;align-items:center"><span style="font-size:13px;color:#666;width:90px">map orig → copy</span><div class="mp rMap"></div></div>
+<div class="msg rMsg"></div>
+<div style="font-size:12px;color:#888">top = original (grey arrows = next, dashed purple = random) · bottom = copies (primed, e.g. 7′) · blue = curr · orange = pointer just set on the copy</div>
+<span class="rErr" style="font-size:13px;color:#a32d2d"></span>
+<script>
+(function(){
+var R=document.getElementById('vr');function q(c){return R.querySelector(c);}
+var NS='http://www.w3.org/2000/svg',V=[],RD=[],acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.rSp').value];}
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function plan(){acts=[];var n=V.length,made=[],cn=[],cr=[];for(var i=0;i<n;i++){cn.push(undefined);cr.push(undefined);}
+function snap(m,o){o=o||{};acts.push({m:m,made:made.slice(),cn:cn.slice(),cr:cr.slice(),cur:o.cur,hot:o.hot,ph:o.ph});}
+snap('Pass 1: walk the original list and make a copy of every node. Store original → copy in the map.',{ph:1});
+for(var i=0;i<n;i++){made.push(i);snap('curr = '+V[i]+' → mp['+V[i]+'] = new Node('+V[i]+') → '+V[i]+'′.',{cur:i,ph:1});}
+snap('Pass 2: walk again and wire the copies using the map.',{ph:2});
+for(var i=0;i<n;i++){cn[i]=i+1<n?i+1:null;snap('mp['+V[i]+']->next = mp['+(i+1<n?V[i+1]:'NULL')+'] → '+V[i]+'′.next = '+(i+1<n?V[i+1]+'′':'NULL')+'.',{cur:i,hot:'n'+i,ph:2});
+cr[i]=RD[i]<0?null:RD[i];snap('mp['+V[i]+']->random = mp['+(RD[i]<0?'NULL':V[RD[i]])+'] → '+V[i]+'′.random = '+(RD[i]<0?'NULL':V[RD[i]]+'′')+'.',{cur:i,hot:'r'+i,ph:2});}
+snap('Return mp[head] = '+V[0]+'′. The copy has the same next and random shape, but every node is new.',{ph:3});}
+function draw(a){var s=q('.rSvg');s.innerHTML='';var n=V.length,gap=Math.min(120,(640-40)/Math.max(n-1,1)),y1=70,y2=220;
+var df=el('defs',{});[['rg','#888'],['rp','#7F77DD'],['ro','#D85A30']].forEach(function(m){var mk=el('marker',{id:m[0],viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'});mk.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',fill:m[1]}));df.appendChild(mk);});s.appendChild(df);
+function X(i){return 40+i*gap;}
+function nextArrow(i,j,y,col,mk){s.appendChild(el('line',{x1:X(i)+22,y1:y,x2:X(j)-24,y2:y,stroke:col,'stroke-width':2,'marker-end':mk}));}
+function randArrow(i,j,y,up,col,mk,dash){if(j===null)return;var x1=X(i),x2=X(j);var cy=up?y-60-Math.abs(i-j)*8:y+60+Math.abs(i-j)*8,sy=up?y-18:y+18;
+if(i===j){s.appendChild(el('path',{d:'M'+(x1-8)+','+sy+' C'+(x1-30)+','+cy+' '+(x1+30)+','+cy+' '+(x1+8)+','+sy,fill:'none',stroke:col,'stroke-width':2,'stroke-dasharray':dash?'5 4':'','marker-end':mk}));return;}
+s.appendChild(el('path',{d:'M'+x1+','+sy+' Q'+((x1+x2)/2)+','+cy+' '+x2+','+sy,fill:'none',stroke:col,'stroke-width':2,'stroke-dasharray':dash?'5 4':'','marker-end':mk}));}
+for(var i=0;i<n-1;i++)nextArrow(i,i+1,y1,'#888','url(#rg)');
+RD.forEach(function(r,i){randArrow(i,r<0?null:r,y1,true,'#7F77DD','url(#rp)',1);});
+for(var i=0;i<n;i++){if(a.cn[i]!==undefined&&a.cn[i]!==null){var h=a.hot==='n'+i;nextArrow(i,a.cn[i],y2,h?'#D85A30':'#888',h?'url(#ro)':'url(#rg)');}
+if(a.cr[i]!==undefined&&a.cr[i]!==null){var h2=a.hot==='r'+i;randArrow(i,a.cr[i],y2,false,h2?'#D85A30':'#7F77DD',h2?'url(#ro)':'url(#rp)',!h2);}}
+V.forEach(function(v,i){var cur=a.cur===i;s.appendChild(el('rect',{x:X(i)-20,y:y1-16,width:40,height:32,rx:8,fill:cur?'#B5D4F4':'#F1EFE8',stroke:cur?'#185FA5':'#888780','stroke-width':2}));
+var t=el('text',{x:X(i),y:y1+5,'text-anchor':'middle','font-size':15,fill:'#2C2C2A'});t.textContent=v;s.appendChild(t);
+if(a.made.indexOf(i)>=0){s.appendChild(el('rect',{x:X(i)-20,y:y2-16,width:40,height:32,rx:8,fill:'#E1F5EE',stroke:'#0F6E56','stroke-width':2}));
+var t2=el('text',{x:X(i),y:y2+5,'text-anchor':'middle','font-size':15,fill:'#04342C'});t2.textContent=v+'′';s.appendChild(t2);
+if(a.ph===1)s.appendChild(el('line',{x1:X(i),y1:y1+18,x2:X(i),y2:y2-18,stroke:'#ccc','stroke-width':1,'stroke-dasharray':'3 3'}));}});
+var l1=el('text',{x:4,y:y1-30,'font-size':11,fill:'#999'});l1.textContent='original';s.appendChild(l1);var l2=el('text',{x:4,y:y2+44,'font-size':11,fill:'#999'});l2.textContent='copy';s.appendChild(l2);
+q('.rMap').innerHTML=a.made.map(function(i){return '<span>'+V[i]+' → '+V[i]+'′</span>';}).join('');}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];draw(a);q('.rMsg').textContent=a.m;timer=setTimeout(step,delay());}
+function start(){var er=q('.rErr');er.textContent='';var items=q('.rN').value.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';});
+var v=[],r=[];items.forEach(function(it){var p=it.split(':');v.push(Number(p[0]));r.push(p.length>1?Number(p[1]):-1);});
+if(v.length<1||v.length>6||v.some(isNaN)||r.some(function(x){return isNaN(x)||x>=v.length||x<-1;})){er.textContent='Enter up to 6 items as value:randomIndex (−1 = NULL)';return;}
+clearTimeout(timer);V=v;RD=r;plan();ai=0;q('.rPause').textContent='⏸ Pause';step();}
+q('.rRun').onclick=start;
+q('.rPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.rPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.rPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">Node</span>* <span class="f">copyRandomList</span>(<span class="t">Node</span>* head) {
+    <span class="t">unordered_map</span>&lt;<span class="t">Node</span>*,<span class="t">Node</span>*&gt; mp;              <span class="c">// original → copy</span>
+    <span class="c">// 1. make a copy of every node</span>
+    <span class="t">Node</span>* curr=head;
+    <span class="k">while</span>(curr!=NULL){
+        mp[curr]=<span class="k">new</span> <span class="t">Node</span>(curr-&gt;val);
+        curr=curr-&gt;next;
+    }
+    <span class="c">// 2–3. wire next and random through the map</span>
+    curr=head;
+    <span class="k">while</span>(curr!=NULL){
+        mp[curr]-&gt;next=mp[curr-&gt;next];              <span class="c">// mp[NULL] = NULL</span>
+        mp[curr]-&gt;random=mp[curr-&gt;random];
+        curr=curr-&gt;next;
+    }
+    <span class="c">// 4. head of the copy</span>
+    <span class="k">return</span> mp[head];
+}</pre>
+  <p style="font-size:13px"><b>O(1) space follow-up:</b> 1) insert each copy right after its original (A→A′→B→B′); 2) A′->random = A->random->next; 3) separate the two lists.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
