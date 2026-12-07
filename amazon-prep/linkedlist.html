@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Linked List</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Linked List Notes</div>
+<p style="font-size:14px"><b>Tricks:</b> slow/fast (middle, cycle, cycle start, palindrome) · gap of n (nth from end) · prev/curr/next reversal (206, k-group) · dummy node (merge, add, flatten) · A→B / B→A switch (intersection) · map original→copy (random pointer).</p>
+
+<div class="day newq">Mon, 7 Dec 2026 · L1</div>
+<div class="q">
+  <h2>206. Reverse Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/reverse-linked-list/">leetcode.com/problems/reverse-linked-list</a></div>
+  <p>1 → 2 → 3 → 4 → NULL becomes 4 → 3 → 2 → 1 → NULL.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Walk the list and flip each arrow backwards. Save next first, or you lose the rest of the list.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> next = curr->next; curr->next = prev; prev = curr; curr = next. When curr is NULL, prev is the new head.</p>
+  </div>
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">ListNode</span>* <span class="f">reverseList</span>(<span class="t">ListNode</span>* head) {
+    <span class="t">ListNode</span>* prev=NULL;
+    <span class="t">ListNode</span>* curr=head;
+    <span class="k">while</span>(curr!=NULL){
+        <span class="t">ListNode</span>* next=curr-&gt;next;   <span class="c">// 1. save the rest</span>
+        curr-&gt;next=prev;             <span class="c">// 2. flip the arrow</span>
+        prev=curr;                   <span class="c">// 3. move prev</span>
+        curr=next;                   <span class="c">// 4. move curr</span>
+    }
+    <span class="k">return</span> prev;                     <span class="c">// new head</span>
+}
+<span class="c">// Recursive</span>
+<span class="t">ListNode</span>* <span class="f">reverseRec</span>(<span class="t">ListNode</span>* head){
+    <span class="k">if</span>(head==NULL || head-&gt;next==NULL) <span class="k">return</span> head;
+    <span class="t">ListNode</span>* newHead=<span class="f">reverseRec</span>(head-&gt;next);
+    head-&gt;next-&gt;next=head;          <span class="c">// node after me points back to me</span>
+    head-&gt;next=NULL;                <span class="c">// I become the tail</span>
+    <span class="k">return</span> newHead;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">NULL ← 1 | 2 → 3 · NULL ← 1 ← 2 | 3 · NULL ← 1 ← 2 ← 3 → return 3</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · L2</div>
+<div class="q">
+  <h2>876. Middle of the Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/middle-of-the-linked-list/">leetcode.com/problems/middle-of-the-linked-list</a></div>
+  <p>Return the middle node; for even length, the second middle. 1→2→3→4→5 → 3 · 1→2→3→4→5→6 → 4.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Tortoise and hare: fast moves twice as fast, so when fast reaches the end, slow is at the middle.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> slow = fast = head; while fast and fast->next exist: slow 1 step, fast 2 steps. Return slow.</p>
+  </div>
+  <h3>My code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">ListNode</span>* <span class="f">middleNode</span>(<span class="t">ListNode</span>* head) {
+    <span class="t">ListNode</span>* slow=head;
+    <span class="t">ListNode</span>* fast=head;
+    <span class="k">while</span>(fast!=NULL &amp;&amp; fast-&gt;next!=NULL){
+        slow=slow-&gt;next;           <span class="c">// 1 step</span>
+        fast=fast-&gt;next-&gt;next;     <span class="c">// 2 steps</span>
+    }
+    <span class="k">return</span> slow;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">1→2→3→4→5: slow 1,2,3 · fast 1,3,5 → 3</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+</body>
+</html>
