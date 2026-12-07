@@ -117,5 +117,96 @@
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+<div class="day newq">Mon, 7 Dec 2026 · B3</div>
+<div class="q">
+  <h2>540. Single Element in a Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/single-element-in-a-sorted-array/">leetcode.com/problems/single-element-in-a-sorted-array</a></div>
+  <p>Every element appears twice except one; sorted; O(log n). [1,1,2,3,3,4,4,8,8] → 2.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Before the single, pairs start at even indices; after it, the pattern shifts to odd. Check the pattern at mid to know which side the single is on.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> make mid even (odd → mid−−). arr[mid] == arr[mid+1] → intact → low = mid + 2. Else broken → high = mid. Loop while low &lt; high; answer arr[low].</p>
+  </div>
+<div class="v5" id="v5">
+<style>
+.v5{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.v5 .arr{display:flex;gap:6px;margin-top:6px}
+.v5 .cw{display:flex;flex-direction:column;align-items:center;width:48px}
+.v5 .ptr{height:40px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:12px monospace;font-weight:700}
+.v5 .ptr span{display:block;line-height:13px}
+.v5 .c{width:48px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #bbb;border-radius:8px;font:16px monospace;background:#fff;transition:all .35s}
+.v5 .ix{font-size:11px;color:#999;margin-top:2px}
+.v5 .par{font-size:10px;height:14px;color:#888}
+.v5 .gone{opacity:.25}
+.v5 .mid{background:#B5D4F4;border-color:#185FA5;color:#042C53}
+.v5 .nb{background:#CECBF6;border-color:#534AB7;color:#26215C}
+.v5 .ok{background:#C0DD97;border-color:#3B6D11;color:#173404}
+.v5 .bad{background:#F7C1C1;border-color:#A32D2D;color:#501313}
+.v5 .ans{background:#FAC775;border-color:#854F0B;color:#412402;transform:scale(1.12)}
+.v5 .msg{font-size:15px;line-height:1.55;min-height:48px;margin:12px 0 10px;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.v5 button,.v5 input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · 540</b>
+<label style="font-size:13px;color:#666;margin-left:auto">nums</label><input class="sN" value="1,1,2,3,3,4,4,8,8" style="width:180px">
+<button class="sRun">▶ Run</button><button class="sPause">⏸ Pause</button>
+<input class="sSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<div class="arr sArr"></div>
+<div class="msg sMsg"></div>
+<div style="font-size:15px">low = <b class="sL">–</b> · high = <b class="sH">–</b> · mid = <b class="sM">–</b> <span class="sErr" style="font-size:13px;color:#a32d2d;margin-left:10px"></span></div>
+<div style="font-size:12px;color:#888;margin-top:8px">blue = mid · purple = mid+1 · green = pair intact (single is right) · red = pair broken (single is here or left) · faded = thrown away · orange = answer · e/o under each index = even/odd</div>
+<script>
+(function(){
+var R=document.getElementById('v5');function q(c){return R.querySelector(c);}
+var A=[],acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.sSp').value];}
+function plan(){acts=[];var lo=0,hi=A.length-1;
+acts.push({lo:lo,hi:hi,m:'low = 0, high = '+hi+'. Pairs before the single start at EVEN indices; after it they start at ODD.'});
+while(lo<hi){var mid=lo+Math.floor((hi-lo)/2);
+acts.push({lo:lo,hi:hi,mid:mid,m:'mid = '+lo+' + ('+hi+' − '+lo+')/2 = '+mid+(mid%2?' (odd)':' (even)')+'.'});
+if(mid%2===1){mid--;acts.push({lo:lo,hi:hi,mid:mid,m:'mid is odd → mid−− → '+mid+', so we stand at the start of a pair.'});}
+acts.push({lo:lo,hi:hi,mid:mid,cmp:1,m:'Compare arr['+mid+'] = '+A[mid]+' with arr['+(mid+1)+'] = '+A[mid+1]+'.'});
+if(A[mid]===A[mid+1]){acts.push({lo:lo,hi:hi,mid:mid,cmp:'ok',m:'Equal → pair intact → the single is to the RIGHT → low = mid + 2 = '+(mid+2)+'.'});lo=mid+2;}
+else{acts.push({lo:lo,hi:hi,mid:mid,cmp:'bad',m:'Not equal → pair broken → the single is at mid or LEFT → high = mid = '+mid+'.'});hi=mid;}
+acts.push({lo:lo,hi:hi,m:'Now low = '+lo+', high = '+hi+'.'});}
+acts.push({lo:lo,hi:hi,done:1,m:'low == high = '+lo+' → the single element is arr['+lo+'] = '+A[lo]+'.'});}
+function render(a){var box=q('.sArr');box.innerHTML='';
+A.forEach(function(v,i){var w=document.createElement('div');w.className='cw';
+var p=[];if(i===a.lo)p.push('<span style="color:#3B6D11">low</span>');if(i===a.hi)p.push('<span style="color:#A32D2D">high</span>');if(a.mid===i)p.push('<span style="color:#185FA5">mid ▼</span>');
+var cls='c';if(i<a.lo||i>a.hi)cls+=' gone';
+if(a.mid===i){cls+=a.cmp==='ok'?' ok':a.cmp==='bad'?' bad':' mid';}
+if(a.mid!==undefined&&a.cmp&&i===a.mid+1){cls+=a.cmp==='ok'?' ok':a.cmp==='bad'?' bad':' nb';}
+if(a.done&&i===a.lo)cls='c ans';
+w.innerHTML='<div class="ptr">'+p.join('')+'</div><div class="'+cls+'">'+v+'</div><div class="ix">'+i+'</div><div class="par">'+(i%2?'o':'e')+'</div>';box.appendChild(w);});
+q('.sL').textContent=a.lo;q('.sH').textContent=a.hi;q('.sM').textContent=a.mid===undefined?'–':a.mid;}
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];render(a);q('.sMsg').textContent=a.m;timer=setTimeout(step,delay());}
+function start(){var er=q('.sErr');er.textContent='';
+var arr=q('.sN').value.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);
+var cnt={};arr.forEach(function(x){cnt[x]=(cnt[x]||0)+1;});var singles=Object.keys(cnt).filter(function(k){return cnt[k]===1;});
+var sorted=arr.every(function(x,i){return i===0||arr[i-1]<=x;});
+if(!arr.length||arr.length>13||arr.some(isNaN)||arr.length%2===0||singles.length!==1||!sorted||Object.keys(cnt).some(function(k){return cnt[k]>2;})){er.textContent='Enter a sorted array where every value appears twice except one (odd length, up to 13)';return;}
+clearTimeout(timer);A=arr;plan();ai=0;q('.sPause').textContent='⏸ Pause';step();}
+q('.sRun').onclick=start;
+q('.sPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.sPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.sPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+
+  <h3>Code · Time O(log n) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">singleNonDuplicate</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr) {
+    <span class="t">int</span> low=<span class="n">0</span>, high=arr.<span class="f">size</span>()-<span class="n">1</span>;
+    <span class="k">while</span>(low&lt;high){
+        <span class="t">int</span> mid=low+(high-low)/<span class="n">2</span>;
+        <span class="k">if</span>(mid%<span class="n">2</span>==<span class="n">1</span>) mid--;                     <span class="c">// stand on the start of a pair</span>
+        <span class="k">if</span>(arr[mid]==arr[mid+<span class="n">1</span>]) low=mid+<span class="n">2</span>;     <span class="c">// pair intact → single on the right</span>
+        <span class="k">else</span> high=mid;                          <span class="c">// pair broken → single here or left</span>
+    }
+    <span class="k">return</span> arr[low];
+}</pre>
+  <p style="font-size:13px">Template 2: <code>low &lt; high</code> with <code>high = mid</code> (mid may be the answer) — "shrink until one element is left".</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
