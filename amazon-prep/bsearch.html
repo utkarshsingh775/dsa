@@ -264,12 +264,14 @@ start();
   <p>Min speed k (bananas/hour, one pile per hour) to finish within h hours. [3,6,7,11], h=8 → 4.</p>
   <div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Search the answer range, not the array: k ∈ [1, max pile]. If k works, every faster k works too (monotonic yes/no) → find the first k that works.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> hours(k) = Σ ceil(p/k) = (p+k−1)/k. hours(mid) ≤ h → ans = mid, high = mid−1 (try slower). Else low = mid+1.</p>
+    <p style="margin:6px 0 0"><b>Action:</b> hours(k) = Σ ceil(pile/k) — even 1 leftover banana takes a whole hour. hours(mid) ≤ h → ans = mid, high = mid−1 (try slower). Else low = mid+1.</p>
   </div>
   <h3>Code · Time O(n log max) · Space O(1)</h3>
 <pre><span class="t">long long</span> <span class="f">hoursNeeded</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; piles,<span class="t">int</span> k){
     <span class="t">long long</span> hrs=<span class="n">0</span>;
-    <span class="k">for</span>(<span class="t">int</span> p:piles) hrs+=(p+k-<span class="n">1</span>)/k;              <span class="c">// ceil(p / k)</span>
+    <span class="k">for</span>(<span class="t">int</span> i=<span class="n">0</span>;i&lt;piles.<span class="f">size</span>();i++){
+        hrs+=<span class="f">ceil</span>(piles[i]*<span class="n">1.0</span>/k);          <span class="c">// each pile takes ceil(pile / k) hours</span>
+    }
     <span class="k">return</span> hrs;
 }
 <span class="t">int</span> <span class="f">minEatingSpeed</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; piles, <span class="t">int</span> h) {
