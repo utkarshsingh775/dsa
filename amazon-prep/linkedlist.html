@@ -43,6 +43,7 @@
                  .newq { break-before: page; page-break-before: always; }
                  .newq:first-of-type { break-before: auto; page-break-before: auto; }
                  .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -120,7 +121,7 @@
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L1</div>
-<div class="q">
+<div class="q" id="p-206">
   <h2>206. Reverse Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/reverse-linked-list/">leetcode.com/problems/reverse-linked-list</a></div>
   <p>1 → 2 → 3 → 4 → NULL becomes 4 → 3 → 2 → 1 → NULL.</p>
@@ -154,7 +155,7 @@
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L2</div>
-<div class="q">
+<div class="q" id="p-876">
   <h2>876. Middle of the Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/middle-of-the-linked-list/">leetcode.com/problems/middle-of-the-linked-list</a></div>
   <p>Return the middle node; for even length, the second middle. 1→2→3→4→5 → 3 · 1→2→3→4→5→6 → 4.</p>
@@ -178,7 +179,7 @@
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L3</div>
-<div class="q">
+<div class="q" id="p-141">
   <h2>141. Linked List Cycle <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/linked-list-cycle/">leetcode.com/problems/linked-list-cycle</a></div>
   <p>Does some node's next point back to an earlier node? 3 → 2 → 0 → −4 → (2) → true.</p>
@@ -203,7 +204,7 @@
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L4</div>
-<div class="q">
+<div class="q" id="p-142">
   <h2>142. Linked List Cycle II (start) + Length of Loop <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/linked-list-cycle-ii/">leetcode.com/problems/linked-list-cycle-ii</a> · <a href="https://www.geeksforgeeks.org/problems/find-length-of-loop/1">GFG length of loop</a></div>
   <p>Return the node where the loop starts (or NULL); and the number of nodes in the loop.</p>
@@ -239,7 +240,7 @@
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L5</div>
-<div class="q">
+<div class="q" id="p-19">
   <h2>19. Remove Nth Node From End of List <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/">leetcode.com/problems/remove-nth-node-from-end-of-list</a></div>
   <p>Delete the n-th node from the end in one pass. 1→2→3→4→5, n=2 → 1→2→3→5.</p>
@@ -268,7 +269,7 @@
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L6</div>
-<div class="q">
+<div class="q" id="p-234">
   <h2>234. Palindrome Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/palindrome-linked-list/">leetcode.com/problems/palindrome-linked-list</a></div>
   <p>Same forwards and backwards, O(1) space. 1→2→2→1 → true · 1→2 → false.</p>
@@ -389,7 +390,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L7</div>
-<div class="q">
+<div class="q" id="p-21">
   <h2>21. Merge Two Sorted Lists <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/merge-two-sorted-lists/">leetcode.com/problems/merge-two-sorted-lists</a></div>
   <p>Merge two sorted lists by relinking nodes. 1→2→4 + 1→3→4 → 1→1→2→3→4→4.</p>
@@ -482,7 +483,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L8</div>
-<div class="q">
+<div class="q" id="p-2">
   <h2>2. Add Two Numbers <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/add-two-numbers/">leetcode.com/problems/add-two-numbers</a></div>
   <p>Digits stored in reverse, one per node. 2→4→3 (342) + 5→6→4 (465) = 7→0→8 (807).</p>
@@ -578,7 +579,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L9</div>
-<div class="q">
+<div class="q" id="p-160">
   <h2>160. Intersection of Two Linked Lists <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/intersection-of-two-linked-lists/">leetcode.com/problems/intersection-of-two-linked-lists</a></div>
   <p>Return the node where two lists join (same node, not same value), or NULL. A = 4→1→[8→4→5], B = 5→6→1→[8→4→5] → node 8.</p>
@@ -669,7 +670,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L10</div>
-<div class="q">
+<div class="q" id="p-25">
   <h2>25. Reverse Nodes in k-Group <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/reverse-nodes-in-k-group/">leetcode.com/problems/reverse-nodes-in-k-group</a></div>
   <p>Reverse every block of k nodes; a last block with fewer than k stays as it is. 1→2→3→4→5, k=2 → 2→1→4→3→5 · k=3 → 3→2→1→4→5.</p>
@@ -790,7 +791,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L11</div>
-<div class="q">
+<div class="q" id="p-flatten-a-linked-list">
   <h2>Flatten a Linked List <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://www.geeksforgeeks.org/problems/flattening-a-linked-list/1">geeksforgeeks.org/problems/flattening-a-linked-list</a></div>
   <p>Each node has next (next column) and bottom (down a sorted column). Flatten into one sorted list using only bottom. Columns 5-7-8-30 | 10-20 | 19-22-50 | 28-35-40-45 → 5 7 8 10 19 20 22 28 30 35 40 45 50.</p>
@@ -891,7 +892,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · L12</div>
-<div class="q">
+<div class="q" id="p-138">
   <h2>138. Copy List with Random Pointer <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/copy-list-with-random-pointer/">leetcode.com/problems/copy-list-with-random-pointer</a></div>
   <p>Each node has next and random (any node or NULL). Make a deep copy: all new nodes, same next/random shape, nothing pointing into the old list.</p>

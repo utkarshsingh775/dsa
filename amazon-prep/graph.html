@@ -43,13 +43,14 @@
                  .newq { break-before: page; page-break-before: always; }
                  .newq:first-of-type { break-before: auto; page-break-before: auto; }
                  .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
 </style>
 </head>
 <body>
 
 <div class="day newq">Tue, 1 Dec 2026 · Q3</div>
 
-<div class="q">
+<div class="q" id="p-802">
   <h2>802. Find Eventual Safe States <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/find-eventual-safe-states/">leetcode.com/problems/find-eventual-safe-states</a></div>
   <p>Directed graph, <code>graph[i]</code> = nodes that <code>i</code> points to. A <b>terminal</b> node has no outgoing edges. A node is <b>safe</b> if <b>every path</b> from it ends at a terminal node. Return all safe nodes, <b>sorted</b>. (n ≤ 10⁴, self-loops allowed)</p>
@@ -222,7 +223,7 @@
 <!-- ===================== Q4 ===================== -->
 <div class="day newq">Tue, 1 Dec 2026 · Q4</div>
 
-<div class="q">
+<div class="q" id="p-207">
   <h2>207. Course Schedule <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/course-schedule/">leetcode.com/problems/course-schedule</a></div>
   <p><code>V</code> courses, <code>pre[i] = [a, b]</code> means take <b>b before a</b> (edge <b>b → a</b>). Can you finish <b>all</b> courses? Return true / false.</p>
@@ -301,7 +302,7 @@
 <!-- ===================== Q5 ===================== -->
 <div class="day newq">Tue, 1 Dec 2026 · Q5</div>
 
-<div class="q">
+<div class="q" id="p-210">
   <h2>210. Course Schedule II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/course-schedule-ii/">leetcode.com/problems/course-schedule-ii</a></div>
   <p>Same as 207, but <b>return the order</b> to take the courses. If it's impossible (cycle), return <code>[]</code>.</p>
@@ -378,7 +379,7 @@
 <!-- ===================== Q6 ===================== -->
 <div class="day newq">Tue, 1 Dec 2026 · Q6</div>
 
-<div class="q">
+<div class="q" id="p-994">
   <h2>994. Rotting Oranges <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/rotting-oranges/">leetcode.com/problems/rotting-oranges</a></div>
   <p>Grid: <code>0</code> empty, <code>1</code> fresh, <code>2</code> rotten. Every minute, rotten oranges rot their <b>4-direction</b> fresh neighbours. Return the <b>minimum minutes</b> until no fresh orange is left, or <b>−1</b> if some can never rot.</p>
@@ -477,7 +478,7 @@
 <!-- ===================== Q7 ===================== -->
 <div class="day newq">Tue, 1 Dec 2026 · Q7</div>
 
-<div class="q">
+<div class="q" id="p-200">
   <h2>200. Number of Islands <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/number-of-islands/">leetcode.com/problems/number-of-islands</a></div>
   <p>Grid of <code>'1'</code> (land) and <code>'0'</code> (water). Count the <b>islands</b>: groups of land connected <b>up, down, left, right</b> (no diagonals).</p>
@@ -572,7 +573,7 @@
 <!-- ===================== Q8 ===================== -->
 <div class="day newq">Tue, 1 Dec 2026 · Q8</div>
 
-<div class="q">
+<div class="q" id="p-399">
   <h2>399. Evaluate Division <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#c62828;font-weight:700">· felt Hard for me ⭐</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/evaluate-division/">leetcode.com/problems/evaluate-division</a></div>
   <p>Given equations like <code>a / b = 2</code>, <code>b / c = 3</code>, answer queries like <code>a / c</code>. If it can't be worked out, return <b>−1.0</b>. (Amazon 2026 asked it as <b>currency conversion</b>.)</p>
@@ -691,7 +692,7 @@
 <!-- ===================== Q9 ===================== -->
 <div class="day newq">Tue, 1 Dec 2026 · Q9</div>
 
-<div class="q">
+<div class="q" id="p-752">
   <h2>752. Open the Lock <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/open-the-lock/">leetcode.com/problems/open-the-lock</a></div>
   <p>4 wheels (0–9), start at <code>"0000"</code>. One move = turn <b>one wheel ±1</b> (9↔0 wraps). Never land on a <b>deadend</b>. Return the <b>minimum moves</b> to reach <code>target</code>, or <b>−1</b>.</p>
@@ -780,7 +781,7 @@
 <!-- ===================== Q10 ===================== -->
 <div class="day newq">Wed, 2 Dec 2026 · Q10</div>
 
-<div class="q">
+<div class="q" id="p-130">
   <h2>130. Surrounded Regions <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/surrounded-regions/">leetcode.com/problems/surrounded-regions</a></div>
   <p>Board of <code>'X'</code> and <code>'O'</code>. Flip every group of <code>'O'</code> that is <b>completely surrounded by 'X'</b> to <code>'X'</code>. An <code>'O'</code> on the border, or connected to one, can't be surrounded. Change the board in place.</p>
@@ -884,7 +885,7 @@
 <!-- ===================== Q11 ===================== -->
 <div class="day newq">Wed, 2 Dec 2026 · Q11</div>
 
-<div class="q">
+<div class="q" id="p-694">
   <h2>694. Number of Distinct Islands <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://www.geeksforgeeks.org/find-the-number-of-distinct-islands-in-a-2d-matrix/">GFG article</a> · <a href="https://www.naukri.com/code360/problems/distinct-island_630460">Code360 practice</a> · <a href="https://leetcode.com/problems/number-of-distinct-islands/">LeetCode 694 (Premium)</a></div>
   <p>Grid of 1 (land) and 0 (water). Count islands with <b>different shapes</b>. Two islands are the same if one can be <b>slid</b> onto the other (no rotate / flip).</p>
@@ -979,7 +980,7 @@
 <!-- ===================== Q12 ===================== -->
 <div class="day newq">Wed, 2 Dec 2026 · Q12</div>
 
-<div class="q">
+<div class="q" id="p-785">
   <h2>785. Is Graph Bipartite? <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/is-graph-bipartite/">leetcode.com/problems/is-graph-bipartite</a></div>
   <p>Undirected graph, <code>graph[i]</code> = neighbours of i. Can you split the nodes into <b>two teams</b> so that <b>every edge goes between the teams</b> (no two connected nodes on the same team)? (Amazon 2026: "put enemies in different groups".)</p>
@@ -1079,7 +1080,7 @@
 <!-- ===================== Q13 ===================== -->
 <div class="day newq">Thu, 3 Dec 2026 · Q13</div>
 
-<div class="q">
+<div class="q" id="p-547">
   <h2>547. Number of Provinces <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/number-of-provinces/">leetcode.com/problems/number-of-provinces</a></div>
   <p><code>n</code> cities, <code>isConnected[i][j] = 1</code> means city i and j have a direct road. A <b>province</b> = cities connected directly or through others. Return the number of provinces. (Amazon 2026: cities / roads / hospitals → count connected groups.)</p>
@@ -1194,7 +1195,7 @@
 <!-- ===================== Q14 ===================== -->
 <div class="day newq">Thu, 3 Dec 2026 · Q14</div>
 
-<div class="q">
+<div class="q" id="p-1319">
   <h2>1319. Number of Operations to Make Network Connected <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/number-of-operations-to-make-network-connected/">leetcode.com/problems/number-of-operations-to-make-network-connected</a></div>
   <p><code>n</code> computers, <code>connections[i] = [a, b]</code> is a cable. One operation = <b>unplug any cable and plug it between any two computers</b>. Minimum operations to connect <b>all</b> computers, or <b>−1</b> if impossible. (Amazon 2026 follow-up: "connect the separate groups".)</p>
@@ -1283,6 +1284,547 @@
   <p style="margin:8px 0"><b>Step 4</b> · return 2 − 1 = <b>1</b> ✅ &nbsp;·&nbsp; −1 case: n = 6 with 4 cables → 4 &lt; 5 → <span class="bad">return −1</span> immediately</p>
 
   <div class="rev">Revise: 4 Dec · 10 Dec · 2 Jan</div>
+</div>
+
+
+<div class="day newq">Mon, 7 Dec 2026 · G13</div>
+<div class="q" id="p-127">
+  <h2>127. Word Ladder <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/word-ladder/">leetcode.com/problems/word-ladder</a></div>
+  <p>Shortest transformation from beginWord to endWord changing one letter at a time, every word in wordList. hit → cog with [hot,dot,dog,lot,log,cog] → 5.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Each word is a node; words one letter apart are connected. Shortest path in an unweighted graph = BFS. Generate neighbours by trying all 26 letters at each position and checking the word set.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put wordList in a set; if endWord is missing → 0.</li><li>BFS from beginWord with level 1.</li><li>For each word, change each position to a–z; if the new word is in the set → push it (level + 1) and erase it from the set (visited).</li><li>Reaching endWord → return its level; queue empty → 0.</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">hit → hot → dot → dog → cog
+            ↘ lot → log ↗
+level: 1     2     3     4     5</pre>
+  <h3>Code · Time O(N · L · 26) · Space O(N · L)</h3>
+<pre><span class="t">int</span> <span class="f">ladderLength</span>(<span class="t">string</span> beginWord, <span class="t">string</span> endWord, <span class="t">vector</span>&lt;<span class="t">string</span>&gt;&amp; wordList) {
+    <span class="t">unordered_set</span>&lt;<span class="t">string</span>&gt; <span class="f">st</span>(wordList.<span class="f">begin</span>(), wordList.<span class="f">end</span>());   <span class="c">// 1.</span>
+    <span class="k">if</span>(!st.<span class="f">count</span>(endWord)) <span class="k">return</span> <span class="n">0</span>;
+    <span class="t">queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">string</span>,<span class="t">int</span>&gt;&gt; q;
+    q.<span class="f">push</span>({beginWord, <span class="n">1</span>});                                       <span class="c">// 2.</span>
+    st.<span class="f">erase</span>(beginWord);
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="k">auto</span> [word, level] = q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+        <span class="k">if</span>(word == endWord) <span class="k">return</span> level;                         <span class="c">// 4.</span>
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; (<span class="t">int</span>)word.<span class="f">size</span>(); i++){                <span class="c">// 3. all one-letter changes</span>
+            <span class="t">char</span> orig = word[i];
+            <span class="k">for</span>(<span class="t">char</span> c = <span class="n">'a'</span>; c &lt;= <span class="n">'z'</span>; c++){
+                word[i] = c;
+                <span class="k">if</span>(st.<span class="f">count</span>(word)){
+                    st.<span class="f">erase</span>(word);                               <span class="c">// visited</span>
+                    q.<span class="f">push</span>({word, level + <span class="n">1</span>});
+                }
+            }
+            word[i] = orig;
+        }
+    }
+    <span class="k">return</span> <span class="n">0</span>;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> hit(1) → hot(2) → dot, lot(3) → dog, log(4) → cog(5)</p>
+  <p style="font-size:13px"><b>Note:</b> Word Ladder II (126) asks for all shortest paths — BFS levels + backtracking.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G14</div>
+<div class="q" id="p-133">
+  <h2>133. Clone Graph <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/clone-graph/">leetcode.com/problems/clone-graph</a></div>
+  <p>Deep copy a connected undirected graph given one node.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Same idea as 138 Copy Random Pointer: a map original → copy. DFS: when you reach a node, create its copy (once), then copy its neighbour list by cloning each neighbour recursively.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If node is NULL → NULL.</li><li>If node is already in the map → return its copy (stops cycles).</li><li>Create the copy, store it in the map.</li><li>For each neighbour, push clone(neighbour) into the copy's neighbours; return the copy.</li></ol>
+  </div>
+  <h3>Code · Time O(V + E) · Space O(V)</h3>
+<pre><span class="t">unordered_map</span>&lt;<span class="t">Node</span>*, <span class="t">Node</span>*&gt; mp;                  <span class="c">// original → copy</span>
+<span class="t">Node</span>* <span class="f">cloneGraph</span>(<span class="t">Node</span>* node) {
+    <span class="k">if</span>(node == <span class="k">NULL</span>) <span class="k">return</span> <span class="k">NULL</span>;                <span class="c">// 1.</span>
+    <span class="k">if</span>(mp.<span class="f">count</span>(node)) <span class="k">return</span> mp[node];          <span class="c">// 2. already copied</span>
+    <span class="t">Node</span>* copy = <span class="k">new</span> <span class="t">Node</span>(node-&gt;val);            <span class="c">// 3.</span>
+    mp[node] = copy;
+    <span class="k">for</span>(<span class="t">Node</span>* nb : node-&gt;neighbors)              <span class="c">// 4.</span>
+        copy-&gt;neighbors.<span class="f">push_back</span>(<span class="f">cloneGraph</span>(nb));
+    <span class="k">return</span> copy;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> clone 1 → map {1} → neighbour 2 → clone 2 → neighbour 1 already copied → neighbour 3 → … → 4 → done</p>
+  <p style="font-size:13px"><b>Note:</b> BFS version: same map, queue of originals.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G15</div>
+<div class="q" id="p-743">
+  <h2>743. Network Delay Time <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/network-delay-time/">leetcode.com/problems/network-delay-time</a></div>
+  <p>Directed weighted edges; signal from k. Time until every node receives it, or −1. times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2 → 2.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Shortest time to every node from one source with non-negative weights = Dijkstra. The answer is the largest of those shortest times.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Build adj[u] = (v, w).</li><li>dist[k] = 0, min-heap of (dist, node).</li><li>Pop the closest node; skip if stale; relax each edge: dist[u] + w &lt; dist[v] → update and push.</li><li>Answer = max dist; any node still ∞ → −1.</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">      1        1
+  2 ───→ 3 ───→ 4
+  │1
+  ↓
+  1           dist: 2→0, 1→1, 3→1, 4→2 → answer 2</pre>
+  <h3>Code · Time O(E log V) · Space O(V + E)</h3>
+<pre><span class="t">int</span> <span class="f">networkDelayTime</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; times, <span class="t">int</span> n, <span class="t">int</span> k) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; <span class="f">adj</span>(n + <span class="n">1</span>);
+    <span class="k">for</span>(<span class="k">auto</span>&amp; t : times) adj[t[<span class="n">0</span>]].<span class="f">push_back</span>({t[<span class="n">1</span>], t[<span class="n">2</span>]});          <span class="c">// 1.</span>
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n + <span class="n">1</span>, INT_MAX);
+    <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; pq;
+    dist[k] = <span class="n">0</span>; pq.<span class="f">push</span>({<span class="n">0</span>, k});                                    <span class="c">// 2.</span>
+    <span class="k">while</span>(!pq.<span class="f">empty</span>()){
+        <span class="k">auto</span> [d, u] = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
+        <span class="k">if</span>(d &gt; dist[u]) <span class="k">continue</span>;                                    <span class="c">// stale entry</span>
+        <span class="k">for</span>(<span class="k">auto</span> [v, w] : adj[u]){                                   <span class="c">// 3. relax</span>
+            <span class="k">if</span>(d + w &lt; dist[v]){ dist[v] = d + w; pq.<span class="f">push</span>({dist[v], v}); }
+        }
+    }
+    <span class="t">int</span> ans = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">1</span>; i &lt;= n; i++){
+        <span class="k">if</span>(dist[i] == INT_MAX) <span class="k">return</span> -<span class="n">1</span>;                            <span class="c">// 4.</span>
+        ans = <span class="f">max</span>(ans, dist[i]);
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> pop 2 (0) → 1 = 1, 3 = 1 · pop 1 (1) · pop 3 (1) → 4 = 2 · pop 4 (2) → max 2</p>
+  <p style="font-size:13px"><b>Note:</b> Dijkstra template — also used in 1631, 1334.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G16</div>
+<div class="q" id="p-787">
+  <h2>787. Cheapest Flights Within K Stops <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/">leetcode.com/problems/cheapest-flights-within-k-stops</a></div>
+  <p>Cheapest price from src to dst with at most k stops (k + 1 edges), or −1.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>The limit is on stops, not just cost, so run Bellman-Ford for exactly k + 1 rounds. Each round relaxes every flight using a copy of the previous round's prices, so one round = one more edge.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dist[src] = 0, others ∞.</li><li>Repeat k + 1 times: tmp = dist.</li><li>For each flight u → v (price p): if dist[u] ≠ ∞ and dist[u] + p &lt; tmp[v] → tmp[v] = dist[u] + p. Then dist = tmp.</li><li>Answer dist[dst] or −1.</li></ol>
+  </div>
+  <h3>Code · Time O(k · E) · Space O(n)</h3>
+<pre><span class="t">int</span> <span class="f">findCheapestPrice</span>(<span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; flights, <span class="t">int</span> src, <span class="t">int</span> dst, <span class="t">int</span> k) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n, INT_MAX);
+    dist[src] = <span class="n">0</span>;                                         <span class="c">// 1.</span>
+    <span class="k">for</span>(<span class="t">int</span> round = <span class="n">0</span>; round &lt;= k; round++){               <span class="c">// 2. k+1 edges max</span>
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt; tmp = dist;
+        <span class="k">for</span>(<span class="k">auto</span>&amp; f : flights){                            <span class="c">// 3. relax using last round</span>
+            <span class="t">int</span> u = f[<span class="n">0</span>], v = f[<span class="n">1</span>], p = f[<span class="n">2</span>];
+            <span class="k">if</span>(dist[u] != INT_MAX &amp;&amp; dist[u] + p &lt; tmp[v]) tmp[v] = dist[u] + p;
+        }
+        dist = tmp;
+    }
+    <span class="k">return</span> dist[dst] == INT_MAX ? -<span class="n">1</span> : dist[dst];          <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> k=1: round 1: 1 = 100 · round 2: 2 = 200, 3 = 700 (via 1) · 0→1→2→3 = 400 needs 2 stops → not allowed → 700</p>
+  <p style="font-size:13px"><b>Note:</b> BFS with (node, cost, stops) also works; plain Dijkstra is wrong without the stop count.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G17</div>
+<div class="q" id="p-1091">
+  <h2>1091. Shortest Path in Binary Matrix <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/shortest-path-in-binary-matrix/">leetcode.com/problems/shortest-path-in-binary-matrix</a></div>
+  <p>Shortest clear path (0 cells) from top-left to bottom-right, 8 directions; length in cells, or −1.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Unweighted grid → BFS from the start. Each layer is one step longer; the first time you reach the corner is the shortest.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If start or end is 1 → −1.</li><li>BFS from (0,0) with distance 1; mark visited by setting the cell to 1.</li><li>For each of the 8 neighbours that are 0: mark and push with dist + 1.</li><li>Reaching (n−1, n−1) → return dist; else −1.</li></ol>
+  </div>
+  <h3>Code · Time O(n²) · Space O(n²)</h3>
+<pre><span class="t">int</span> <span class="f">shortestPathBinaryMatrix</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; g) {
+    <span class="t">int</span> n = g.<span class="f">size</span>();
+    <span class="k">if</span>(g[<span class="n">0</span>][<span class="n">0</span>] == <span class="n">1</span> || g[n-<span class="n">1</span>][n-<span class="n">1</span>] == <span class="n">1</span>) <span class="k">return</span> -<span class="n">1</span>;          <span class="c">// 1.</span>
+    <span class="t">queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt; q;
+    q.<span class="f">push</span>({<span class="n">0</span>, <span class="n">0</span>}); g[<span class="n">0</span>][<span class="n">0</span>] = <span class="n">1</span>;                              <span class="c">// 2. g holds the distance</span>
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="k">auto</span> [r, c] = q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+        <span class="k">if</span>(r == n - <span class="n">1</span> &amp;&amp; c == n - <span class="n">1</span>) <span class="k">return</span> g[r][c];          <span class="c">// 4.</span>
+        <span class="k">for</span>(<span class="t">int</span> dr = -<span class="n">1</span>; dr &lt;= <span class="n">1</span>; dr++)
+            <span class="k">for</span>(<span class="t">int</span> dc = -<span class="n">1</span>; dc &lt;= <span class="n">1</span>; dc++){                   <span class="c">// 3. 8 directions</span>
+                <span class="t">int</span> nr = r + dr, nc = c + dc;
+                <span class="k">if</span>(nr &gt;= <span class="n">0</span> &amp;&amp; nc &gt;= <span class="n">0</span> &amp;&amp; nr &lt; n &amp;&amp; nc &lt; n &amp;&amp; g[nr][nc] == <span class="n">0</span>){
+                    g[nr][nc] = g[r][c] + <span class="n">1</span>;
+                    q.<span class="f">push</span>({nr, nc});
+                }
+            }
+    }
+    <span class="k">return</span> -<span class="n">1</span>;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> (0,0)=1 → (0,1)=2 → (0,2)=3, (1,2)=3 → (2,2)=4</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G18</div>
+<div class="q" id="p-542">
+  <h2>542. 01 Matrix <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/01-matrix/">leetcode.com/problems/01-matrix</a></div>
+  <p>Distance of each cell to the nearest 0. [[0,0,0],[0,1,0],[1,1,1]] → [[0,0,0],[0,1,0],[1,2,1]].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Multi-source BFS (like Rotting Oranges): start from all 0s at once with distance 0. The first time BFS reaches a 1, that distance is to its nearest 0.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Push every 0 with dist 0; set every 1 to −1 (unvisited).</li><li>Pop a cell; for each of the 4 neighbours that are −1:</li><li>set dist = current + 1 and push it.</li><li>Return the matrix.</li></ol>
+  </div>
+  <h3>Code · Time O(m·n) · Space O(m·n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">updateMatrix</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; mat) {
+    <span class="t">int</span> m = mat.<span class="f">size</span>(), n = mat[<span class="n">0</span>].<span class="f">size</span>();
+    <span class="t">queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt; q;
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; m; i++)
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">0</span>; j &lt; n; j++){
+            <span class="k">if</span>(mat[i][j] == <span class="n">0</span>) q.<span class="f">push</span>({i, j});          <span class="c">// 1. all sources</span>
+            <span class="k">else</span> mat[i][j] = -<span class="n">1</span>;
+        }
+    <span class="t">int</span> dr[<span class="n">4</span>] = {<span class="n">1</span>,-<span class="n">1</span>,<span class="n">0</span>,<span class="n">0</span>}, dc[<span class="n">4</span>] = {<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,-<span class="n">1</span>};
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="k">auto</span> [r, c] = q.<span class="f">front</span>(); q.<span class="f">pop</span>();               <span class="c">// 2.</span>
+        <span class="k">for</span>(<span class="t">int</span> d = <span class="n">0</span>; d &lt; <span class="n">4</span>; d++){
+            <span class="t">int</span> nr = r + dr[d], nc = c + dc[d];
+            <span class="k">if</span>(nr &gt;= <span class="n">0</span> &amp;&amp; nc &gt;= <span class="n">0</span> &amp;&amp; nr &lt; m &amp;&amp; nc &lt; n &amp;&amp; mat[nr][nc] == -<span class="n">1</span>){
+                mat[nr][nc] = mat[r][c] + <span class="n">1</span>;            <span class="c">// 3.</span>
+                q.<span class="f">push</span>({nr, nc});
+            }
+        }
+    }
+    <span class="k">return</span> mat;                                         <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> sources: all 0s · layer 1: (1,1), (2,0), (2,2) · layer 2: (2,1)</p>
+  <p style="font-size:13px"><b>Note:</b> Same pattern as 994 Rotting Oranges and 1162 As Far from Land.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G19</div>
+<div class="q" id="p-841">
+  <h2>841. Keys and Rooms <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/keys-and-rooms/">leetcode.com/problems/keys-and-rooms</a></div>
+  <p>Room 0 is open; each room holds keys to other rooms. Can you visit all rooms? [[1],[2],[3],[]] → true.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Rooms = nodes, keys = edges. Can you reach every node from 0? One DFS/BFS from room 0, then check that everything was visited.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>visited[0] = true; push 0.</li><li>Pop a room; for each key: if that room is not visited, mark it and push it.</li><li>When done, count the visited rooms.</li><li>All visited → true.</li></ol>
+  </div>
+  <h3>Code · Time O(V + E) · Space O(V)</h3>
+<pre><span class="t">bool</span> <span class="f">canVisitAllRooms</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; rooms) {
+    <span class="t">int</span> n = rooms.<span class="f">size</span>(), seen = <span class="n">1</span>;
+    <span class="t">vector</span>&lt;<span class="t">bool</span>&gt; <span class="f">vis</span>(n, <span class="k">false</span>);
+    <span class="t">stack</span>&lt;<span class="t">int</span>&gt; st;
+    st.<span class="f">push</span>(<span class="n">0</span>); vis[<span class="n">0</span>] = <span class="k">true</span>;                       <span class="c">// 1.</span>
+    <span class="k">while</span>(!st.<span class="f">empty</span>()){
+        <span class="t">int</span> room = st.<span class="f">top</span>(); st.<span class="f">pop</span>();
+        <span class="k">for</span>(<span class="t">int</span> key : rooms[room])                   <span class="c">// 2.</span>
+            <span class="k">if</span>(!vis[key]){ vis[key] = <span class="k">true</span>; seen++; st.<span class="f">push</span>(key); }
+    }
+    <span class="k">return</span> seen == n;                                <span class="c">// 3–4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 0 → key 1 → key 2 → key 3 → all 4 seen → true</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G20</div>
+<div class="q" id="p-1197">
+  <h2>1197. Minimum Knight Moves <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/minimum-knight-moves/">leetcode.com/problems/minimum-knight-moves</a></div>
+  <p>Infinite board, knight at (0,0). Min moves to reach (x, y). (5,5) → 4.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Shortest moves on an unweighted board = BFS. The board is symmetric, so solve for (|x|, |y|) and allow a little room below 0 (≥ −2) so paths that dip just below 0 still count.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>x = |x|, y = |y|.</li><li>BFS from (0,0) over the 8 knight moves, storing visited cells in a set.</li><li>Only explore cells with both coordinates ≥ −2.</li><li>First time you pop (x, y) → return its moves.</li></ol>
+  </div>
+  <h3>Code · Time O(|x|·|y|) · Space O(|x|·|y|)</h3>
+<pre><span class="t">int</span> <span class="f">minKnightMoves</span>(<span class="t">int</span> x, <span class="t">int</span> y) {
+    x = <span class="f">abs</span>(x); y = <span class="f">abs</span>(y);                                   <span class="c">// 1. symmetry</span>
+    <span class="t">int</span> dx[<span class="n">8</span>] = {<span class="n">1</span>,<span class="n">2</span>,<span class="n">2</span>,<span class="n">1</span>,-<span class="n">1</span>,-<span class="n">2</span>,-<span class="n">2</span>,-<span class="n">1</span>}, dy[<span class="n">8</span>] = {<span class="n">2</span>,<span class="n">1</span>,-<span class="n">1</span>,-<span class="n">2</span>,-<span class="n">2</span>,-<span class="n">1</span>,<span class="n">1</span>,<span class="n">2</span>};
+    <span class="t">queue</span>&lt;array&lt;<span class="t">int</span>,<span class="n">3</span>&gt;&gt; q;                                    <span class="c">// (r, c, moves)</span>
+    <span class="t">set</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt; vis;
+    q.<span class="f">push</span>({<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>}); vis.<span class="f">insert</span>({<span class="n">0</span>, <span class="n">0</span>});                    <span class="c">// 2.</span>
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="k">auto</span> [r, c, m] = q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+        <span class="k">if</span>(r == x &amp;&amp; c == y) <span class="k">return</span> m;                        <span class="c">// 4.</span>
+        <span class="k">for</span>(<span class="t">int</span> d = <span class="n">0</span>; d &lt; <span class="n">8</span>; d++){
+            <span class="t">int</span> nr = r + dx[d], nc = c + dy[d];
+            <span class="k">if</span>(nr &gt;= -<span class="n">2</span> &amp;&amp; nc &gt;= -<span class="n">2</span> &amp;&amp; !vis.<span class="f">count</span>({nr, nc})){ <span class="c">// 3. stay near the target quadrant</span>
+                vis.<span class="f">insert</span>({nr, nc});
+                q.<span class="f">push</span>({nr, nc, m + <span class="n">1</span>});
+            }
+        }
+    }
+    <span class="k">return</span> -<span class="n">1</span>;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> (2,1) is one knight move → 1 · (5,5): BFS layers reach it at 4</p>
+  <p style="font-size:13px"><b>Note:</b> Without the ≥ −2 bound the BFS still works but explores the whole plane.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G21</div>
+<div class="q" id="p-1215">
+  <h2>1215. Stepping Numbers <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/stepping-numbers/">leetcode.com/problems/stepping-numbers</a></div>
+  <p>All numbers in [low, high] whose adjacent digits differ by exactly 1, sorted. low=0, high=21 → [0,1,…,9,10,12,21].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Build stepping numbers instead of checking every number: BFS from 1–9; from x, the next numbers are x·10 + (last ± 1). BFS produces them in increasing order level by level.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If low is 0, add 0.</li><li>Push 1…9.</li><li>Pop x: if low ≤ x ≤ high, add it. If x &gt; high / 10, stop extending it.</li><li>Push x·10 + (last − 1) and x·10 + (last + 1) when those digits are 0–9; sort the answer.</li></ol>
+  </div>
+  <h3>Code · Time O(count of stepping numbers ≤ high) · Space same</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">countSteppingNumbers</span>(<span class="t">int</span> low, <span class="t">int</span> high) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; ans;
+    <span class="k">if</span>(low == <span class="n">0</span>) ans.<span class="f">push_back</span>(<span class="n">0</span>);                          <span class="c">// 1.</span>
+    <span class="t">queue</span>&lt;<span class="t">long</span> <span class="t">long</span>&gt; q;
+    <span class="k">for</span>(<span class="t">int</span> d = <span class="n">1</span>; d &lt;= <span class="n">9</span>; d++) q.<span class="f">push</span>(d);                  <span class="c">// 2.</span>
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="t">long</span> <span class="t">long</span> x = q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+        <span class="k">if</span>(x &gt; high) <span class="k">continue</span>;
+        <span class="k">if</span>(x &gt;= low) ans.<span class="f">push_back</span>(x);                      <span class="c">// 3.</span>
+        <span class="t">int</span> last = x % <span class="n">10</span>;
+        <span class="k">if</span>(last &gt; <span class="n">0</span>) q.<span class="f">push</span>(x * <span class="n">10</span> + last - <span class="n">1</span>);             <span class="c">// 4.</span>
+        <span class="k">if</span>(last &lt; <span class="n">9</span>) q.<span class="f">push</span>(x * <span class="n">10</span> + last + <span class="n">1</span>);
+    }
+    <span class="f">sort</span>(ans.<span class="f">begin</span>(), ans.<span class="f">end</span>());
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 1 → 10, 12 · 2 → 21, 23 (23 &gt; 21 skipped) …</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G22</div>
+<div class="q" id="p-886">
+  <h2>886. Possible Bipartition <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/possible-bipartition/">leetcode.com/problems/possible-bipartition</a></div>
+  <p>Split n people into two groups so no two who dislike each other are together. n=4, [[1,2],[1,3],[2,4]] → true.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Dislikes = edges. Two groups with no edge inside a group = the graph is bipartite. Same as 785: BFS colouring with 0/1.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Build an undirected graph from dislikes.</li><li>For each uncoloured person: colour 0 and BFS.</li><li>Neighbour uncoloured → opposite colour; same colour → false.</li><li>All done → true.</li></ol>
+  </div>
+  <h3>Code · Time O(V + E) · Space O(V + E)</h3>
+<pre><span class="t">bool</span> <span class="f">possibleBipartition</span>(<span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dislikes) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">adj</span>(n + <span class="n">1</span>);
+    <span class="k">for</span>(<span class="k">auto</span>&amp; d : dislikes){ adj[d[<span class="n">0</span>]].<span class="f">push_back</span>(d[<span class="n">1</span>]); adj[d[<span class="n">1</span>]].<span class="f">push_back</span>(d[<span class="n">0</span>]); }   <span class="c">// 1.</span>
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">color</span>(n + <span class="n">1</span>, -<span class="n">1</span>);
+    <span class="k">for</span>(<span class="t">int</span> s = <span class="n">1</span>; s &lt;= n; s++){
+        <span class="k">if</span>(color[s] != -<span class="n">1</span>) <span class="k">continue</span>;
+        color[s] = <span class="n">0</span>;                                               <span class="c">// 2.</span>
+        <span class="t">queue</span>&lt;<span class="t">int</span>&gt; q; q.<span class="f">push</span>(s);
+        <span class="k">while</span>(!q.<span class="f">empty</span>()){
+            <span class="t">int</span> u = q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+            <span class="k">for</span>(<span class="t">int</span> v : adj[u]){
+                <span class="k">if</span>(color[v] == -<span class="n">1</span>){ color[v] = <span class="n">1</span> - color[u]; q.<span class="f">push</span>(v); }   <span class="c">// 3.</span>
+                <span class="k">else</span> <span class="k">if</span>(color[v] == color[u]) <span class="k">return</span> <span class="k">false</span>;
+            }
+        }
+    }
+    <span class="k">return</span> <span class="k">true</span>;                                                    <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 1 → 0 · 2, 3 → 1 · 4 (from 2) → 0 · no conflict → true</p>
+  <p style="font-size:13px"><b>Note:</b> It is 785 with a different story.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G23</div>
+<div class="q" id="p-721">
+  <h2>721. Accounts Merge <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/accounts-merge/">leetcode.com/problems/accounts-merge</a></div>
+  <p>Accounts sharing any email belong to the same person. Merge them; emails sorted, name first.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Union-Find over accounts: the first time you see an email, remember its account; seeing it again in another account → union the two. Then group emails by their account's root.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>DSU over account indices; map email → first account index.</li><li>For each email: seen before → union(current, that account); else store it.</li><li>Group each email under find(its account).</li><li>For each group: sort emails, put the name in front.</li></ol>
+  </div>
+  <h3>Code · Time O(E log E) (sorting) · Space O(E)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; <span class="f">accountsMerge</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt;&amp; acc) {
+    <span class="t">int</span> n = acc.<span class="f">size</span>();
+    DSU <span class="f">dsu</span>(n);                                          <span class="c">// 1.</span>
+    <span class="t">unordered_map</span>&lt;<span class="t">string</span>,<span class="t">int</span>&gt; owner;                     <span class="c">// email → account index</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++)
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">1</span>; j &lt; (<span class="t">int</span>)acc[i].<span class="f">size</span>(); j++){
+            <span class="k">if</span>(owner.<span class="f">count</span>(acc[i][j])) dsu.<span class="f">unite</span>(i, owner[acc[i][j]]);   <span class="c">// 2.</span>
+            <span class="k">else</span> owner[acc[i][j]] = i;
+        }
+    <span class="t">map</span>&lt;<span class="t">int</span>, <span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; groups;                     <span class="c">// 3.</span>
+    <span class="k">for</span>(<span class="k">auto</span>&amp; [email, i] : owner) groups[dsu.<span class="f">find</span>(i)].<span class="f">push_back</span>(email);
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; ans;
+    <span class="k">for</span>(<span class="k">auto</span>&amp; [root, emails] : groups){                  <span class="c">// 4.</span>
+        <span class="f">sort</span>(emails.<span class="f">begin</span>(), emails.<span class="f">end</span>());
+        <span class="t">vector</span>&lt;<span class="t">string</span>&gt; row = {acc[root][<span class="n">0</span>]};
+        row.<span class="f">insert</span>(row.<span class="f">end</span>(), emails.<span class="f">begin</span>(), emails.<span class="f">end</span>());
+        ans.<span class="f">push_back</span>(row);
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> j1 in account 0 and 1 → union(1, 0) · group root 0: j1, j2, j3 · account 2: Mary · account 3: j4</p>
+  <p style="font-size:13px"><b>Note:</b> DSU template: find with path compression, union by size/rank.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G24</div>
+<div class="q" id="p-684">
+  <h2>684. Redundant Connection <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/redundant-connection/">leetcode.com/problems/redundant-connection</a></div>
+  <p>A tree plus one extra edge. Return the edge that makes a cycle (the last such in input). [[1,2],[1,3],[2,3]] → [2,3].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Add edges one by one with Union-Find. If both ends of an edge already have the same root, they were already connected — this edge closes a cycle.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>DSU with parent[i] = i.</li><li>For each edge (u, v): find both roots.</li><li>Same root → return this edge.</li><li>Else union them.</li></ol>
+  </div>
+  <h3>Code · Time ≈ O(n α(n)) · Space O(n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">findRedundantConnection</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; edges) {
+    DSU <span class="f">dsu</span>(edges.<span class="f">size</span>() + <span class="n">1</span>);                               <span class="c">// 1.</span>
+    <span class="k">for</span>(<span class="k">auto</span>&amp; e : edges){
+        <span class="k">if</span>(dsu.<span class="f">find</span>(e[<span class="n">0</span>]) == dsu.<span class="f">find</span>(e[<span class="n">1</span>])) <span class="k">return</span> e;       <span class="c">// 2–3. already connected</span>
+        dsu.<span class="f">unite</span>(e[<span class="n">0</span>], e[<span class="n">1</span>]);                               <span class="c">// 4.</span>
+    }
+    <span class="k">return</span> {};
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 1–2 union · 1–3 union · 2–3: find(2) = find(3) → cycle → [2,3]</p>
+  <p style="font-size:13px"><b>Note:</b> DSU struct: find with path compression; unite = parent[find(a)] = find(b).</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G25</div>
+<div class="q" id="p-1584">
+  <h2>1584. Min Cost to Connect All Points <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/min-cost-to-connect-all-points/">leetcode.com/problems/min-cost-to-connect-all-points</a></div>
+  <p>Connect all points with minimum total Manhattan distance. [[0,0],[2,2],[3,10],[5,2],[7,0]] → 20.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Minimum spanning tree. Prim's: grow the tree from point 0; each step add the outside point that is cheapest to connect, then update every outside point's best distance to the tree.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dist[i] = cost to connect i to the tree (∞), dist[0] = 0, inTree all false.</li><li>Pick the cheapest point not in the tree; add its dist to the answer; mark it.</li><li>Update every outside point: dist[j] = min(dist[j], |xi − xj| + |yi − yj|).</li><li>Repeat n times.</li></ol>
+  </div>
+  <h3>Code · Time O(n²) (good for a dense graph) · Space O(n)</h3>
+<pre><span class="t">int</span> <span class="f">minCostConnectPoints</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; p) {
+    <span class="t">int</span> n = p.<span class="f">size</span>(), ans = <span class="n">0</span>;
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n, INT_MAX);
+    <span class="t">vector</span>&lt;<span class="t">bool</span>&gt; <span class="f">inTree</span>(n, <span class="k">false</span>);
+    dist[<span class="n">0</span>] = <span class="n">0</span>;                                                  <span class="c">// 1.</span>
+    <span class="k">for</span>(<span class="t">int</span> k = <span class="n">0</span>; k &lt; n; k++){
+        <span class="t">int</span> u = -<span class="n">1</span>;
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++)                                <span class="c">// 2. cheapest outside point</span>
+            <span class="k">if</span>(!inTree[i] &amp;&amp; (u == -<span class="n">1</span> || dist[i] &lt; dist[u])) u = i;
+        inTree[u] = <span class="k">true</span>; ans += dist[u];
+        <span class="k">for</span>(<span class="t">int</span> v = <span class="n">0</span>; v &lt; n; v++)                                <span class="c">// 3. update distances</span>
+            <span class="k">if</span>(!inTree[v])
+                dist[v] = <span class="f">min</span>(dist[v], <span class="f">abs</span>(p[u][<span class="n">0</span>] - p[v][<span class="n">0</span>]) + <span class="f">abs</span>(p[u][<span class="n">1</span>] - p[v][<span class="n">1</span>]));
+    }
+    <span class="k">return</span> ans;                                                   <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> take 0 · cheapest (2,2) cost 4 · (5,2) cost 3 · (7,0) cost 4 · (3,10) cost 9 → 20</p>
+  <p style="font-size:13px"><b>Note:</b> Kruskal: sort all edges, add with DSU when the ends are in different sets.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G26</div>
+<div class="q" id="p-1631">
+  <h2>1631. Path With Minimum Effort <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/path-with-minimum-effort/">leetcode.com/problems/path-with-minimum-effort</a></div>
+  <p>Path from top-left to bottom-right minimising the maximum height difference between consecutive cells. [[1,2,2],[3,8,2],[5,3,5]] → 2.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Dijkstra where a path's "cost" is the largest step on it, not the sum. Relax with max(effort so far, |height difference|).</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>eff[0][0] = 0; min-heap of (effort, r, c).</li><li>Pop the smallest effort; if it is the target → return it.</li><li>For each neighbour: e = max(effort, |h diff|); if e &lt; eff[neighbour] → update and push.</li><li>Continue until the target pops.</li></ol>
+  </div>
+  <h3>Code · Time O(m·n·log(m·n)) · Space O(m·n)</h3>
+<pre><span class="t">int</span> <span class="f">minimumEffortPath</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; h) {
+    <span class="t">int</span> m = h.<span class="f">size</span>(), n = h[<span class="n">0</span>].<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">eff</span>(m, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n, INT_MAX));
+    <span class="t">priority_queue</span>&lt;array&lt;<span class="t">int</span>,<span class="n">3</span>&gt;, <span class="t">vector</span>&lt;array&lt;<span class="t">int</span>,<span class="n">3</span>&gt;&gt;, <span class="t">greater</span>&lt;array&lt;<span class="t">int</span>,<span class="n">3</span>&gt;&gt;&gt; pq;
+    eff[<span class="n">0</span>][<span class="n">0</span>] = <span class="n">0</span>; pq.<span class="f">push</span>({<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>});                                       <span class="c">// 1.</span>
+    <span class="t">int</span> dr[<span class="n">4</span>] = {<span class="n">1</span>,-<span class="n">1</span>,<span class="n">0</span>,<span class="n">0</span>}, dc[<span class="n">4</span>] = {<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,-<span class="n">1</span>};
+    <span class="k">while</span>(!pq.<span class="f">empty</span>()){
+        <span class="k">auto</span> [e, r, c] = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
+        <span class="k">if</span>(r == m - <span class="n">1</span> &amp;&amp; c == n - <span class="n">1</span>) <span class="k">return</span> e;                               <span class="c">// 2.</span>
+        <span class="k">if</span>(e &gt; eff[r][c]) <span class="k">continue</span>;
+        <span class="k">for</span>(<span class="t">int</span> d = <span class="n">0</span>; d &lt; <span class="n">4</span>; d++){
+            <span class="t">int</span> nr = r + dr[d], nc = c + dc[d];
+            <span class="k">if</span>(nr &lt; <span class="n">0</span> || nc &lt; <span class="n">0</span> || nr &gt;= m || nc &gt;= n) <span class="k">continue</span>;
+            <span class="t">int</span> ne = <span class="f">max</span>(e, <span class="f">abs</span>(h[nr][nc] - h[r][c]));                       <span class="c">// 3. biggest step so far</span>
+            <span class="k">if</span>(ne &lt; eff[nr][nc]){ eff[nr][nc] = ne; pq.<span class="f">push</span>({ne, nr, nc}); }
+        }
+    }
+    <span class="k">return</span> <span class="n">0</span>;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 1 → 3 → 5 → 3 → 5 has steps 2,2,2,2 → max 2 (going through 8 would cost 6)</p>
+  <p style="font-size:13px"><b>Note:</b> Alt: binary search on the answer + BFS.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G27</div>
+<div class="q" id="p-1334">
+  <h2>1334. Find the City With the Smallest Number of Neighbors at a Threshold Distance <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/">leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance</a></div>
+  <p>Return the city with the fewest cities reachable within distanceThreshold; ties → the larger index.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Need shortest distances between every pair → Floyd-Warshall. Then count, for each city, how many others are within the threshold.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>d[i][j] = edge weight, d[i][i] = 0, else ∞.</li><li>For every middle k, every i, j: d[i][j] = min(d[i][j], d[i][k] + d[k][j]).</li><li>For each city, count j with d[i][j] ≤ threshold.</li><li>Pick the smallest count; ties → larger index (use ≤ while scanning upward).</li></ol>
+  </div>
+  <h3>Code · Time O(n³) · Space O(n²)</h3>
+<pre><span class="t">int</span> <span class="f">findTheCity</span>(<span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; edges, <span class="t">int</span> th) {
+    <span class="k">const</span> <span class="t">int</span> INF = e9;
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">d</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n, INF));
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) d[i][i] = <span class="n">0</span>;                       <span class="c">// 1.</span>
+    <span class="k">for</span>(<span class="k">auto</span>&amp; e : edges){ d[e[<span class="n">0</span>]][e[<span class="n">1</span>]] = e[<span class="n">2</span>]; d[e[<span class="n">1</span>]][e[<span class="n">0</span>]] = e[<span class="n">2</span>]; }
+    <span class="k">for</span>(<span class="t">int</span> k = <span class="n">0</span>; k &lt; n; k++)                                    <span class="c">// 2. via k</span>
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++)
+            <span class="k">for</span>(<span class="t">int</span> j = <span class="n">0</span>; j &lt; n; j++)
+                <span class="k">if</span>(d[i][k] + d[k][j] &lt; d[i][j]) d[i][j] = d[i][k] + d[k][j];
+    <span class="t">int</span> best = -<span class="n">1</span>, bestCnt = INT_MAX;
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++){
+        <span class="t">int</span> cnt = <span class="n">0</span>;
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">0</span>; j &lt; n; j++) <span class="k">if</span>(i != j &amp;&amp; d[i][j] &lt;= th) cnt++;   <span class="c">// 3.</span>
+        <span class="k">if</span>(cnt &lt;= bestCnt){ bestCnt = cnt; best = i; }                  <span class="c">// 4. ties → larger i</span>
+    }
+    <span class="k">return</span> best;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> reach within 4: city0 → {1,2}, city1 → {0,2,3}, city2 → {0,1,3}, city3 → {1,2} → tie 0 and 3 → 3</p>
+  <p style="font-size:13px"><b>Note:</b> Floyd-Warshall template: k must be the OUTER loop.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · G28</div>
+<div class="q" id="p-827">
+  <h2>827. Making A Large Island <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/making-a-large-island/">leetcode.com/problems/making-a-large-island</a></div>
+  <p>Change at most one 0 to 1; largest island afterwards. [[1,0],[0,1]] → 3.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Label every island with an id and store its size. Then for each 0, the island it would make = 1 + sizes of the distinct islands around it (use a set so the same island isn't counted twice).</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>DFS each island, writing id = 2, 3, … into its cells and storing size[id].</li><li>ans = biggest island (in case there is no 0).</li><li>For each 0: collect the distinct ids of its 4 neighbours in a set.</li><li>ans = max(ans, 1 + sum of their sizes).</li></ol>
+  </div>
+  <h3>Code · Time O(n²) · Space O(n²)</h3>
+<pre><span class="t">int</span> <span class="f">dfs</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; g, <span class="t">int</span> r, <span class="t">int</span> c, <span class="t">int</span> id){
+    <span class="t">int</span> n = g.<span class="f">size</span>();
+    <span class="k">if</span>(r &lt; <span class="n">0</span> || c &lt; <span class="n">0</span> || r &gt;= n || c &gt;= n || g[r][c] != <span class="n">1</span>) <span class="k">return</span> <span class="n">0</span>;
+    g[r][c] = id;
+    <span class="k">return</span> <span class="n">1</span> + <span class="f">dfs</span>(g, r+<span class="n">1</span>, c, id) + <span class="f">dfs</span>(g, r-<span class="n">1</span>, c, id) + <span class="f">dfs</span>(g, r, c+<span class="n">1</span>, id) + <span class="f">dfs</span>(g, r, c-<span class="n">1</span>, id);
+}
+<span class="t">int</span> <span class="f">largestIsland</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; g) {
+    <span class="t">int</span> n = g.<span class="f">size</span>(), id = <span class="n">2</span>, ans = <span class="n">0</span>;
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt; sz;
+    <span class="k">for</span>(<span class="t">int</span> r = <span class="n">0</span>; r &lt; n; r++)                                  <span class="c">// 1. label islands</span>
+        <span class="k">for</span>(<span class="t">int</span> c = <span class="n">0</span>; c &lt; n; c++)
+            <span class="k">if</span>(g[r][c] == <span class="n">1</span>){ sz[id] = <span class="f">dfs</span>(g, r, c, id); ans = <span class="f">max</span>(ans, sz[id]); id++; }   <span class="c">// 2.</span>
+    <span class="t">int</span> dr[<span class="n">4</span>] = {<span class="n">1</span>,-<span class="n">1</span>,<span class="n">0</span>,<span class="n">0</span>}, dc[<span class="n">4</span>] = {<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,-<span class="n">1</span>};
+    <span class="k">for</span>(<span class="t">int</span> r = <span class="n">0</span>; r &lt; n; r++)
+        <span class="k">for</span>(<span class="t">int</span> c = <span class="n">0</span>; c &lt; n; c++){
+            <span class="k">if</span>(g[r][c] != <span class="n">0</span>) <span class="k">continue</span>;
+            <span class="t">set</span>&lt;<span class="t">int</span>&gt; ids;                                       <span class="c">// 3. distinct neighbours</span>
+            <span class="k">for</span>(<span class="t">int</span> d = <span class="n">0</span>; d &lt; <span class="n">4</span>; d++){
+                <span class="t">int</span> nr = r + dr[d], nc = c + dc[d];
+                <span class="k">if</span>(nr &gt;= <span class="n">0</span> &amp;&amp; nc &gt;= <span class="n">0</span> &amp;&amp; nr &lt; n &amp;&amp; nc &lt; n &amp;&amp; g[nr][nc] &gt; <span class="n">1</span>) ids.<span class="f">insert</span>(g[nr][nc]);
+            }
+            <span class="t">int</span> total = <span class="n">1</span>;
+            <span class="k">for</span>(<span class="t">int</span> x : ids) total += sz[x];
+            ans = <span class="f">max</span>(ans, total);                              <span class="c">// 4.</span>
+        }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> [[1,0],[0,1]]: islands id2 (size 1), id3 (size 1) · flip (0,1): neighbours {2,3} → 1 + 1 + 1 = 3</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
 </body>

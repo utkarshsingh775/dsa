@@ -43,6 +43,7 @@
                  .newq { break-before: page; page-break-before: always; }
                  .newq:first-of-type { break-before: auto; page-break-before: auto; }
                  .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -51,7 +52,7 @@
 <p style="font-size:14px"><b>Template:</b> lo = 0, hi = n−1; while (lo &lt;= hi) { mid = lo + (hi−lo)/2; found → return; decide which half to throw away }. Two kinds: search on the <b>array</b> (33, 540, 162) and search on the <b>answer</b> (875, 1011, 410).</p>
 
 <div class="day newq">Mon, 7 Dec 2026 · B1</div>
-<div class="q">
+<div class="q" id="p-33">
   <h2>33. Search in Rotated Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/search-in-rotated-sorted-array/">leetcode.com/problems/search-in-rotated-sorted-array</a></div>
   <p>Sorted array rotated at some pivot; find target's index or −1 in O(log n). [4,5,6,7,0,1,2], 0 → 4.</p>
@@ -83,7 +84,7 @@
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · B2</div>
-<div class="q">
+<div class="q" id="p-153">
   <h2>153. Find Minimum in Rotated Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span> + Rotation Count</h2>
   <div class="link"><a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/">leetcode.com/problems/find-minimum-in-rotated-sorted-array</a> · <a href="https://www.geeksforgeeks.org/find-rotation-count-rotated-sorted-array/">GFG rotation count</a></div>
   <p>[4,5,6,7,0,1,2] → min 0 · rotated 4 times (index of the min).</p>
@@ -120,7 +121,7 @@
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · B3</div>
-<div class="q">
+<div class="q" id="p-540">
   <h2>540. Single Element in a Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/single-element-in-a-sorted-array/">leetcode.com/problems/single-element-in-a-sorted-array</a></div>
   <p>Every element appears twice except one; sorted; O(log n). [1,1,2,3,3,4,4,8,8] → 2.</p>
@@ -232,7 +233,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · B4</div>
-<div class="q">
+<div class="q" id="p-162">
   <h2>162. Find Peak Element <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/find-peak-element/">leetcode.com/problems/find-peak-element</a></div>
   <p>Peak = bigger than both neighbours (outside = −∞). Return any peak index in O(log n). [1,2,1,3,5,6,4] → 1 or 5.</p>
@@ -262,7 +263,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · B5</div>
-<div class="q">
+<div class="q" id="p-875">
   <h2>875. Koko Eating Bananas <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Search on answer</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/koko-eating-bananas/">leetcode.com/problems/koko-eating-bananas</a></div>
   <p>Min speed k (bananas/hour, one pile per hour) to finish within h hours. [3,6,7,11], h=8 → 4.</p>
@@ -295,7 +296,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · B6</div>
-<div class="q">
+<div class="q" id="p-1011">
   <h2>1011. Capacity To Ship Packages Within D Days <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Search on answer</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/">leetcode.com/problems/capacity-to-ship-packages-within-d-days</a></div>
   <p>Ship packages in order; min daily capacity to finish within days. [1..10], days 5 → 15.</p>
@@ -329,7 +330,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · B7</div>
-<div class="q">
+<div class="q" id="p-410">
   <h2>410. Split Array Largest Sum <span style="font-size:13px;color:#c0561a">· Hard</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Search on answer</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/split-array-largest-sum/">leetcode.com/problems/split-array-largest-sum</a></div>
   <p>Split into k continuous parts, minimise the largest part sum. [7,2,5,10,8], k=2 → 18. Same as Book Allocation / Painter's Partition.</p>
@@ -363,7 +364,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · B8</div>
-<div class="q">
+<div class="q" id="p-34">
   <h2>34. Find First and Last Position of Element in Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/">leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array</a></div>
   <p>[5,7,7,8,8,10], target 8 → [3,4]; not present → [−1,−1].</p>
@@ -473,6 +474,74 @@ start();
 <span class="c">// STL: lower_bound(nums.begin(), nums.end(), x) - nums.begin();</span>
 <span class="c">//      upper_bound(nums.begin(), nums.end(), x) - nums.begin();</span></pre>
   <p style="font-size:13px"><b>Uses:</b> first = lower_bound(t) (check nums[first] == t) · last = upper_bound(t) − 1 · count = upper − lower · insert position (35) = lower_bound · floor = upper_bound − 1 · ceil = lower_bound.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+
+<div class="day newq">Mon, 7 Dec 2026 · B9</div>
+<div class="q" id="p-4">
+  <h2>4. Median of Two Sorted Arrays <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/median-of-two-sorted-arrays/">leetcode.com/problems/median-of-two-sorted-arrays</a></div>
+  <p>Median of two sorted arrays in O(log(min(m, n))). [1,3] + [2] → 2.0; [1,2] + [3,4] → 2.5.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Cut both arrays so the left side holds half of all numbers. The cut is right when every left value ≤ every right value: l1 ≤ r2 and l2 ≤ r1. Binary search how many to take from the smaller array.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Make a the smaller array. Search cut1 in [0, m]; cut2 = (m + n + 1) / 2 − cut1.</li><li>l1 = a[cut1−1], r1 = a[cut1], l2 = b[cut2−1], r2 = b[cut2] (±∞ at the edges).</li><li>l1 ≤ r2 and l2 ≤ r1 → found: odd total → max(l1, l2); even → (max(l1,l2) + min(r1,r2)) / 2.</li><li>l1 &gt; r2 → take fewer from a (high = cut1 − 1); else take more (low = cut1 + 1).</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">a: 1 3 | 8 9          l1 = 3, r1 = 8
+b: 2 4 6 | 7 10       l2 = 6, r2 = 7      3 ≤ 7 and 6 ≤ 8 ✓
+left half {1,3,2,4,6}  right half {8,9,7,10} → median = max(3,6) = 6 (odd total 9)</pre>
+  <h3>Code · Time O(log min(m, n)) · Space O(1)</h3>
+<pre><span class="t">double</span> <span class="f">findMedianSortedArrays</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; a, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; b) {
+    <span class="k">if</span>(a.<span class="f">size</span>() &gt; b.<span class="f">size</span>()) <span class="k">return</span> <span class="f">findMedianSortedArrays</span>(b, a);   <span class="c">// 1. a is smaller</span>
+    <span class="t">int</span> m = a.<span class="f">size</span>(), n = b.<span class="f">size</span>(), half = (m + n + <span class="n">1</span>) / <span class="n">2</span>;
+    <span class="t">int</span> low = <span class="n">0</span>, high = m;
+    <span class="k">while</span>(low &lt;= high){
+        <span class="t">int</span> cut1 = (low + high) / <span class="n">2</span>, cut2 = half - cut1;
+        <span class="t">int</span> l1 = cut1 == <span class="n">0</span> ? INT_MIN : a[cut1 - <span class="n">1</span>];                   <span class="c">// 2.</span>
+        <span class="t">int</span> r1 = cut1 == m ? INT_MAX : a[cut1];
+        <span class="t">int</span> l2 = cut2 == <span class="n">0</span> ? INT_MIN : b[cut2 - <span class="n">1</span>];
+        <span class="t">int</span> r2 = cut2 == n ? INT_MAX : b[cut2];
+        <span class="k">if</span>(l1 &lt;= r2 &amp;&amp; l2 &lt;= r1){                                     <span class="c">// 3. valid cut</span>
+            <span class="k">if</span>((m + n) % <span class="n">2</span>) <span class="k">return</span> <span class="f">max</span>(l1, l2);
+            <span class="k">return</span> (<span class="f">max</span>(l1, l2) + (<span class="t">double</span>)<span class="f">min</span>(r1, r2)) / <span class="n">2.0</span>;
+        }
+        <span class="k">if</span>(l1 &gt; r2) high = cut1 - <span class="n">1</span>;                                  <span class="c">// 4.</span>
+        <span class="k">else</span> low = cut1 + <span class="n">1</span>;
+    }
+    <span class="k">return</span> <span class="n">0</span>;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> [1,2] + [3,4]: half 2 · cut1 1 → l1 1, r1 2, l2 3, r2 4 → 3 &gt; 2 → low 2 · cut1 2 → l1 2, r1 ∞, l2 −∞, r2 3 ✓ → (2 + 3) / 2 = 2.5</p>
+  <p style="font-size:13px"><b>Note:</b> Brute force first: merge like 21 and take the middle — O(m + n).</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · B10</div>
+<div class="q" id="p-475">
+  <h2>475. Heaters <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/heaters/">leetcode.com/problems/heaters</a></div>
+  <p>Minimum radius so every house is within reach of some heater. houses [1,2,3], heaters [2] → 1.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>For each house, only the nearest heater matters. Sort heaters; lower_bound finds the first heater ≥ house, and the one before it is the nearest on the left. The answer is the largest of these nearest distances.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort heaters.</li><li>For each house: it = lower_bound(heaters, house).</li><li>dist = min(distance to *it if it exists, distance to *(it − 1) if it exists).</li><li>ans = max(ans, dist).</li></ol>
+  </div>
+  <h3>Code · Time O((n + m) log m) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">findRadius</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; houses, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; heaters) {
+    <span class="f">sort</span>(heaters.<span class="f">begin</span>(), heaters.<span class="f">end</span>());                         <span class="c">// 1.</span>
+    <span class="t">int</span> ans = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> h : houses){
+        <span class="k">auto</span> it = <span class="f">lower_bound</span>(heaters.<span class="f">begin</span>(), heaters.<span class="f">end</span>(), h); <span class="c">// 2. first heater ≥ h</span>
+        <span class="t">int</span> dist = INT_MAX;
+        <span class="k">if</span>(it != heaters.<span class="f">end</span>()) dist = *it - h;                   <span class="c">// 3. right heater</span>
+        <span class="k">if</span>(it != heaters.<span class="f">begin</span>()) dist = <span class="f">min</span>(dist, h - *(it - <span class="n">1</span>));<span class="c">//    left heater</span>
+        ans = <span class="f">max</span>(ans, dist);                                     <span class="c">// 4.</span>
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> houses 1,2,3 · heater 2 → distances 1, 0, 1 → max 1</p>
+  <p style="font-size:13px"><b>Note:</b> Could also binary search on the radius with a check, but lower_bound is simpler.</p>
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 

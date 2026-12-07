@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Intervals / Greedy</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Intervals / Greedy Notes</div>
+<p style="font-size:14px"><b>Intervals:</b> sort first. Merge/insert → sort by start. Keep the most / remove the fewest / arrows → sort by end and greedily keep the earliest end. Rooms → min-heap of end times.</p>
+
+<div class="day newq">Mon, 7 Dec 2026 · I1</div>
+<div class="q" id="p-56">
+  <h2>56. Merge Intervals <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/merge-intervals/">leetcode.com/problems/merge-intervals</a></div>
+  <p>Merge all overlapping intervals. [[1,3],[2,6],[8,10],[15,18]] → [[1,6],[8,10],[15,18]].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>After sorting by start, overlapping intervals sit next to each other. Walk once: if the next one starts before the last merged one ends, stretch the end; otherwise start a new interval.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort intervals by start.</li><li>Put the first interval into the answer.</li><li>For each next interval: if start ≤ last end → last end = max(last end, its end).</li><li>Otherwise push it as a new interval.</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">1───3
+  2───────6          → 1───────6
+              8──10  → 8──10 (no overlap: 8 &gt; 6)
+                       15──18</pre>
+  <h3>Code · Time O(n log n) · Space O(n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">merge</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; intervals) {
+    <span class="f">sort</span>(intervals.<span class="f">begin</span>(), intervals.<span class="f">end</span>());          <span class="c">// 1. by start</span>
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; ans;
+    ans.<span class="f">push_back</span>(intervals[<span class="n">0</span>]);                       <span class="c">// 2.</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">1</span>; i &lt; (<span class="t">int</span>)intervals.<span class="f">size</span>(); i++){
+        <span class="k">if</span>(intervals[i][<span class="n">0</span>] &lt;= ans.<span class="f">back</span>()[<span class="n">1</span>])           <span class="c">// 3. overlaps → stretch</span>
+            ans.<span class="f">back</span>()[<span class="n">1</span>] = <span class="f">max</span>(ans.<span class="f">back</span>()[<span class="n">1</span>], intervals[i][<span class="n">1</span>]);
+        <span class="k">else</span>
+            ans.<span class="f">push_back</span>(intervals[i]);               <span class="c">// 4. new interval</span>
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> [1,3] · [2,6]: 2 ≤ 3 → [1,6] · [8,10]: 8 &gt; 6 → new · [15,18] → new</p>
+  <p style="font-size:13px"><b>Note:</b> Use max for the end: [1,10] then [2,3] must stay [1,10].</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · I2</div>
+<div class="q" id="p-57">
+  <h2>57. Insert Interval <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/insert-interval/">leetcode.com/problems/insert-interval</a></div>
+  <p>Intervals are sorted and non-overlapping. Insert newInterval and merge. [[1,3],[6,9]], new [2,5] → [[1,5],[6,9]].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Three phases in one pass: everything that ends before the new one starts goes in unchanged; everything that overlaps gets swallowed into the new one; everything after goes in unchanged.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Add intervals that end before newInterval starts.</li><li>While intervals overlap (start ≤ new end): new start = min, new end = max.</li><li>Add the merged newInterval.</li><li>Add the rest.</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">insert</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; intervals, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; newInterval) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; ans;
+    <span class="t">int</span> i = <span class="n">0</span>, n = intervals.<span class="f">size</span>();
+    <span class="k">while</span>(i &lt; n &amp;&amp; intervals[i][<span class="n">1</span>] &lt; newInterval[<span class="n">0</span>])       <span class="c">// 1. completely before</span>
+        ans.<span class="f">push_back</span>(intervals[i++]);
+    <span class="k">while</span>(i &lt; n &amp;&amp; intervals[i][<span class="n">0</span>] &lt;= newInterval[<span class="n">1</span>]){     <span class="c">// 2. overlapping → merge</span>
+        newInterval[<span class="n">0</span>] = <span class="f">min</span>(newInterval[<span class="n">0</span>], intervals[i][<span class="n">0</span>]);
+        newInterval[<span class="n">1</span>] = <span class="f">max</span>(newInterval[<span class="n">1</span>], intervals[i][<span class="n">1</span>]);
+        i++;
+    }
+    ans.<span class="f">push_back</span>(newInterval);                            <span class="c">// 3.</span>
+    <span class="k">while</span>(i &lt; n) ans.<span class="f">push_back</span>(intervals[i++]);            <span class="c">// 4. completely after</span>
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> [1,2] before · [3,5] [6,7] [8,10] overlap [4,8] → [3,10] · [12,16] after</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · I3</div>
+<div class="q" id="p-452">
+  <h2>452. Minimum Number of Arrows to Burst Balloons <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/">leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons</a></div>
+  <p>Balloons are intervals; one arrow at x bursts every balloon with start ≤ x ≤ end. Min arrows. [[10,16],[2,8],[1,6],[7,12]] → 2.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Sort by end. Shoot the first arrow at the earliest end — that bursts every balloon starting before it. The next balloon that starts after that point needs a new arrow at its end.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort balloons by end.</li><li>arrows = 1, arrowPos = first end.</li><li>For each balloon: if its start &gt; arrowPos, it isn't hit → arrows++, arrowPos = its end.</li><li>Return arrows.</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">1─────6                 arrow at 6 bursts [1,6] and [2,8]
+  2───────8
+            7──────12     7 &gt; 6 → new arrow at 12 bursts [7,12] and [10,16]
+               10─────16</pre>
+  <h3>Code · Time O(n log n) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">findMinArrowShots</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; points) {
+    <span class="f">sort</span>(points.<span class="f">begin</span>(), points.<span class="f">end</span>(), [](<span class="k">const</span> <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; a, <span class="k">const</span> <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; b){
+        <span class="k">return</span> a[<span class="n">1</span>] &lt; b[<span class="n">1</span>];                         <span class="c">// 1. by end</span>
+    });
+    <span class="t">int</span> arrows = <span class="n">1</span>;
+    <span class="t">long</span> <span class="t">long</span> arrowPos = points[<span class="n">0</span>][<span class="n">1</span>];              <span class="c">// 2.</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">1</span>; i &lt; (<span class="t">int</span>)points.<span class="f">size</span>(); i++){
+        <span class="k">if</span>(points[i][<span class="n">0</span>] &gt; arrowPos){                <span class="c">// 3. not hit → new arrow</span>
+            arrows++;
+            arrowPos = points[i][<span class="n">1</span>];
+        }
+    }
+    <span class="k">return</span> arrows;                                  <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> sorted by end: [1,6] [2,8] [7,12] [10,16] · arrow 6 · 2 ≤ 6 hit · 7 &gt; 6 → arrow 12 · 10 ≤ 12 hit → 2</p>
+  <p style="font-size:13px"><b>Note:</b> Same greedy as 435 (sort by end, keep the earliest-ending).</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · I4</div>
+<div class="q" id="p-435">
+  <h2>435. Non-overlapping Intervals <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/non-overlapping-intervals/">leetcode.com/problems/non-overlapping-intervals</a></div>
+  <p>Remove the minimum number of intervals so the rest don't overlap. [[1,2],[2,3],[3,4],[1,3]] → 1.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>To keep as many as possible, always keep the interval that ends earliest — it leaves the most room. Sort by end; any interval that starts before the last kept end has to go.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort by end.</li><li>Keep the first; lastEnd = its end.</li><li>For each next: start &lt; lastEnd → overlap → remove it (count++).</li><li>Otherwise keep it: lastEnd = its end.</li></ol>
+  </div>
+  <h3>Code · Time O(n log n) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">eraseOverlapIntervals</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; intervals) {
+    <span class="f">sort</span>(intervals.<span class="f">begin</span>(), intervals.<span class="f">end</span>(), [](<span class="k">const</span> <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; a, <span class="k">const</span> <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; b){
+        <span class="k">return</span> a[<span class="n">1</span>] &lt; b[<span class="n">1</span>];                          <span class="c">// 1. by end</span>
+    });
+    <span class="t">int</span> removed = <span class="n">0</span>, lastEnd = intervals[<span class="n">0</span>][<span class="n">1</span>];      <span class="c">// 2.</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">1</span>; i &lt; (<span class="t">int</span>)intervals.<span class="f">size</span>(); i++){
+        <span class="k">if</span>(intervals[i][<span class="n">0</span>] &lt; lastEnd) removed++;     <span class="c">// 3. overlaps → drop</span>
+        <span class="k">else</span> lastEnd = intervals[i][<span class="n">1</span>];              <span class="c">// 4. keep</span>
+    }
+    <span class="k">return</span> removed;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> sorted: [1,2] [2,3] [1,3] [3,4] · keep [1,2] · [2,3] keep · [1,3]: 1 &lt; 3 → remove · [3,4] keep → 1</p>
+  <p style="font-size:13px"><b>Note:</b> Touching ends ([1,2],[2,3]) do not overlap here, so use &lt;.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · I5</div>
+<div class="q" id="p-253">
+  <h2>253. Meeting Rooms II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/meeting-rooms-ii/">leetcode.com/problems/meeting-rooms-ii</a></div>
+  <p>Minimum number of rooms for all meetings. [[0,30],[5,10],[15,20]] → 2.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Sort by start. Keep a min-heap of end times of meetings currently using a room. When a meeting starts, if the earliest-ending room is already free, reuse it; otherwise open a new room. The heap size is the answer.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort meetings by start.</li><li>For each meeting: if the heap's smallest end ≤ this start, pop it (room freed).</li><li>Push this meeting's end.</li><li>Answer = max heap size (it ends as the heap size).</li></ol>
+  </div>
+  <h3>Code · Time O(n log n) · Space O(n)</h3>
+<pre><span class="t">int</span> <span class="f">minMeetingRooms</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; intervals) {
+    <span class="f">sort</span>(intervals.<span class="f">begin</span>(), intervals.<span class="f">end</span>());                 <span class="c">// 1. by start</span>
+    <span class="t">priority_queue</span>&lt;<span class="t">int</span>, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;, <span class="t">greater</span>&lt;<span class="t">int</span>&gt;&gt; ends;      <span class="c">// end times of busy rooms</span>
+    <span class="k">for</span>(<span class="k">auto</span>&amp; m : intervals){
+        <span class="k">if</span>(!ends.<span class="f">empty</span>() &amp;&amp; ends.<span class="f">top</span>() &lt;= m[<span class="n">0</span>]) ends.<span class="f">pop</span>();   <span class="c">// 2. reuse a free room</span>
+        ends.<span class="f">push</span>(m[<span class="n">1</span>]);                                      <span class="c">// 3.</span>
+    }
+    <span class="k">return</span> ends.<span class="f">size</span>();                                       <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> [0,30] → {30} · [5,10]: 30 &gt; 5 → {10,30} · [15,20]: 10 ≤ 15 → pop → {20,30} → 2 rooms</p>
+  <p style="font-size:13px"><b>Note:</b> Alt: sort starts and ends separately and sweep with two pointers.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · I6</div>
+<div class="q" id="p-986">
+  <h2>986. Interval List Intersections <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/interval-list-intersections/">leetcode.com/problems/interval-list-intersections</a></div>
+  <p>Two sorted lists of disjoint closed intervals; return their intersections. A=[[0,2],[5,10]], B=[[1,5],[8,12]] → [[1,2],[5,5],[8,10]].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Two pointers. Two intervals overlap on [max of starts, min of ends] if that is valid. Then drop whichever interval ends first — it can't overlap anything further.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>i on A, j on B.</li><li>lo = max(starts), hi = min(ends); if lo ≤ hi, add [lo, hi].</li><li>Move the pointer whose interval ends first.</li><li>Stop when either list is done.</li></ol>
+  </div>
+  <h3>Code · Time O(m + n) · Space O(1) extra</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">intervalIntersection</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; A, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; B) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; ans;
+    <span class="t">int</span> i = <span class="n">0</span>, j = <span class="n">0</span>;                                    <span class="c">// 1.</span>
+    <span class="k">while</span>(i &lt; (<span class="t">int</span>)A.<span class="f">size</span>() &amp;&amp; j &lt; (<span class="t">int</span>)B.<span class="f">size</span>()){
+        <span class="t">int</span> lo = <span class="f">max</span>(A[i][<span class="n">0</span>], B[j][<span class="n">0</span>]);
+        <span class="t">int</span> hi = <span class="f">min</span>(A[i][<span class="n">1</span>], B[j][<span class="n">1</span>]);
+        <span class="k">if</span>(lo &lt;= hi) ans.<span class="f">push_back</span>({lo, hi});            <span class="c">// 2. they overlap</span>
+        <span class="k">if</span>(A[i][<span class="n">1</span>] &lt; B[j][<span class="n">1</span>]) i++;                       <span class="c">// 3. drop the one that ends first</span>
+        <span class="k">else</span> j++;
+    }
+    <span class="k">return</span> ans;                                          <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> [0,2]&amp;[1,5] → [1,2], A ends first · [5,10]&amp;[1,5] → [5,5], B ends first · [5,10]&amp;[8,12] → [8,10] …</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Design (LRU / LFU / O(1) structures)</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Design (LRU / LFU / O(1) structures) Notes</div>
+<p style="font-size:14px"><b>Design questions:</b> pick structures so every operation is O(1): hashmap for lookup + doubly linked list for order (LRU), frequency buckets (LFU), vector + index map (380). Say the operations and their costs first, then code.</p>
+
+<div class="day newq">Mon, 7 Dec 2026 · D1</div>
+<div class="q" id="p-146">
+  <h2>146. LRU Cache <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/lru-cache/">leetcode.com/problems/lru-cache</a></div>
+  <p>Cache with capacity: get(key) returns the value or −1; put(key, value) inserts/updates and, when full, evicts the Least Recently Used key. Both O(1).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>A hashmap finds a key in O(1); a doubly linked list keeps the use order (most recent at the front, least recent at the back) and lets you move/remove a node in O(1). The map stores key → node, so you can jump straight to a node and move it.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Keep head and tail dummy nodes; real nodes sit between them, most recent right after head.</li><li>get: key not in map → −1. Else move its node to the front and return its value.</li><li>put: key exists → update its value and move it to the front.</li><li>put: new key → if full, remove the node before tail (LRU) and erase it from the map; then add the new node at the front and store it in the map.</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">head ⇄ [3] ⇄ [1] ⇄ [2] ⇄ tail
+       most recent      least recent (evict this)
+
+map: 1 → node[1], 2 → node[2], 3 → node[3]
+get(2): unlink node[2], insert after head → head ⇄ [2] ⇄ [3] ⇄ [1] ⇄ tail</pre>
+  <h3>Code · get / put O(1) · Space O(capacity)</h3>
+<pre><span class="k">class</span> LRUCache {
+    <span class="k">struct</span> <span class="t">Node</span> {
+        <span class="t">int</span> key, val;
+        <span class="t">Node</span>* prev; <span class="t">Node</span>* next;
+        <span class="t">Node</span>(<span class="t">int</span> k, <span class="t">int</span> v) : <span class="f">key</span>(k), <span class="f">val</span>(v), <span class="f">prev</span>(<span class="k">NULL</span>), <span class="f">next</span>(<span class="k">NULL</span>) {}
+    };
+    <span class="t">int</span> cap;
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">Node</span>*&gt; mp;        <span class="c">// key → node</span>
+    <span class="t">Node</span>* head; <span class="t">Node</span>* tail;              <span class="c">// dummies: head ⇄ ... ⇄ tail</span>
+
+    <span class="k">void</span> <span class="f">removeNode</span>(<span class="t">Node</span>* node){         <span class="c">// unlink from the list</span>
+        node-&gt;prev-&gt;next = node-&gt;next;
+        node-&gt;next-&gt;prev = node-&gt;prev;
+    }
+    <span class="k">void</span> <span class="f">addFront</span>(<span class="t">Node</span>* node){           <span class="c">// insert right after head</span>
+        node-&gt;next = head-&gt;next;
+        node-&gt;prev = head;
+        head-&gt;next-&gt;prev = node;
+        head-&gt;next = node;
+    }
+<span class="k">public</span>:
+    <span class="f">LRUCache</span>(<span class="t">int</span> capacity) {
+        cap = capacity;
+        head = <span class="k">new</span> <span class="t">Node</span>(-<span class="n">1</span>, -<span class="n">1</span>); tail = <span class="k">new</span> <span class="t">Node</span>(-<span class="n">1</span>, -<span class="n">1</span>);   <span class="c">// 1.</span>
+        head-&gt;next = tail; tail-&gt;prev = head;
+    }
+    <span class="t">int</span> <span class="f">get</span>(<span class="t">int</span> key) {
+        <span class="k">if</span>(mp.<span class="f">find</span>(key) == mp.<span class="f">end</span>()) <span class="k">return</span> -<span class="n">1</span>;              <span class="c">// 2. missing</span>
+        <span class="t">Node</span>* node = mp[key];
+        <span class="f">removeNode</span>(node); <span class="f">addFront</span>(node);                    <span class="c">// used → most recent</span>
+        <span class="k">return</span> node-&gt;val;
+    }
+    <span class="k">void</span> <span class="f">put</span>(<span class="t">int</span> key, <span class="t">int</span> value) {
+        <span class="k">if</span>(mp.<span class="f">find</span>(key) != mp.<span class="f">end</span>()){                        <span class="c">// 3. update existing</span>
+            <span class="t">Node</span>* node = mp[key];
+            node-&gt;val = value;
+            <span class="f">removeNode</span>(node); <span class="f">addFront</span>(node);
+            <span class="k">return</span>;
+        }
+        <span class="k">if</span>((<span class="t">int</span>)mp.<span class="f">size</span>() == cap){                           <span class="c">// 4. full → evict LRU</span>
+            <span class="t">Node</span>* lru = tail-&gt;prev;
+            <span class="f">removeNode</span>(lru);
+            mp.<span class="f">erase</span>(lru-&gt;key);
+            <span class="k">delete</span> lru;
+        }
+        <span class="t">Node</span>* node = <span class="k">new</span> <span class="t">Node</span>(key, value);
+        <span class="f">addFront</span>(node);
+        mp[key] = node;
+    }
+};</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> put1 [1] · put2 [2,1] · get1 → [1,2] → 1 · put3 full → evict 2 → [3,1] · get2 → −1 · put4 → evict 1 → [4,3] · get1 −1, get3 3, get4 4</p>
+  <p style="font-size:13px"><b>Note:</b> Why store key in the node: when you evict tail-&gt;prev you need its key to erase it from the map.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · D2</div>
+<div class="q" id="p-460">
+  <h2>460. LFU Cache <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/lfu-cache/">leetcode.com/problems/lfu-cache</a></div>
+  <p>Like LRU, but evict the Least Frequently Used key; ties → the least recently used among them. get/put O(1).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Group keys by how often they were used. For each frequency keep a list (most recent at front) — a tie inside a frequency is broken by LRU order. Track minFreq so eviction knows which list to take from.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>key → (value, freq, position in its list); freq → list of keys (front = most recent); minFreq.</li><li>touch(key): remove it from list[freq], if that list is now empty and freq == minFreq then minFreq++; freq++; push it to the front of list[freq].</li><li>get: missing → −1; else touch and return the value.</li><li>put: existing → update value, touch. New → if full, evict the back of list[minFreq]; insert with freq 1 and set minFreq = 1.</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">freq 1: [5] ⇄ [4]          ← minFreq = 1, evict 4 (back = least recent)
+freq 2: [2]
+freq 3: [1] ⇄ [3]</pre>
+  <h3>Code · get / put O(1) · Space O(capacity)</h3>
+<pre><span class="k">class</span> LFUCache {
+    <span class="t">int</span> cap, minFreq;
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt; kv;               <span class="c">// key → (value, freq)</span>
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">list</span>&lt;<span class="t">int</span>&gt;&gt; fl;                   <span class="c">// freq → keys (front = most recent)</span>
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">list</span>&lt;<span class="t">int</span>&gt;::iterator&gt; pos;        <span class="c">// key → position in fl[freq]</span>
+
+    <span class="k">void</span> <span class="f">touch</span>(<span class="t">int</span> key){                                <span class="c">// used once more</span>
+        <span class="t">int</span> f = kv[key].second;
+        fl[f].<span class="f">erase</span>(pos[key]);
+        <span class="k">if</span>(fl[f].<span class="f">empty</span>() &amp;&amp; f == minFreq) minFreq++;
+        kv[key].second = f + <span class="n">1</span>;
+        fl[f + <span class="n">1</span>].<span class="f">push_front</span>(key);
+        pos[key] = fl[f + <span class="n">1</span>].<span class="f">begin</span>();
+    }
+<span class="k">public</span>:
+    <span class="f">LFUCache</span>(<span class="t">int</span> capacity) { cap = capacity; minFreq = <span class="n">0</span>; }
+    <span class="t">int</span> <span class="f">get</span>(<span class="t">int</span> key) {
+        <span class="k">if</span>(kv.<span class="f">find</span>(key) == kv.<span class="f">end</span>()) <span class="k">return</span> -<span class="n">1</span>;
+        <span class="f">touch</span>(key);
+        <span class="k">return</span> kv[key].first;
+    }
+    <span class="k">void</span> <span class="f">put</span>(<span class="t">int</span> key, <span class="t">int</span> value) {
+        <span class="k">if</span>(cap == <span class="n">0</span>) <span class="k">return</span>;
+        <span class="k">if</span>(kv.<span class="f">find</span>(key) != kv.<span class="f">end</span>()){                   <span class="c">// update + use</span>
+            kv[key].first = value;
+            <span class="f">touch</span>(key);
+            <span class="k">return</span>;
+        }
+        <span class="k">if</span>((<span class="t">int</span>)kv.<span class="f">size</span>() == cap){                      <span class="c">// evict LFU (LRU among ties)</span>
+            <span class="t">int</span> victim = fl[minFreq].<span class="f">back</span>();
+            fl[minFreq].<span class="f">pop_back</span>();
+            kv.<span class="f">erase</span>(victim); pos.<span class="f">erase</span>(victim);
+        }
+        kv[key] = {value, <span class="n">1</span>};                           <span class="c">// new key, freq 1</span>
+        fl[<span class="n">1</span>].<span class="f">push_front</span>(key);
+        pos[key] = fl[<span class="n">1</span>].<span class="f">begin</span>();
+        minFreq = <span class="n">1</span>;
+    }
+};</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> put1, put2 (both freq 1) · get1 → 1 has freq 2 · put3 full → minFreq 1 list = [2] → evict 2 · get2 −1 · get3 → freq 2 · put4 full → minFreq 2, list [3,1] → evict 1 (least recent) · get1 −1, get3 3, get4 4</p>
+  <p style="font-size:13px"><b>Note:</b> Say LRU first; LFU is the common follow-up.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · D3</div>
+<div class="q" id="p-380">
+  <h2>380. Insert Delete GetRandom O(1) <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/insert-delete-getrandom-o1/">leetcode.com/problems/insert-delete-getrandom-o1</a></div>
+  <p>insert(val), remove(val), getRandom() — each average O(1), getRandom uniform.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>A vector gives O(1) random access; a map value → index gives O(1) lookup. To delete from the middle of the vector in O(1), copy the last element into the hole and pop the back.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>insert: if present → false; else push to the vector and store its index in the map.</li><li>remove: if absent → false; else take its index, move the last element there, update that element's index.</li><li>Pop the back of the vector and erase val from the map.</li><li>getRandom: return arr[rand() % size].</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">arr: [5, 8, 2, 9]     remove(8): idx 1 ← last (9)
+arr: [5, 9, 2]        map: 9 → 1, erase 8</pre>
+  <h3>Code · All operations average O(1) · Space O(n)</h3>
+<pre><span class="k">class</span> RandomizedSet {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; arr;
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt; idx;          <span class="c">// value → index in arr</span>
+<span class="k">public</span>:
+    <span class="t">bool</span> <span class="f">insert</span>(<span class="t">int</span> val) {
+        <span class="k">if</span>(idx.<span class="f">count</span>(val)) <span class="k">return</span> <span class="k">false</span>;
+        arr.<span class="f">push_back</span>(val);              <span class="c">// 1.</span>
+        idx[val] = arr.<span class="f">size</span>() - <span class="n">1</span>;
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+    <span class="t">bool</span> <span class="f">remove</span>(<span class="t">int</span> val) {
+        <span class="k">if</span>(!idx.<span class="f">count</span>(val)) <span class="k">return</span> <span class="k">false</span>;
+        <span class="t">int</span> i = idx[val];
+        <span class="t">int</span> last = arr.<span class="f">back</span>();
+        arr[i] = last;                   <span class="c">// 2. fill the hole with the last element</span>
+        idx[last] = i;
+        arr.<span class="f">pop_back</span>();                  <span class="c">// 3.</span>
+        idx.<span class="f">erase</span>(val);
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+    <span class="t">int</span> <span class="f">getRandom</span>() {
+        <span class="k">return</span> arr[<span class="f">rand</span>() % arr.<span class="f">size</span>()]; <span class="c">// 4.</span>
+    }
+};</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> insert1 → [1] · remove2 → false · insert2 → [1,2] · getRandom 1 or 2 · remove1: last 2 moves to idx 0 → [2] · insert2 → false · getRandom → 2</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+</body>
+</html>

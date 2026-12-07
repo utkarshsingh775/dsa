@@ -43,6 +43,7 @@
                  .newq { break-before: page; page-break-before: always; }
                  .newq:first-of-type { break-before: auto; page-break-before: auto; }
                  .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -142,7 +143,7 @@
 </div>
 
 <div class="day newq">Sun, 6 Dec 2026 · T1</div>
-<div class="q">
+<div class="q" id="p-104">
   <h2>104. Maximum Depth of Binary Tree <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/">leetcode.com/problems/maximum-depth-of-binary-tree/</a></div>
   <p>Nodes on the longest root-to-leaf path. [3,9,20,null,null,15,7] → 3.</p>
@@ -163,7 +164,7 @@
 </div>
 
 <div class="day newq">Sun, 6 Dec 2026 · T2</div>
-<div class="q">
+<div class="q" id="p-110">
   <h2>110. Balanced Binary Tree <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/balanced-binary-tree/">leetcode.com/problems/balanced-binary-tree/</a></div>
   <p>Balanced if at every node |left height − right height| ≤ 1.</p>
@@ -190,7 +191,7 @@
 </div>
 
 <div class="day newq">Sun, 6 Dec 2026 · T3</div>
-<div class="q">
+<div class="q" id="p-543">
   <h2>543. Diameter of Binary Tree <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/diameter-of-binary-tree/">leetcode.com/problems/diameter-of-binary-tree/</a></div>
   <p>Longest path in edges between any two nodes (need not pass through root).</p>
@@ -217,7 +218,7 @@
 </div>
 
 <div class="day newq">Sun, 6 Dec 2026 · T4</div>
-<div class="q">
+<div class="q" id="p-124">
   <h2>124. Binary Tree Maximum Path Sum <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/binary-tree-maximum-path-sum/">leetcode.com/problems/binary-tree-maximum-path-sum/</a></div>
   <p>Largest sum of values along any path; values can be negative.</p>
@@ -246,7 +247,7 @@
 </div>
 
 <div class="day newq">Sun, 6 Dec 2026 · T5</div>
-<div class="q">
+<div class="q" id="p-236">
   <h2>236. Lowest Common Ancestor of a Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/">leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree</a></div>
   <p>Deepest node with both p and q under it (a node is under itself). [3,5,1,6,2,0,8,null,null,7,4]: p=5,q=1 → 3 · p=6,q=4 → 5 · p=5,q=4 → 5.</p>
@@ -357,7 +358,7 @@ start();
 </div>
 
 <div class="day newq">Sun, 6 Dec 2026 · T6</div>
-<div class="q">
+<div class="q" id="p-662">
   <h2>662. Maximum Width of Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/maximum-width-of-binary-tree/">leetcode.com/problems/maximum-width-of-binary-tree</a></div>
   <p>Width of a level = leftmost to rightmost, counting the empty spots in between. Return the max width.</p>
@@ -477,7 +478,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · T7</div>
-<div class="q">
+<div class="q" id="p-children-sum-property">
   <h2>Children Sum Property <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://takeuforward.org/data-structure/check-for-children-sum-property-in-a-binary-tree/">takeuforward.org · children sum property</a></div>
   <p>Change the tree so every node = left child + right child. Values can only be increased.</p>
@@ -584,7 +585,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · T8</div>
-<div class="q">
+<div class="q" id="p-863">
   <h2>863. All Nodes Distance K in Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/">leetcode.com/problems/all-nodes-distance-k-in-binary-tree</a></div>
   <p>All nodes exactly k edges from target, moving up or down. target 5, k 2 → [7, 4, 1].</p>
@@ -721,7 +722,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · T9</div>
-<div class="q">
+<div class="q" id="p-2385">
   <h2>2385. Amount of Time for Binary Tree to Be Infected <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/">leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected</a></div>
   <p>Infection starts at value start and spreads each minute to left, right and parent. Minutes until the whole tree is infected. [1,5,3,null,4,10,6,9,2], start 3 → 4.</p>
@@ -763,7 +764,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · T10</div>
-<div class="q">
+<div class="q" id="p-199">
   <h2>199. Binary Tree Right Side View <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/binary-tree-right-side-view/">leetcode.com/problems/binary-tree-right-side-view</a></div>
   <p>Nodes visible from the right, top to bottom. [1,2,3,null,5,null,4] → [1,3,4] · [1,2] → [1,2].</p>
@@ -800,7 +801,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · T11</div>
-<div class="q">
+<div class="q" id="p-103">
   <h2>103. Binary Tree Zigzag Level Order Traversal <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/">leetcode.com/problems/binary-tree-zigzag-level-order-traversal</a></div>
   <p>Level order with direction alternating each level. [3,9,20,null,null,15,7] → [[3],[20,9],[15,7]].</p>
@@ -837,7 +838,7 @@ start();
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · T12</div>
-<div class="q">
+<div class="q" id="p-98">
   <h2>98. Validate Binary Search Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/validate-binary-search-tree/">leetcode.com/problems/validate-binary-search-tree</a></div>
   <p>Everything in the left subtree &lt; node &lt; everything in the right subtree. Trap: [5,4,6,null,null,3,7] is false (3 sits in 5's right subtree).</p>
@@ -857,6 +858,201 @@ start();
     <span class="k">return</span> <span class="f">check</span>(root,LLONG_MIN,LLONG_MAX);
 }</pre>
   <p style="font-size:13px;font-family:monospace">5 (−∞,+∞) ✓ · 4 (−∞,5) ✓ · 6 (5,+∞) ✓ · 3 (5,6) ✗ → false</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+
+<div class="day newq">Mon, 7 Dec 2026 · T13</div>
+<div class="q" id="p-297">
+  <h2>297. Serialize and Deserialize Binary Tree <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/serialize-and-deserialize-binary-tree/">leetcode.com/problems/serialize-and-deserialize-binary-tree</a></div>
+  <p>Turn a tree into a string and back. [1,2,3,null,null,4,5] ↔ "1,2,#,#,3,4,#,#,5,#,#,".</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Preorder with a marker for null. Because every null is written, the string pins the shape exactly, and you can rebuild it by reading the values back in the same preorder.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>serialize: NULL → "#,"; else value + "," then serialize left, then right.</li><li>deserialize: split the string by "," into a queue of tokens.</li><li>build(): pop a token; "#" → NULL; else make a node, node-&gt;left = build(), node-&gt;right = build().</li><li>Return build().</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="k">class</span> Codec {
+<span class="k">public</span>:
+    <span class="t">string</span> <span class="f">serialize</span>(<span class="t">TreeNode</span>* root) {                       <span class="c">// 1. preorder with #</span>
+        <span class="k">if</span>(root == <span class="k">NULL</span>) <span class="k">return</span> <span class="n">"#,"</span>;
+        <span class="k">return</span> <span class="f">to_string</span>(root-&gt;val) + <span class="n">","</span> + <span class="f">serialize</span>(root-&gt;left) + <span class="f">serialize</span>(root-&gt;right);
+    }
+    <span class="t">TreeNode</span>* <span class="f">build</span>(<span class="t">queue</span>&lt;<span class="t">string</span>&gt;&amp; q){                       <span class="c">// 3.</span>
+        <span class="t">string</span> t = q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+        <span class="k">if</span>(t == <span class="n">"#"</span>) <span class="k">return</span> <span class="k">NULL</span>;
+        <span class="t">TreeNode</span>* node = <span class="k">new</span> <span class="t">TreeNode</span>(<span class="f">stoi</span>(t));
+        node-&gt;left = <span class="f">build</span>(q);
+        node-&gt;right = <span class="f">build</span>(q);
+        <span class="k">return</span> node;
+    }
+    <span class="t">TreeNode</span>* <span class="f">deserialize</span>(<span class="t">string</span> data) {
+        <span class="t">queue</span>&lt;<span class="t">string</span>&gt; q;                                     <span class="c">// 2. tokens</span>
+        <span class="t">string</span> cur;
+        <span class="k">for</span>(<span class="t">char</span> c : data){
+            <span class="k">if</span>(c == <span class="n">','</span>){ q.<span class="f">push</span>(cur); cur = <span class="n">""</span>; }
+            <span class="k">else</span> cur += c;
+        }
+        <span class="k">return</span> <span class="f">build</span>(q);                                     <span class="c">// 4.</span>
+    }
+};</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 1 → left 2 (# #) → right 3 → 4 (# #), 5 (# #) · rebuild reads 1, 2, #, #, 3, 4, #, #, 5, #, # in the same order</p>
+  <p style="font-size:13px"><b>Note:</b> Level-order (BFS) with "#" also works — LeetCode's own format.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · T14</div>
+<div class="q" id="p-113">
+  <h2>113. Path Sum II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/path-sum-ii/">leetcode.com/problems/path-sum-ii</a></div>
+  <p>All root-to-leaf paths whose sum equals target.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>DFS carrying the current path and remaining sum. At a leaf with remaining 0, save the path. Pop the node when returning (backtracking), so the path vector is reused.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dfs(node, remain): NULL → return.</li><li>Push node-&gt;val; remain −= val.</li><li>Leaf and remain == 0 → save the path. Else recurse left and right.</li><li>Pop node-&gt;val before returning.</li></ol>
+  </div>
+  <h3>Code · Time O(n²) worst (copying paths) · Space O(h)</h3>
+<pre><span class="k">void</span> <span class="f">dfs</span>(<span class="t">TreeNode</span>* node, <span class="t">int</span> remain, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; path, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; ans){
+    <span class="k">if</span>(node == <span class="k">NULL</span>) <span class="k">return</span>;                                  <span class="c">// 1.</span>
+    path.<span class="f">push_back</span>(node-&gt;val);                                <span class="c">// 2.</span>
+    remain -= node-&gt;val;
+    <span class="k">if</span>(node-&gt;left == <span class="k">NULL</span> &amp;&amp; node-&gt;right == <span class="k">NULL</span> &amp;&amp; remain == <span class="n">0</span>) ans.<span class="f">push_back</span>(path);   <span class="c">// 3.</span>
+    <span class="k">else</span>{
+        <span class="f">dfs</span>(node-&gt;left, remain, path, ans);
+        <span class="f">dfs</span>(node-&gt;right, remain, path, ans);
+    }
+    path.<span class="f">pop_back</span>();                                          <span class="c">// 4. backtrack</span>
+}
+<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">pathSum</span>(<span class="t">TreeNode</span>* root, <span class="t">int</span> targetSum) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; ans; <span class="t">vector</span>&lt;<span class="t">int</span>&gt; path;
+    <span class="f">dfs</span>(root, targetSum, path, ans);
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 5→4→11→7 (27 ✗) · 5→4→11→2 = 22 ✓ · 5→8→13 ✗ · 5→8→4→5 = 22 ✓</p>
+  <p style="font-size:13px"><b>Note:</b> 112 Path Sum (just true/false) is the same DFS without the vector.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · T15</div>
+<div class="q" id="p-437">
+  <h2>437. Path Sum III <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/path-sum-iii/">leetcode.com/problems/path-sum-iii</a></div>
+  <p>Count downward paths (any start, any end) summing to target.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>560 Subarray Sum Equals K, but on the root-to-node path. Keep prefix sums of the current path in a map; at each node add map[cur − target]. Remove the node's prefix when going back up.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>mp[0] = 1; dfs(node, cur).</li><li>cur += val; ans += mp[cur − target].</li><li>mp[cur]++, recurse left and right.</li><li>mp[cur]−− (backtrack) before returning.</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(h)</h3>
+<pre><span class="t">int</span> <span class="f">dfs</span>(<span class="t">TreeNode</span>* node, <span class="t">long</span> <span class="t">long</span> cur, <span class="t">int</span> target, <span class="t">unordered_map</span>&lt;<span class="t">long</span> <span class="t">long</span>,<span class="t">int</span>&gt;&amp; mp){
+    <span class="k">if</span>(node == <span class="k">NULL</span>) <span class="k">return</span> <span class="n">0</span>;
+    cur += node-&gt;val;                                  <span class="c">// 2.</span>
+    <span class="t">int</span> cnt = mp.<span class="f">count</span>(cur - target) ? mp[cur - target] : <span class="n">0</span>;
+    mp[cur]++;                                         <span class="c">// 3. this prefix is now on the path</span>
+    cnt += <span class="f">dfs</span>(node-&gt;left, cur, target, mp) + <span class="f">dfs</span>(node-&gt;right, cur, target, mp);
+    mp[cur]--;                                         <span class="c">// 4. leaving this path</span>
+    <span class="k">return</span> cnt;
+}
+<span class="t">int</span> <span class="f">pathSum</span>(<span class="t">TreeNode</span>* root, <span class="t">int</span> targetSum) {
+    <span class="t">unordered_map</span>&lt;<span class="t">long</span> <span class="t">long</span>,<span class="t">int</span>&gt; mp;
+    mp[<span class="n">0</span>] = <span class="n">1</span>;                                         <span class="c">// 1.</span>
+    <span class="k">return</span> <span class="f">dfs</span>(root, <span class="n">0</span>, targetSum, mp);
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> path 10→5→3: prefixes 10, 15, 18 → 18 − 8 = 10 seen → path 5→3 ✓ · 5→2→1 and −3→11 also → 3</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · T16</div>
+<div class="q" id="p-1038">
+  <h2>1038. Binary Search Tree to Greater Sum Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/binary-search-tree-to-greater-sum-tree/">leetcode.com/problems/binary-search-tree-to-greater-sum-tree</a></div>
+  <p>Replace each node's value with itself + all larger values in the BST.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Reverse inorder (right → node → left) visits values from largest to smallest. Keep a running sum: each node becomes the sum of everything seen so far plus itself.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Keep sum = 0.</li><li>Visit the right subtree first.</li><li>sum += node-&gt;val; node-&gt;val = sum.</li><li>Then visit the left subtree.</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(h)</h3>
+<pre><span class="t">int</span> sum = <span class="n">0</span>;                                     <span class="c">// 1.</span>
+<span class="t">TreeNode</span>* <span class="f">bstToGst</span>(<span class="t">TreeNode</span>* root) {
+    <span class="k">if</span>(root == <span class="k">NULL</span>) <span class="k">return</span> root;
+    <span class="f">bstToGst</span>(root-&gt;right);                       <span class="c">// 2. bigger values first</span>
+    sum += root-&gt;val;                            <span class="c">// 3.</span>
+    root-&gt;val = sum;
+    <span class="f">bstToGst</span>(root-&gt;left);                        <span class="c">// 4.</span>
+    <span class="k">return</span> root;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> visit 8 (8), 7 (15), 6 (21), 5 (26), 4 (30), 3 (33), 2 (35), 1 (36), 0 (36)</p>
+  <p style="font-size:13px"><b>Note:</b> 538 Convert BST to Greater Tree is the same problem.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · T17</div>
+<div class="q" id="p-987">
+  <h2>987. Vertical Order Traversal of a Binary Tree <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/">leetcode.com/problems/vertical-order-traversal-of-a-binary-tree</a></div>
+  <p>Group nodes by column (left = col − 1, right = col + 1), top to bottom; same row and column → sort by value.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Give each node (col, row). A map col → (map row → multiset of values) keeps everything sorted automatically: columns left to right, rows top to bottom, values ascending.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS (or DFS) carrying (node, col, row).</li><li>Insert node-&gt;val into mp[col][row] (a multiset).</li><li>Push children with (col − 1, row + 1) and (col + 1, row + 1).</li><li>Walk mp in order and flatten each column.</li></ol>
+  </div>
+  <h3>Code · Time O(n log n) · Space O(n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">verticalTraversal</span>(<span class="t">TreeNode</span>* root) {
+    <span class="t">map</span>&lt;<span class="t">int</span>, <span class="t">map</span>&lt;<span class="t">int</span>, <span class="t">multiset</span>&lt;<span class="t">int</span>&gt;&gt;&gt; mp;                 <span class="c">// col → row → values</span>
+    <span class="t">queue</span>&lt;<span class="t">tuple</span>&lt;<span class="t">TreeNode</span>*,<span class="t">int</span>,<span class="t">int</span>&gt;&gt; q;
+    q.<span class="f">push</span>({root, <span class="n">0</span>, <span class="n">0</span>});                                 <span class="c">// 1.</span>
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="k">auto</span> [node, col, row] = q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+        mp[col][row].<span class="f">insert</span>(node-&gt;val);                   <span class="c">// 2.</span>
+        <span class="k">if</span>(node-&gt;left)  q.<span class="f">push</span>({node-&gt;left,  col - <span class="n">1</span>, row + <span class="n">1</span>});   <span class="c">// 3.</span>
+        <span class="k">if</span>(node-&gt;right) q.<span class="f">push</span>({node-&gt;right, col + <span class="n">1</span>, row + <span class="n">1</span>});
+    }
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; ans;
+    <span class="k">for</span>(<span class="k">auto</span>&amp; [col, rows] : mp){                          <span class="c">// 4.</span>
+        <span class="t">vector</span>&lt;<span class="t">int</span>&gt; column;
+        <span class="k">for</span>(<span class="k">auto</span>&amp; [row, vals] : rows) column.<span class="f">insert</span>(column.<span class="f">end</span>(), vals.<span class="f">begin</span>(), vals.<span class="f">end</span>());
+        ans.<span class="f">push_back</span>(column);
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> col −2: 4 · col −1: 2 · col 0: 1 (row 0), 5 and 6 (row 2, sorted) · col 1: 3 · col 2: 7</p>
+  <p style="font-size:13px"><b>Note:</b> Top view / bottom view: same (col, row), keep the first / last per column.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · T18</div>
+<div class="q" id="p-2096">
+  <h2>2096. Step-By-Step Directions From a Binary Tree Node to Another <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/">leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another</a></div>
+  <p>Shortest directions from start to dest: "U" up, "L"/"R" down. [5,1,2,3,null,6,4], 3 → 6 gives "UURL".</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Find the root-to-node path (as L/R letters) for both nodes. Drop their common prefix — that part is above the LCA. Then go up once per remaining letter of the start path, and follow the rest of the dest path.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>find(root, x, path): DFS writing L/R; true when x is found.</li><li>Get pathS and pathD.</li><li>Skip the common prefix i.</li><li>Answer = "U" × (pathS.size() − i) + pathD.substr(i).</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(h)</h3>
+<pre><span class="t">bool</span> <span class="f">find</span>(<span class="t">TreeNode</span>* node, <span class="t">int</span> x, <span class="t">string</span>&amp; path){
+    <span class="k">if</span>(node == <span class="k">NULL</span>) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">if</span>(node-&gt;val == x) <span class="k">return</span> <span class="k">true</span>;
+    path.<span class="f">push_back</span>(<span class="n">'L'</span>);
+    <span class="k">if</span>(<span class="f">find</span>(node-&gt;left, x, path)) <span class="k">return</span> <span class="k">true</span>;
+    path.<span class="f">back</span>() = <span class="n">'R'</span>;
+    <span class="k">if</span>(<span class="f">find</span>(node-&gt;right, x, path)) <span class="k">return</span> <span class="k">true</span>;
+    path.<span class="f">pop_back</span>();
+    <span class="k">return</span> <span class="k">false</span>;
+}
+<span class="t">string</span> <span class="f">getDirections</span>(<span class="t">TreeNode</span>* root, <span class="t">int</span> startValue, <span class="t">int</span> destValue) {
+    <span class="t">string</span> ps, pd;
+    <span class="f">find</span>(root, startValue, ps);                         <span class="c">// 1–2.</span>
+    <span class="f">find</span>(root, destValue, pd);
+    <span class="t">int</span> i = <span class="n">0</span>;
+    <span class="k">while</span>(i &lt; (<span class="t">int</span>)ps.<span class="f">size</span>() &amp;&amp; i &lt; (<span class="t">int</span>)pd.<span class="f">size</span>() &amp;&amp; ps[i] == pd[i]) i++;   <span class="c">// 3.</span>
+    <span class="k">return</span> <span class="t">string</span>(ps.<span class="f">size</span>() - i, <span class="n">'U'</span>) + pd.<span class="f">substr</span>(i);                       <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> path to 3 = "LL", to 6 = "RL" · common prefix 0 → "UU" + "RL"</p>
+  <p style="font-size:13px"><b>Note:</b> This is LCA in disguise: the common prefix ends at the LCA.</p>
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 

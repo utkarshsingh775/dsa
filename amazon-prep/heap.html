@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Heap / Priority Queue</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Heap / Priority Queue Notes</div>
+<p style="font-size:14px"><b>Heap:</b> <code>priority_queue&lt;int&gt;</code> = max-heap; <code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;</code> = min-heap. Top-K pattern: keep a heap of size k and pop when it grows past k (min-heap for the k largest, max-heap for the k smallest).</p>
+
+<div class="day newq">Mon, 7 Dec 2026 · H1</div>
+<div class="q" id="p-23">
+  <h2>23. Merge k Sorted Lists <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/merge-k-sorted-lists/">leetcode.com/problems/merge-k-sorted-lists</a></div>
+  <p>k sorted linked lists → one sorted list. [[1,4,5],[1,3,4],[2,6]] → 1→1→2→3→4→4→5→6.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Like 21 Merge Two Lists, but with k heads. The next node of the answer is always the smallest of the k current heads — a min-heap gives that in O(log k).</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Push the head of every non-empty list into a min-heap (ordered by value).</li><li>Pop the smallest node and attach it to the answer (dummy + tail).</li><li>If that node has a next, push its next into the heap.</li><li>Repeat until the heap is empty; return dummy.next.</li></ol>
+  </div>
+  <h3>Code · Time O(N log k) (N = total nodes) · Space O(k)</h3>
+<pre><span class="t">ListNode</span>* <span class="f">mergeKLists</span>(<span class="t">vector</span>&lt;<span class="t">ListNode</span>*&gt;&amp; lists) {
+    <span class="c">// min-heap of (value, node)</span>
+    <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">ListNode</span>*&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">ListNode</span>*&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">ListNode</span>*&gt;&gt;&gt; pq;
+    <span class="c">// 1. push every head</span>
+    <span class="k">for</span>(<span class="t">ListNode</span>* head : lists)
+        <span class="k">if</span>(head != <span class="k">NULL</span>) pq.<span class="f">push</span>({head-&gt;val, head});
+    <span class="t">ListNode</span> <span class="f">dummy</span>(<span class="n">0</span>);
+    <span class="t">ListNode</span>* tail = &amp;dummy;
+    <span class="k">while</span>(!pq.<span class="f">empty</span>()){
+        <span class="c">// 2. smallest current head goes next</span>
+        <span class="t">ListNode</span>* node = pq.<span class="f">top</span>().second; pq.<span class="f">pop</span>();
+        tail-&gt;next = node;
+        tail = tail-&gt;next;
+        <span class="c">// 3. its next becomes a candidate</span>
+        <span class="k">if</span>(node-&gt;next != <span class="k">NULL</span>) pq.<span class="f">push</span>({node-&gt;next-&gt;val, node-&gt;next});
+    }
+    <span class="k">return</span> dummy.next;   <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> heap {1a,1b,2} → take 1 (push 4) → take 1 (push 3) → take 2 (push 6) → take 3 (push 4) → 4, 4 (push 5) → 5 → 6</p>
+  <p style="font-size:13px"><b>Note:</b> Alt: merge lists in pairs (divide and conquer), also O(N log k).</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · H2</div>
+<div class="q" id="p-1167">
+  <h2>1167. Minimum Cost to Connect Sticks <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/minimum-cost-to-connect-sticks/">leetcode.com/problems/minimum-cost-to-connect-sticks</a></div>
+  <p>Joining sticks x and y costs x + y and gives a stick of length x + y. Join all into one with minimum total cost. [2,4,3] → 14 (2+3=5, 5+4=9 → 5+9).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>A stick joined early gets paid for again in every later join, so always join the two smallest sticks first (greedy, like Huffman coding). A min-heap hands you the two smallest each time.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put all sticks into a min-heap.</li><li>While more than one stick is left: pop the two smallest a and b.</li><li>Add a + b to the cost and push a + b back.</li><li>Return the cost.</li></ol>
+  </div>
+  <h3>Code · Time O(n log n) · Space O(n)</h3>
+<pre><span class="t">int</span> <span class="f">connectSticks</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; sticks) {
+    <span class="c">// 1. all sticks into a min-heap</span>
+    <span class="t">priority_queue</span>&lt;<span class="t">int</span>, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;, <span class="t">greater</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">pq</span>(sticks.<span class="f">begin</span>(), sticks.<span class="f">end</span>());
+    <span class="t">int</span> cost = <span class="n">0</span>;
+    <span class="k">while</span>(pq.<span class="f">size</span>() &gt; <span class="n">1</span>){
+        <span class="c">// 2. two smallest</span>
+        <span class="t">int</span> a = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
+        <span class="t">int</span> b = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
+        <span class="c">// 3. pay for the join, put the new stick back</span>
+        cost += a + b;
+        pq.<span class="f">push</span>(a + b);
+    }
+    <span class="k">return</span> cost;   <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> {2,3,4} → join 2+3 = 5 (cost 5) → {4,5} → join 9 (cost 14) → done</p>
+  <p style="font-size:13px"><b>Note:</b> Same idea: GFG "Minimum cost of ropes".</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · H3</div>
+<div class="q" id="p-347">
+  <h2>347. Top K Frequent Elements <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/top-k-frequent-elements/">leetcode.com/problems/top-k-frequent-elements</a></div>
+  <p>Return the k most frequent numbers. [1,1,1,2,2,3], k=2 → [1,2].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Count with a hashmap, then keep only the k best in a min-heap of size k: whenever it grows past k, throw out the least frequent. What stays is the top k.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Count each number in a hashmap.</li><li>Push (count, number) into a min-heap.</li><li>If the heap size goes over k, pop the smallest count.</li><li>The heap now holds the top k — pop them into the answer.</li></ol>
+  </div>
+  <h3>Code · Time O(n log k) · Space O(n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">topKFrequent</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums, <span class="t">int</span> k) {
+    <span class="c">// 1. count</span>
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt; cnt;
+    <span class="k">for</span>(<span class="t">int</span> x : nums) cnt[x]++;
+    <span class="c">// 2–3. min-heap of size k on (count, number)</span>
+    <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; pq;
+    <span class="k">for</span>(<span class="k">auto</span>&amp; it : cnt){
+        pq.<span class="f">push</span>({it.second, it.first});
+        <span class="k">if</span>((<span class="t">int</span>)pq.<span class="f">size</span>() &gt; k) pq.<span class="f">pop</span>();     <span class="c">// drop the least frequent</span>
+    }
+    <span class="c">// 4. what's left is the answer</span>
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; ans;
+    <span class="k">while</span>(!pq.<span class="f">empty</span>()){ ans.<span class="f">push_back</span>(pq.<span class="f">top</span>().second); pq.<span class="f">pop</span>(); }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> counts {1:3, 2:2, 3:1} → heap (3,1) (2,2) → push (1,3) → size 3 &gt; 2 → pop (1,3) → [2,1]</p>
+  <p style="font-size:13px"><b>Note:</b> O(n) alternative: bucket sort — bucket[count] = list of numbers, walk buckets from high to low.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · H4</div>
+<div class="q" id="p-215">
+  <h2>215. Kth Largest Element in an Array <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/">leetcode.com/problems/kth-largest-element-in-an-array</a></div>
+  <p>[3,2,1,5,6,4], k=2 → 5.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Keep a min-heap of the k largest seen so far. Its top is the smallest of those k — which is exactly the k-th largest.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Push each number into a min-heap.</li><li>If the size goes over k, pop the top (it is too small to be in the top k).</li><li>At the end, the top is the k-th largest.</li></ol>
+  </div>
+  <h3>Code · Time O(n log k) · Space O(k)</h3>
+<pre><span class="t">int</span> <span class="f">findKthLargest</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums, <span class="t">int</span> k) {
+    <span class="t">priority_queue</span>&lt;<span class="t">int</span>, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;, <span class="t">greater</span>&lt;<span class="t">int</span>&gt;&gt; pq;   <span class="c">// min-heap</span>
+    <span class="k">for</span>(<span class="t">int</span> x : nums){
+        pq.<span class="f">push</span>(x);                       <span class="c">// 1.</span>
+        <span class="k">if</span>((<span class="t">int</span>)pq.<span class="f">size</span>() &gt; k) pq.<span class="f">pop</span>();  <span class="c">// 2. keep only the k largest</span>
+    }
+    <span class="k">return</span> pq.<span class="f">top</span>();                      <span class="c">// 3.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 3 → 3,2 → 2,3 then 1 popped... final heap {5,6} → top 5</p>
+  <p style="font-size:13px"><b>Note:</b> Average O(n): quickselect (nth_element). k-th smallest: use a max-heap of size k.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · H5</div>
+<div class="q" id="p-973">
+  <h2>973. K Closest Points to Origin <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/k-closest-points-to-origin/">leetcode.com/problems/k-closest-points-to-origin</a></div>
+  <p>Return the k points closest to (0,0). [[1,3],[-2,2]], k=1 → [[-2,2]].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Same as 215 but "closest" = smallest distance. Keep a max-heap of size k on distance²: when it overflows, throw out the farthest.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>For each point, compute d = x² + y² (no sqrt needed).</li><li>Push (d, index) into a max-heap.</li><li>If the size goes over k, pop the farthest.</li><li>The heap holds the k closest.</li></ol>
+  </div>
+  <h3>Code · Time O(n log k) · Space O(k)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">kClosest</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; points, <span class="t">int</span> k) {
+    <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt; pq;          <span class="c">// max-heap on distance</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; (<span class="t">int</span>)points.<span class="f">size</span>(); i++){
+        <span class="t">int</span> d = points[i][<span class="n">0</span>]*points[i][<span class="n">0</span>] + points[i][<span class="n">1</span>]*points[i][<span class="n">1</span>];   <span class="c">// 1.</span>
+        pq.<span class="f">push</span>({d, i});                                                 <span class="c">// 2.</span>
+        <span class="k">if</span>((<span class="t">int</span>)pq.<span class="f">size</span>() &gt; k) pq.<span class="f">pop</span>();                                 <span class="c">// 3. drop the farthest</span>
+    }
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; ans;
+    <span class="k">while</span>(!pq.<span class="f">empty</span>()){ ans.<span class="f">push_back</span>(points[pq.<span class="f">top</span>().second]); pq.<span class="f">pop</span>(); }   <span class="c">// 4.</span>
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> (1,3) → 10 · (-2,2) → 8 → heap {10,8} → size 2 &gt; 1 → pop 10 → [(-2,2)]</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · H6</div>
+<div class="q" id="p-295">
+  <h2>295. Find Median from Data Stream <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/find-median-from-data-stream/">leetcode.com/problems/find-median-from-data-stream</a></div>
+  <p>addNum(x) and findMedian() on a growing stream. add 1, add 2 → 1.5; add 3 → 2.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Split the numbers into two halves: a max-heap "left" for the smaller half and a min-heap "right" for the bigger half. Keep them balanced (left can have one extra). The median sits on the tops.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>addNum: push into left (max-heap).</li><li>Move left's top to right, so every left value ≤ every right value.</li><li>If right got bigger than left, move right's top back to left.</li><li>findMedian: sizes equal → average of the two tops; else left's top.</li></ol>
+  </div>
+  <h3>Code · addNum O(log n) · findMedian O(1)</h3>
+<pre><span class="k">class</span> MedianFinder {
+    <span class="t">priority_queue</span>&lt;<span class="t">int</span>&gt; left;                                   <span class="c">// smaller half (max-heap)</span>
+    <span class="t">priority_queue</span>&lt;<span class="t">int</span>, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;, <span class="t">greater</span>&lt;<span class="t">int</span>&gt;&gt; right;       <span class="c">// bigger half (min-heap)</span>
+<span class="k">public</span>:
+    <span class="k">void</span> <span class="f">addNum</span>(<span class="t">int</span> num) {
+        left.<span class="f">push</span>(num);                          <span class="c">// 1.</span>
+        right.<span class="f">push</span>(left.<span class="f">top</span>()); left.<span class="f">pop</span>();      <span class="c">// 2. keep left ≤ right</span>
+        <span class="k">if</span>(right.<span class="f">size</span>() &gt; left.<span class="f">size</span>()){          <span class="c">// 3. rebalance</span>
+            left.<span class="f">push</span>(right.<span class="f">top</span>()); right.<span class="f">pop</span>();
+        }
+    }
+    <span class="t">double</span> <span class="f">findMedian</span>() {                        <span class="c">// 4.</span>
+        <span class="k">if</span>(left.<span class="f">size</span>() == right.<span class="f">size</span>()) <span class="k">return</span> (left.<span class="f">top</span>() + right.<span class="f">top</span>()) / <span class="n">2.0</span>;
+        <span class="k">return</span> left.<span class="f">top</span>();
+    }
+};</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> add 1: left{1} · add 2: left{1} right{2} → 1.5 · add 3: left{1,2} right{3} → 2</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · H7</div>
+<div class="q" id="p-621">
+  <h2>621. Task Scheduler <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/task-scheduler/">leetcode.com/problems/task-scheduler</a></div>
+  <p>Same task needs n idle slots between runs. Min total time. tasks AAABBB, n=2 → 8 (A B idle A B idle A B).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>The most frequent task decides the frame: (maxCount − 1) full blocks of size n + 1, plus a last row holding every task that has the max count. If there are so many tasks that no idle is needed, the answer is just the number of tasks.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Count each task and find maxCount.</li><li>Count how many tasks have that maxCount (lastRow).</li><li>frame = (maxCount − 1) × (n + 1) + lastRow.</li><li>Answer = max(frame, total tasks).</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">leastInterval</span>(<span class="t">vector</span>&lt;<span class="t">char</span>&gt;&amp; tasks, <span class="t">int</span> n) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">cnt</span>(<span class="n">26</span>, <span class="n">0</span>);
+    <span class="k">for</span>(<span class="t">char</span> t : tasks) cnt[t - <span class="n">'A'</span>]++;                     <span class="c">// 1.</span>
+    <span class="t">int</span> maxCount = *<span class="f">max_element</span>(cnt.<span class="f">begin</span>(), cnt.<span class="f">end</span>());
+    <span class="t">int</span> lastRow = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> c : cnt) <span class="k">if</span>(c == maxCount) lastRow++;           <span class="c">// 2.</span>
+    <span class="t">int</span> frame = (maxCount - <span class="n">1</span>) * (n + <span class="n">1</span>) + lastRow;         <span class="c">// 3.</span>
+    <span class="k">return</span> <span class="f">max</span>(frame, (<span class="t">int</span>)tasks.<span class="f">size</span>());                   <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> A:3, B:3 → maxCount 3, lastRow 2 → (3−1)·3 + 2 = 8 → max(8, 6) = 8</p>
+  <p style="font-size:13px"><b>Note:</b> Heap simulation also works (pop up to n+1 tasks per round), but the formula is what interviewers like.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · H8</div>
+<div class="q" id="p-767">
+  <h2>767. Reorganize String <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/reorganize-string/">leetcode.com/problems/reorganize-string</a></div>
+  <p>Rearrange so no two adjacent characters are equal, else "". "aab" → "aba", "aaab" → "".</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Always place the most frequent remaining character, but never the same one twice in a row: pop the top two from a max-heap, place both, push them back with one less.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Count characters; if any count &gt; (n + 1) / 2, return "".</li><li>Push (count, char) into a max-heap.</li><li>While at least two are left: pop two, append both, push each back if its count is still &gt; 0.</li><li>If one is left, append it.</li></ol>
+  </div>
+  <h3>Code · Time O(n log 26) · Space O(26)</h3>
+<pre><span class="t">string</span> <span class="f">reorganizeString</span>(<span class="t">string</span> s) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">cnt</span>(<span class="n">26</span>, <span class="n">0</span>);
+    <span class="k">for</span>(<span class="t">char</span> c : s) cnt[c - <span class="n">'a'</span>]++;
+    <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">char</span>&gt;&gt; pq;                         <span class="c">// max-heap on count</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; <span class="n">26</span>; i++){
+        <span class="k">if</span>(cnt[i] &gt; ((<span class="t">int</span>)s.<span class="f">size</span>() + <span class="n">1</span>) / <span class="n">2</span>) <span class="k">return</span> <span class="n">""</span>;        <span class="c">// 1. impossible</span>
+        <span class="k">if</span>(cnt[i] &gt; <span class="n">0</span>) pq.<span class="f">push</span>({cnt[i], <span class="t">char</span>(<span class="n">'a'</span> + i)});       <span class="c">// 2.</span>
+    }
+    <span class="t">string</span> ans;
+    <span class="k">while</span>(pq.<span class="f">size</span>() &gt;= <span class="n">2</span>){                                      <span class="c">// 3.</span>
+        <span class="k">auto</span> a = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
+        <span class="k">auto</span> b = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
+        ans += a.second; ans += b.second;
+        <span class="k">if</span>(--a.first &gt; <span class="n">0</span>) pq.<span class="f">push</span>(a);
+        <span class="k">if</span>(--b.first &gt; <span class="n">0</span>) pq.<span class="f">push</span>(b);
+    }
+    <span class="k">if</span>(!pq.<span class="f">empty</span>()) ans += pq.<span class="f">top</span>().second;                     <span class="c">// 4.</span>
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> aab: heap (2,a) (1,b) → "ab" → (1,a) left → "aba"</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · H9</div>
+<div class="q" id="p-2542">
+  <h2>2542. Maximum Subsequence Score <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/maximum-subsequence-score/">leetcode.com/problems/maximum-subsequence-score</a></div>
+  <p>Pick k indices: score = (sum of nums1) × (min of nums2). Maximise. nums1=[1,3,3,2], nums2=[2,1,3,4], k=3 → 12.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Fix who is the minimum of nums2: sort pairs by nums2 descending, so the current pair's nums2 is the min of everything taken so far. Then you want the k largest nums1 among them — keep them in a min-heap of size k with a running sum.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Make pairs (nums2, nums1) and sort by nums2 descending.</li><li>Walk the pairs: push nums1 into a min-heap and add it to sum.</li><li>If the heap has more than k, pop the smallest nums1 and subtract it.</li><li>When the heap has exactly k, update ans with sum × current nums2.</li></ol>
+  </div>
+  <h3>Code · Time O(n log n) · Space O(n)</h3>
+<pre><span class="t">long</span> <span class="t">long</span> <span class="f">maxScore</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums1, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums2, <span class="t">int</span> k) {
+    <span class="t">int</span> n = nums1.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt; <span class="f">p</span>(n);
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) p[i] = {nums2[i], nums1[i]};
+    <span class="f">sort</span>(p.<span class="f">rbegin</span>(), p.<span class="f">rend</span>());                                 <span class="c">// 1. nums2 descending</span>
+    <span class="t">priority_queue</span>&lt;<span class="t">int</span>, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;, <span class="t">greater</span>&lt;<span class="t">int</span>&gt;&gt; pq;
+    <span class="t">long</span> <span class="t">long</span> sum = <span class="n">0</span>, ans = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="k">auto</span>&amp; [m, v] : p){
+        pq.<span class="f">push</span>(v); sum += v;                                   <span class="c">// 2.</span>
+        <span class="k">if</span>((<span class="t">int</span>)pq.<span class="f">size</span>() &gt; k){ sum -= pq.<span class="f">top</span>(); pq.<span class="f">pop</span>(); }   <span class="c">// 3.</span>
+        <span class="k">if</span>((<span class="t">int</span>)pq.<span class="f">size</span>() == k) ans = <span class="f">max</span>(ans, sum * m);       <span class="c">// 4. m = current min</span>
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> sorted (4,2)(3,3)(2,1)(1,3) → after 3: sum 2+3+1 = 6, min 2 → 12 · after 4: drop 1 → sum 8, min 1 → 8 → ans 12</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+</body>
+</html>

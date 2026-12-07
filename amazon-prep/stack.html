@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Stack / Queue</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Stack / Queue Notes</div>
+<p style="font-size:14px"><b>Stack:</b> last in, first out — matching brackets, undo, nested structures. <b>Monotonic stack:</b> keep the stack increasing/decreasing to answer "next greater/smaller" in O(n) (739, 84). See also 84 Largest Rectangle and 239 Sliding Window Maximum on arrays.html.</p>
+
+<div class="day newq">Mon, 7 Dec 2026 · S1</div>
+<div class="q" id="p-20">
+  <h2>20. Valid Parentheses <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/valid-parentheses/">leetcode.com/problems/valid-parentheses</a></div>
+  <p>Is the bracket string valid? "()[]{}" → true, "(]" → false, "([)]" → false.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>The most recent open bracket must be closed first — last in, first out, so a stack. Push opens; on a close, the top must be its matching open.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Open bracket → push it.</li><li>Close bracket → if the stack is empty or the top is not its match → false.</li><li>Otherwise pop.</li><li>At the end, valid only if the stack is empty.</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">bool</span> <span class="f">isValid</span>(<span class="t">string</span> s) {
+    <span class="t">stack</span>&lt;<span class="t">char</span>&gt; st;
+    <span class="k">for</span>(<span class="t">char</span> c : s){
+        <span class="k">if</span>(c == <span class="n">'('</span> || c == <span class="n">'['</span> || c == <span class="n">'{'</span>) st.<span class="f">push</span>(c);        <span class="c">// 1.</span>
+        <span class="k">else</span>{
+            <span class="k">if</span>(st.<span class="f">empty</span>()) <span class="k">return</span> <span class="k">false</span>;                         <span class="c">// 2.</span>
+            <span class="t">char</span> t = st.<span class="f">top</span>();
+            <span class="k">if</span>((c == <span class="n">')'</span> &amp;&amp; t != <span class="n">'('</span>) || (c == <span class="n">']'</span> &amp;&amp; t != <span class="n">'['</span>) || (c == <span class="n">'}'</span> &amp;&amp; t != <span class="n">'{'</span>))
+                <span class="k">return</span> <span class="k">false</span>;
+            st.<span class="f">pop</span>();                                            <span class="c">// 3.</span>
+        }
+    }
+    <span class="k">return</span> st.<span class="f">empty</span>();                                           <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> "{[]}": push { · push [ · ] matches [ → pop · } matches { → pop · empty → true</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · S2</div>
+<div class="q" id="p-155">
+  <h2>155. Min Stack <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/min-stack/">leetcode.com/problems/min-stack</a></div>
+  <p>Stack with push, pop, top and getMin — all O(1).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Store, with every element, the minimum of the stack at the moment it was pushed. Then the top pair always knows the current min, even after pops.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Stack of pairs (value, min so far).</li><li>push x: min = empty ? x : min(x, top.min); push (x, min).</li><li>pop: pop the pair. top: top.value.</li><li>getMin: top.min.</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">push 5 → (5,5)
+push 3 → (3,3)       getMin = 3
+push 7 → (7,3)       getMin = 3
+pop    → (3,3) on top, getMin still 3</pre>
+  <h3>Code · All O(1) · Space O(n)</h3>
+<pre><span class="k">class</span> MinStack {
+    <span class="t">stack</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt; st;                 <span class="c">// (value, min up to here)</span>
+<span class="k">public</span>:
+    <span class="k">void</span> <span class="f">push</span>(<span class="t">int</span> val) {
+        <span class="t">int</span> mn = st.<span class="f">empty</span>() ? val : <span class="f">min</span>(val, st.<span class="f">top</span>().second);   <span class="c">// 2.</span>
+        st.<span class="f">push</span>({val, mn});
+    }
+    <span class="k">void</span> <span class="f">pop</span>() { st.<span class="f">pop</span>(); }                 <span class="c">// 3.</span>
+    <span class="t">int</span> <span class="f">top</span>() { <span class="k">return</span> st.<span class="f">top</span>().first; }
+    <span class="t">int</span> <span class="f">getMin</span>() { <span class="k">return</span> st.<span class="f">top</span>().second; } <span class="c">// 4.</span>
+};</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> push −2 (−2,−2) · push 0 (0,−2) · push −3 (−3,−3) · getMin −3 · pop · top 0, getMin −2</p>
+  <p style="font-size:13px"><b>Note:</b> O(1) extra space version: store 2·val − min when val &lt; min (the encoding trick) — mention if asked.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · S3</div>
+<div class="q" id="p-232">
+  <h2>232. Implement Queue using Stacks <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/implement-queue-using-stacks/">leetcode.com/problems/implement-queue-using-stacks</a></div>
+  <p>FIFO queue (push, pop, peek, empty) using only stacks.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Two stacks: "in" receives pushes; "out" serves pops. When out is empty, pour everything from in into out — that reverses the order, so the oldest element ends up on top.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>push → push onto in.</li><li>pop/peek → if out is empty, move all of in into out.</li><li>Then pop/peek from out.</li><li>empty → both stacks empty.</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">push 1,2,3:  in [1 2 3&gt;   out [ ]
+peek:        in [ ]        out [3 2 1&gt;   → top is 1 (oldest)</pre>
+  <h3>Code · Amortised O(1) per operation</h3>
+<pre><span class="k">class</span> MyQueue {
+    <span class="t">stack</span>&lt;<span class="t">int</span>&gt; in, out;
+    <span class="k">void</span> <span class="f">move</span>(){                                    <span class="c">// 2. refill out only when empty</span>
+        <span class="k">if</span>(out.<span class="f">empty</span>())
+            <span class="k">while</span>(!in.<span class="f">empty</span>()){ out.<span class="f">push</span>(in.<span class="f">top</span>()); in.<span class="f">pop</span>(); }
+    }
+<span class="k">public</span>:
+    <span class="k">void</span> <span class="f">push</span>(<span class="t">int</span> x) { in.<span class="f">push</span>(x); }                <span class="c">// 1.</span>
+    <span class="t">int</span> <span class="f">pop</span>() { <span class="f">move</span>(); <span class="t">int</span> x = out.<span class="f">top</span>(); out.<span class="f">pop</span>(); <span class="k">return</span> x; }   <span class="c">// 3.</span>
+    <span class="t">int</span> <span class="f">peek</span>() { <span class="f">move</span>(); <span class="k">return</span> out.<span class="f">top</span>(); }
+    <span class="t">bool</span> <span class="f">empty</span>() { <span class="k">return</span> in.<span class="f">empty</span>() &amp;&amp; out.<span class="f">empty</span>(); }               <span class="c">// 4.</span>
+};</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> push 1, 2 → in [1,2] · peek: move → out [2,1] → 1 · pop 1 · push 3 → in [3] · pop → out has 2 → 2 · pop → move 3 → 3</p>
+  <p style="font-size:13px"><b>Note:</b> Queue → stack (225): one queue, after each push rotate the older elements behind the new one.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · S4</div>
+<div class="q" id="p-739">
+  <h2>739. Daily Temperatures <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/daily-temperatures/">leetcode.com/problems/daily-temperatures</a></div>
+  <p>For each day, how many days until a warmer day (0 if none). [73,74,75,71,69,72,76,73] → [1,1,4,2,1,1,0,0].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Monotonic stack of days still waiting for a warmer day (temperatures decreasing down the stack). When a warmer day comes, it answers every colder day on top.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Walk days left to right; the stack holds indices waiting for a warmer day.</li><li>While today is warmer than the day on top: pop it, answer = today − that index.</li><li>Push today.</li><li>Days left in the stack keep 0.</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">temps: 73 74 75 71 69 72 76
+i=5 (72): stack [75,71,69] → 69 &lt; 72 pop (ans 1), 71 &lt; 72 pop (ans 2), 75 stays
+i=6 (76): pops 72 (1), 75 (4)</pre>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dailyTemperatures</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; t) {
+    <span class="t">int</span> n = t.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">ans</span>(n, <span class="n">0</span>);                          <span class="c">// 4. default 0</span>
+    <span class="t">stack</span>&lt;<span class="t">int</span>&gt; st;                                  <span class="c">// indices waiting</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++){                     <span class="c">// 1.</span>
+        <span class="k">while</span>(!st.<span class="f">empty</span>() &amp;&amp; t[i] &gt; t[st.<span class="f">top</span>()]){   <span class="c">// 2. today answers them</span>
+            ans[st.<span class="f">top</span>()] = i - st.<span class="f">top</span>();
+            st.<span class="f">pop</span>();
+        }
+        st.<span class="f">push</span>(i);                                 <span class="c">// 3.</span>
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 73 → push · 74 &gt; 73 → ans[0]=1 · 75 → ans[1]=1 · 71, 69 push · 72 → ans[4]=1, ans[3]=2 · 76 → ans[5]=1, ans[2]=4 · 73 push</p>
+  <p style="font-size:13px"><b>Note:</b> Same pattern: Next Greater Element (496/503), Stock Span (901), 84 histogram.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · S5</div>
+<div class="q" id="p-394">
+  <h2>394. Decode String <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/decode-string/">leetcode.com/problems/decode-string</a></div>
+  <p>k[encoded] means repeat encoded k times; can be nested. "3[a2[c]]" → "accaccacc".</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Brackets nest, so use stacks: on "[" save what you had (the string so far and the number), start fresh inside; on "]" take the inside string, repeat it, and glue it back onto the saved string.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Digit → build num = num·10 + digit.</li><li>"[" → push (cur, num), then reset cur = "" and num = 0.</li><li>"]" → pop (prev, k); cur = prev + cur repeated k times.</li><li>Letter → append to cur. Return cur.</li></ol>
+  </div>
+  <h3>Code · Time O(output length) · Space O(output length)</h3>
+<pre><span class="t">string</span> <span class="f">decodeString</span>(<span class="t">string</span> s) {
+    <span class="t">stack</span>&lt;<span class="t">pair</span>&lt;<span class="t">string</span>,<span class="t">int</span>&gt;&gt; st;          <span class="c">// (string before '[', repeat count)</span>
+    <span class="t">string</span> cur = <span class="n">""</span>;
+    <span class="t">int</span> num = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">char</span> c : s){
+        <span class="k">if</span>(<span class="f">isdigit</span>(c)) num = num * <span class="n">10</span> + (c - <span class="n">'0'</span>);           <span class="c">// 1.</span>
+        <span class="k">else</span> <span class="k">if</span>(c == <span class="n">'['</span>){                                   <span class="c">// 2. save and start fresh</span>
+            st.<span class="f">push</span>({cur, num});
+            cur = <span class="n">""</span>; num = <span class="n">0</span>;
+        }
+        <span class="k">else</span> <span class="k">if</span>(c == <span class="n">']'</span>){                                   <span class="c">// 3. repeat and glue back</span>
+            <span class="k">auto</span> [prev, k] = st.<span class="f">top</span>(); st.<span class="f">pop</span>();
+            <span class="t">string</span> rep = <span class="n">""</span>;
+            <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; k; i++) rep += cur;
+            cur = prev + rep;
+        }
+        <span class="k">else</span> cur += c;                                       <span class="c">// 4.</span>
+    }
+    <span class="k">return</span> cur;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 3[ → push ("",3) · a → cur "a" · 2[ → push ("a",2), cur "" · c · ] → "a" + "cc" = "acc" · ] → "" + "acc"×3</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · S6</div>
+<div class="q" id="p-32">
+  <h2>32. Longest Valid Parentheses <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/longest-valid-parentheses/">leetcode.com/problems/longest-valid-parentheses</a></div>
+  <p>Length of the longest valid (well-formed) parentheses substring. ")()())" → 4.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Keep a stack of indices with a "base" at the bottom: the index just before the current valid run. On "(" push its index. On ")" pop; if the stack becomes empty this ")" is unmatched and becomes the new base; otherwise the valid run is i − top.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Push −1 as the starting base.</li><li>"(" → push i.</li><li>")" → pop. If the stack is empty → push i (new base).</li><li>Else ans = max(ans, i − st.top()).</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">int</span> <span class="f">longestValidParentheses</span>(<span class="t">string</span> s) {
+    <span class="t">stack</span>&lt;<span class="t">int</span>&gt; st;
+    st.<span class="f">push</span>(-<span class="n">1</span>);                                  <span class="c">// 1. base</span>
+    <span class="t">int</span> ans = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; (<span class="t">int</span>)s.<span class="f">size</span>(); i++){
+        <span class="k">if</span>(s[i] == <span class="n">'('</span>) st.<span class="f">push</span>(i);               <span class="c">// 2.</span>
+        <span class="k">else</span>{
+            st.<span class="f">pop</span>();
+            <span class="k">if</span>(st.<span class="f">empty</span>()) st.<span class="f">push</span>(i);            <span class="c">// 3. unmatched ) → new base</span>
+            <span class="k">else</span> ans = <span class="f">max</span>(ans, i - st.<span class="f">top</span>());    <span class="c">// 4. valid run since the base</span>
+        }
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> ")()())": i0 ) → pop −1, empty → push 0 · i1 ( push · i2 ) pop → 2 − 0 = 2 · i3 ( · i4 ) → 4 − 0 = 4 · i5 ) → empty → base 5</p>
+  <p style="font-size:13px"><b>Note:</b> O(1) space: two passes with left/right counters.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+</body>
+</html>

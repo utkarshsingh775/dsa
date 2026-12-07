@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Recursion / Backtracking</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Recursion / Backtracking Notes</div>
+<p style="font-size:14px"><b>Backtracking:</b> choose → recurse → undo. Pick / not pick gives subsets; staying at the same index allows reuse (combination sum); mark/unmark cells for grid paths (word search).</p>
+
+<div class="day newq">Mon, 7 Dec 2026 · BT1</div>
+<div class="q" id="p-78">
+  <h2>78. Subsets <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/subsets/">leetcode.com/problems/subsets</a></div>
+  <p>All subsets of distinct numbers. [1,2,3] → [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]] (any order).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Every element has two choices: take it or skip it. Walking those choices for every index gives all 2ⁿ subsets — pick / not pick recursion.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>solve(i, cur): if i == n, save cur.</li><li>Not pick: solve(i + 1, cur).</li><li>Pick: push nums[i], solve(i + 1, cur), then pop it (backtrack).</li><li>Start with solve(0, []).</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">                    []
+           skip 1 /      \ take 1
+              []            [1]
+          /     \         /     \
+        []      [2]     [1]     [1,2]
+       / \     / \     / \     /  \
+     [] [3] [2][2,3] [1][1,3] [1,2][1,2,3]</pre>
+  <h3>Code · Time O(n · 2ⁿ) · Space O(n) recursion</h3>
+<pre><span class="k">void</span> <span class="f">solve</span>(<span class="t">int</span> i, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; cur, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; ans){
+    <span class="k">if</span>(i == (<span class="t">int</span>)nums.<span class="f">size</span>()){ ans.<span class="f">push_back</span>(cur); <span class="k">return</span>; }   <span class="c">// 1. one subset done</span>
+    <span class="f">solve</span>(i + <span class="n">1</span>, nums, cur, ans);                              <span class="c">// 2. skip nums[i]</span>
+    cur.<span class="f">push_back</span>(nums[i]);                                    <span class="c">// 3. take nums[i]</span>
+    <span class="f">solve</span>(i + <span class="n">1</span>, nums, cur, ans);
+    cur.<span class="f">pop_back</span>();                                            <span class="c">//    undo (backtrack)</span>
+}
+<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">subsets</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; ans;
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; cur;
+    <span class="f">solve</span>(<span class="n">0</span>, nums, cur, ans);                                  <span class="c">// 4.</span>
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> skip 1 → skip 2 → skip 3 → [] · take 3 → [3] · back → take 2 → [2], [2,3] · back → take 1 → [1], [1,3], [1,2], [1,2,3]</p>
+  <p style="font-size:13px"><b>Note:</b> Subsets II (90, duplicates): sort, and in the loop version skip nums[i] == nums[i−1] at the same level.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · BT2</div>
+<div class="q" id="p-39">
+  <h2>39. Combination Sum <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/combination-sum/">leetcode.com/problems/combination-sum</a></div>
+  <p>Distinct candidates, each usable unlimited times; all combinations summing to target. [2,3,6,7], 7 → [[2,2,3],[7]].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Pick / not pick again, but on "pick" you stay at the same index (you may use it again) — exactly like unlimited Coin Change. Stop when target hits 0 (found) or the index runs out.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>solve(i, target, cur): if target == 0 → save cur.</li><li>If i == n or target &lt; 0 → return.</li><li>Pick: if candidates[i] ≤ target, push it and recurse with the SAME i and target − value, then pop.</li><li>Not pick: recurse with i + 1.</li></ol>
+  </div>
+  <h3>Code · Time exponential (≈ 2^(target/min)) · Space O(target/min)</h3>
+<pre><span class="k">void</span> <span class="f">solve</span>(<span class="t">int</span> i, <span class="t">int</span> target, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; c, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; cur, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; ans){
+    <span class="k">if</span>(target == <span class="n">0</span>){ ans.<span class="f">push_back</span>(cur); <span class="k">return</span>; }              <span class="c">// 1. found</span>
+    <span class="k">if</span>(i == (<span class="t">int</span>)c.<span class="f">size</span>()) <span class="k">return</span>;                               <span class="c">// 2. no more candidates</span>
+    <span class="k">if</span>(c[i] &lt;= target){                                          <span class="c">// 3. pick, stay at i</span>
+        cur.<span class="f">push_back</span>(c[i]);
+        <span class="f">solve</span>(i, target - c[i], c, cur, ans);
+        cur.<span class="f">pop_back</span>();
+    }
+    <span class="f">solve</span>(i + <span class="n">1</span>, target, c, cur, ans);                           <span class="c">// 4. move on</span>
+}
+<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">combinationSum</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; candidates, <span class="t">int</span> target) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; ans;
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; cur;
+    <span class="f">solve</span>(<span class="n">0</span>, target, candidates, cur, ans);
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 2 → 2 → 2 (left 1) → 2 too big, 3 too big … · 2,2,3 → 0 ✓ · … · 7 → 0 ✓</p>
+  <p style="font-size:13px"><b>Note:</b> Combination Sum II (40): each used once → recurse with i + 1, sort and skip duplicates.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · BT3</div>
+<div class="q" id="p-22">
+  <h2>22. Generate Parentheses <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/generate-parentheses/">leetcode.com/problems/generate-parentheses</a></div>
+  <p>All valid strings of n pairs. n = 3 → ((())), (()()), (())(), ()(()), ()()().</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Build left to right. You may add "(" while open &lt; n, and ")" only while close &lt; open (so it never goes invalid). When the length is 2n, it is valid.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>solve(cur, open, close): if cur has 2n chars → save.</li><li>If open &lt; n → add "(" and recurse.</li><li>If close &lt; open → add ")" and recurse.</li><li>Start with solve("", 0, 0).</li></ol>
+  </div>
+  <h3>Code · Time O(4ⁿ/√n) (Catalan) · Space O(n)</h3>
+<pre><span class="k">void</span> <span class="f">solve</span>(<span class="t">string</span> cur, <span class="t">int</span> open, <span class="t">int</span> close, <span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">string</span>&gt;&amp; ans){
+    <span class="k">if</span>((<span class="t">int</span>)cur.<span class="f">size</span>() == <span class="n">2</span> * n){ ans.<span class="f">push_back</span>(cur); <span class="k">return</span>; }   <span class="c">// 1.</span>
+    <span class="k">if</span>(open &lt; n) <span class="f">solve</span>(cur + <span class="n">"("</span>, open + <span class="n">1</span>, close, n, ans);        <span class="c">// 2.</span>
+    <span class="k">if</span>(close &lt; open) <span class="f">solve</span>(cur + <span class="n">")"</span>, open, close + <span class="n">1</span>, n, ans);    <span class="c">// 3.</span>
+}
+<span class="t">vector</span>&lt;<span class="t">string</span>&gt; <span class="f">generateParenthesis</span>(<span class="t">int</span> n) {
+    <span class="t">vector</span>&lt;<span class="t">string</span>&gt; ans;
+    <span class="f">solve</span>(<span class="n">""</span>, <span class="n">0</span>, <span class="n">0</span>, n, ans);                                       <span class="c">// 4.</span>
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> n=2: ( → (( → (() → (()) ✓ · ( → () → ()( → ()() ✓</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · BT4</div>
+<div class="q" id="p-79">
+  <h2>79. Word Search <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/word-search/">leetcode.com/problems/word-search</a></div>
+  <p>Does the grid contain word, moving up/down/left/right, not reusing a cell? board ABCE/SFCS/ADEE, "ABCCED" → true.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Try every cell as a start; DFS letter by letter into the 4 neighbours. Mark a cell while it is on the current path so it is not reused, and unmark it when you come back (backtracking).</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>For every cell, if dfs(r, c, 0) → true.</li><li>dfs: if k == word length → true; out of grid or board[r][c] ≠ word[k] → false.</li><li>Mark board[r][c] = '#', try the 4 directions with k + 1.</li><li>Restore the letter and return whether any direction worked.</li></ol>
+  </div>
+  <h3>Code · Time O(m·n·4^L) · Space O(L)</h3>
+<pre><span class="t">bool</span> <span class="f">dfs</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">char</span>&gt;&gt;&amp; b, <span class="t">string</span>&amp; w, <span class="t">int</span> r, <span class="t">int</span> c, <span class="t">int</span> k){
+    <span class="k">if</span>(k == (<span class="t">int</span>)w.<span class="f">size</span>()) <span class="k">return</span> <span class="k">true</span>;                                  <span class="c">// 2. all matched</span>
+    <span class="k">if</span>(r &lt; <span class="n">0</span> || c &lt; <span class="n">0</span> || r &gt;= (<span class="t">int</span>)b.<span class="f">size</span>() || c &gt;= (<span class="t">int</span>)b[<span class="n">0</span>].<span class="f">size</span>() || b[r][c] != w[k]) <span class="k">return</span> <span class="k">false</span>;
+    <span class="t">char</span> saved = b[r][c];
+    b[r][c] = <span class="n">'#'</span>;                                                       <span class="c">// 3. on the path</span>
+    <span class="t">bool</span> found = <span class="f">dfs</span>(b, w, r + <span class="n">1</span>, c, k + <span class="n">1</span>) || <span class="f">dfs</span>(b, w, r - <span class="n">1</span>, c, k + <span class="n">1</span>)
+              || <span class="f">dfs</span>(b, w, r, c + <span class="n">1</span>, k + <span class="n">1</span>) || <span class="f">dfs</span>(b, w, r, c - <span class="n">1</span>, k + <span class="n">1</span>);
+    b[r][c] = saved;                                                     <span class="c">// 4. backtrack</span>
+    <span class="k">return</span> found;
+}
+<span class="t">bool</span> <span class="f">exist</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">char</span>&gt;&gt;&amp; board, <span class="t">string</span> word) {
+    <span class="k">for</span>(<span class="t">int</span> r = <span class="n">0</span>; r &lt; (<span class="t">int</span>)board.<span class="f">size</span>(); r++)
+        <span class="k">for</span>(<span class="t">int</span> c = <span class="n">0</span>; c &lt; (<span class="t">int</span>)board[<span class="n">0</span>].<span class="f">size</span>(); c++)
+            <span class="k">if</span>(<span class="f">dfs</span>(board, word, r, c, <span class="n">0</span>)) <span class="k">return</span> <span class="k">true</span>;                   <span class="c">// 1.</span>
+    <span class="k">return</span> <span class="k">false</span>;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> ABCCED: A(0,0) → B(0,1) → C(0,2) → C(1,2) → E(2,2) → D(2,1) ✓ · ABCB fails: B at (0,1) is already used</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+</body>
+</html>

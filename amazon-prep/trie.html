@@ -43,6 +43,7 @@
                  .newq { break-before: page; page-break-before: always; }
                  .newq:first-of-type { break-before: auto; page-break-before: auto; }
                  .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -51,7 +52,7 @@
 <p style="font-size:14px"><b>Trie</b> = words stored letter by letter down a tree; shared prefixes share a path. Each node: <code>child[26]</code> + <code>isEnd</code>. Letter → index with <code>ch − 'a'</code>. Every operation is O(word length).</p>
 
 <div class="day newq">Mon, 7 Dec 2026 · TR1</div>
-<div class="q">
+<div class="q" id="p-208">
   <h2>208. Implement Trie (Prefix Tree) <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/implement-trie-prefix-tree/">leetcode.com/problems/implement-trie-prefix-tree</a></div>
   <p>insert(word), search(word) = exact word stored?, startsWith(prefix) = any word with this prefix? insert apple → search app false, startsWith app true → insert app → search app true.</p>
@@ -184,6 +185,49 @@ start();
     }
 };</pre>
   <p style="font-size:13px;font-family:monospace">insert apple: a p p l e all new, e.isEnd · search app: a p p found, isEnd false → false · startsWith app → true · insert app: path exists, set 2nd p isEnd · search app → true</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+
+<div class="day newq">Mon, 7 Dec 2026 · TR2</div>
+<div class="q" id="p-1268">
+  <h2>1268. Search Suggestions System <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/search-suggestions-system/">leetcode.com/problems/search-suggestions-system</a></div>
+  <p>After each typed character of searchWord, suggest up to 3 lexicographically smallest products with that prefix. products [mobile,mouse,moneypot,monitor,mousepad], "mouse" → [[mobile,moneypot,monitor],[mobile,moneypot,monitor],[mouse,mousepad],[mouse,mousepad],[mouse,mousepad]].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Build a trie of the products. Each node keeps the (up to 3) smallest words passing through it — insert products in sorted order and only keep the first 3. Then walk the trie with searchWord and read each node's list.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort products.</li><li>Insert each into the trie; at every node on its path, add the word if that node has fewer than 3.</li><li>Walk searchWord: for each letter move to the child and output its list.</li><li>If the child is missing, every later answer is empty.</li></ol>
+  </div>
+  <h3>Code · Time O(total letters + L) · Space O(total letters)</h3>
+<pre><span class="k">struct</span> TNode {
+    TNode* child[<span class="n">26</span>];
+    <span class="t">vector</span>&lt;<span class="t">string</span>&gt; top;                                  <span class="c">// up to 3 smallest words here</span>
+    <span class="f">TNode</span>(){ <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; <span class="n">26</span>; i++) child[i] = <span class="k">NULL</span>; }
+};
+<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; <span class="f">suggestedProducts</span>(<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&amp; products, <span class="t">string</span> searchWord) {
+    <span class="f">sort</span>(products.<span class="f">begin</span>(), products.<span class="f">end</span>());              <span class="c">// 1.</span>
+    TNode* root = <span class="k">new</span> <span class="f">TNode</span>();
+    <span class="k">for</span>(<span class="t">string</span>&amp; w : products){                           <span class="c">// 2.</span>
+        TNode* node = root;
+        <span class="k">for</span>(<span class="t">char</span> ch : w){
+            <span class="t">int</span> idx = ch - <span class="n">'a'</span>;
+            <span class="k">if</span>(node-&gt;child[idx] == <span class="k">NULL</span>) node-&gt;child[idx] = <span class="k">new</span> <span class="f">TNode</span>();
+            node = node-&gt;child[idx];
+            <span class="k">if</span>(node-&gt;top.<span class="f">size</span>() &lt; <span class="n">3</span>) node-&gt;top.<span class="f">push_back</span>(w);
+        }
+    }
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; ans;
+    TNode* node = root;
+    <span class="k">for</span>(<span class="t">char</span> ch : searchWord){                           <span class="c">// 3.</span>
+        <span class="k">if</span>(node != <span class="k">NULL</span>) node = node-&gt;child[ch - <span class="n">'a'</span>];
+        <span class="k">if</span>(node == <span class="k">NULL</span>) ans.<span class="f">push_back</span>({});              <span class="c">// 4. no product has this prefix</span>
+        <span class="k">else</span> ans.<span class="f">push_back</span>(node-&gt;top);
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> sorted: mobile, moneypot, monitor, mouse, mousepad · node "m" and "mo" keep the first 3 · "mou" keeps mouse, mousepad</p>
+  <p style="font-size:13px"><b>Note:</b> Non-trie way: sort + binary search (lower_bound) on the prefix, take the next 3 that match.</p>
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 

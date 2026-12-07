@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Sliding Window, Two Pointers & Hashing</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+  .q { scroll-margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Sliding Window, Two Pointers &amp; Hashing Notes</div>
+<p style="font-size:14px"><b>Sliding window:</b> grow right, shrink left while the window breaks a rule. <b>Two pointers:</b> sorted array or both ends moving inward. <b>Hashing:</b> "have I seen the partner/prefix before?" in O(1). Prefix-sum + map problems (560, 974, 525) are on arrays.html.</p>
+
+<div class="day newq">Mon, 7 Dec 2026 · W1</div>
+<div class="q" id="p-3">
+  <h2>3. Longest Substring Without Repeating Characters <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/">leetcode.com/problems/longest-substring-without-repeating-characters</a></div>
+  <p>"abcabcbb" → 3 ("abc"), "bbbbb" → 1, "pwwkew" → 3 ("wke").</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Sliding window that never contains a repeat. Remember the last index of each character; when the new character was seen inside the window, jump left to just after that old position.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>last[c] = last index where c was seen (−1 at first).</li><li>For each right: if last[s[right]] ≥ left, move left = last[s[right]] + 1.</li><li>Update last[s[right]] = right.</li><li>ans = max(ans, right − left + 1).</li></ol>
+  </div>
+  <h3>Picture</h3>
+<pre style="background:#fffdf5;border-color:#eadfb8">a b c a b c b b
+L     R          window "abca" has a repeat → left jumps past the old 'a'
+  L   R          window "bca" (len 3)</pre>
+  <h3>Code · Time O(n) · Space O(256)</h3>
+<pre><span class="t">int</span> <span class="f">lengthOfLongestSubstring</span>(<span class="t">string</span> s) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">last</span>(<span class="n">256</span>, -<span class="n">1</span>);                    <span class="c">// 1.</span>
+    <span class="t">int</span> left = <span class="n">0</span>, ans = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> right = <span class="n">0</span>; right &lt; (<span class="t">int</span>)s.<span class="f">size</span>(); right++){
+        <span class="k">if</span>(last[s[right]] &gt;= left)                <span class="c">// 2. repeat inside the window</span>
+            left = last[s[right]] + <span class="n">1</span>;
+        last[s[right]] = right;                   <span class="c">// 3.</span>
+        ans = <span class="f">max</span>(ans, right - left + <span class="n">1</span>);         <span class="c">// 4.</span>
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> "pwwkew": p(0..0)=1 · w(0..1)=2 · w seen at 1 ≥ 0 → left 2 · k (2..3) · e (2..4) = 3 · w seen at 2 ≥ 2 → left 3 → (3..5) = 3</p>
+  <p style="font-size:13px"><b>Note:</b> The ≥ left check matters: in "abba", the old a (index 0) is outside the window when the second a comes.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · W2</div>
+<div class="q" id="p-424">
+  <h2>424. Longest Repeating Character Replacement <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/longest-repeating-character-replacement/">leetcode.com/problems/longest-repeating-character-replacement</a></div>
+  <p>Replace at most k characters to get the longest block of one letter. "AABABBA", k=1 → 4.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>A window is fixable if (window length − count of its most common letter) ≤ k — the rest are the ones you replace. Grow right; if the window needs more than k replacements, shrink from the left.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Count letters in the window; maxf = highest count seen.</li><li>Add s[right], update maxf.</li><li>While (window length − maxf) &gt; k: remove s[left], left++.</li><li>ans = max(ans, window length).</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(26)</h3>
+<pre><span class="t">int</span> <span class="f">characterReplacement</span>(<span class="t">string</span> s, <span class="t">int</span> k) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">cnt</span>(<span class="n">26</span>, <span class="n">0</span>);
+    <span class="t">int</span> left = <span class="n">0</span>, maxf = <span class="n">0</span>, ans = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> right = <span class="n">0</span>; right &lt; (<span class="t">int</span>)s.<span class="f">size</span>(); right++){
+        cnt[s[right] - <span class="n">'A'</span>]++;
+        maxf = <span class="f">max</span>(maxf, cnt[s[right] - <span class="n">'A'</span>]);              <span class="c">// 2.</span>
+        <span class="k">while</span>((right - left + <span class="n">1</span>) - maxf &gt; k){               <span class="c">// 3. too many to replace</span>
+            cnt[s[left] - <span class="n">'A'</span>]--;
+            left++;
+        }
+        ans = <span class="f">max</span>(ans, right - left + <span class="n">1</span>);                   <span class="c">// 4.</span>
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> AABA: len 4, maxf 3 (A) → 1 replacement ≤ 1 ✓ → 4 · AABAB: 5 − 3 = 2 &gt; 1 → shrink</p>
+  <p style="font-size:13px"><b>Note:</b> maxf never needs to decrease — a smaller maxf can't produce a longer answer.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · W3</div>
+<div class="q" id="p-438">
+  <h2>438. Find All Anagrams in a String <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/find-all-anagrams-in-a-string/">leetcode.com/problems/find-all-anagrams-in-a-string</a></div>
+  <p>Start indices of p's anagrams in s. s="cbaebabacd", p="abc" → [0,6].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Fixed-size window of length |p|. Keep letter counts of the window and of p; slide one step at a time (add the new letter, remove the old). Whenever the counts are equal, it's an anagram.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Count p into need[26].</li><li>Add s[i] to have[26].</li><li>If i ≥ |p|, remove s[i − |p|] (the letter that left the window).</li><li>If have == need → push i − |p| + 1.</li></ol>
+  </div>
+  <h3>Code · Time O(26·n) · Space O(26)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">findAnagrams</span>(<span class="t">string</span> s, <span class="t">string</span> p) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; ans, <span class="f">need</span>(<span class="n">26</span>, <span class="n">0</span>), <span class="f">have</span>(<span class="n">26</span>, <span class="n">0</span>);
+    <span class="k">if</span>(s.<span class="f">size</span>() &lt; p.<span class="f">size</span>()) <span class="k">return</span> ans;
+    <span class="k">for</span>(<span class="t">char</span> c : p) need[c - <span class="n">'a'</span>]++;                         <span class="c">// 1.</span>
+    <span class="t">int</span> m = p.<span class="f">size</span>();
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; (<span class="t">int</span>)s.<span class="f">size</span>(); i++){
+        have[s[i] - <span class="n">'a'</span>]++;                                  <span class="c">// 2. new letter in</span>
+        <span class="k">if</span>(i &gt;= m) have[s[i - m] - <span class="n">'a'</span>]--;                   <span class="c">// 3. old letter out</span>
+        <span class="k">if</span>(i &gt;= m - <span class="n">1</span> &amp;&amp; have == need) ans.<span class="f">push_back</span>(i - m + <span class="n">1</span>);   <span class="c">// 4.</span>
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> window "cba" = abc → 0 · … · window "bac" at 6 → 6</p>
+  <p style="font-size:13px"><b>Note:</b> Same as 567 Permutation in String (return true at the first match).</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · W4</div>
+<div class="q" id="p-76">
+  <h2>76. Minimum Window Substring <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/minimum-window-substring/">leetcode.com/problems/minimum-window-substring</a></div>
+  <p>Smallest window of s containing every character of t (with counts). s="ADOBECODEBANC", t="ABC" → "BANC".</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Grow right until the window has everything (missing == 0). Then shrink from the left as long as it still has everything, recording the smallest. Count "missing" so the check is O(1).</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>need[c] = counts of t; missing = |t|.</li><li>Add s[right]: if need[c] &gt; 0 it was useful → missing−−; need[c]−−.</li><li>While missing == 0: record the window, then remove s[left]: need[c]++, if need[c] &gt; 0 → missing++; left++.</li><li>Return the smallest window.</li></ol>
+  </div>
+  <h3>Code · Time O(|s| + |t|) · Space O(128)</h3>
+<pre><span class="t">string</span> <span class="f">minWindow</span>(<span class="t">string</span> s, <span class="t">string</span> t) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">need</span>(<span class="n">128</span>, <span class="n">0</span>);
+    <span class="k">for</span>(<span class="t">char</span> c : t) need[c]++;
+    <span class="t">int</span> missing = t.<span class="f">size</span>(), left = <span class="n">0</span>, bestLen = INT_MAX, bestStart = <span class="n">0</span>;   <span class="c">// 1.</span>
+    <span class="k">for</span>(<span class="t">int</span> right = <span class="n">0</span>; right &lt; (<span class="t">int</span>)s.<span class="f">size</span>(); right++){
+        <span class="k">if</span>(need[s[right]] &gt; <span class="n">0</span>) missing--;                                 <span class="c">// 2. useful char</span>
+        need[s[right]]--;
+        <span class="k">while</span>(missing == <span class="n">0</span>){                                              <span class="c">// 3. shrink</span>
+            <span class="k">if</span>(right - left + <span class="n">1</span> &lt; bestLen){ bestLen = right - left + <span class="n">1</span>; bestStart = left; }
+            need[s[left]]++;
+            <span class="k">if</span>(need[s[left]] &gt; <span class="n">0</span>) missing++;                              <span class="c">// lost a needed char</span>
+            left++;
+        }
+    }
+    <span class="k">return</span> bestLen == INT_MAX ? <span class="n">""</span> : s.<span class="f">substr</span>(bestStart, bestLen);        <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> grow to "ADOBEC" (has A,B,C) → shrink: drop A → missing · … grow to "CODEBA" … → finally "BANC" (len 4)</p>
+  <p style="font-size:13px"><b>Note:</b> need[c] goes negative for extra copies — that is fine, they don't count as missing.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · W5</div>
+<div class="q" id="p-11">
+  <h2>11. Container With Most Water <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/container-with-most-water/">leetcode.com/problems/container-with-most-water</a></div>
+  <p>Two lines form a container; max water. [1,8,6,2,5,4,8,3,7] → 49.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Start with the widest pair. Area is limited by the shorter line, so moving the taller one inward can only lose width without gaining height — always move the shorter one.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>left = 0, right = n − 1.</li><li>area = min(h[left], h[right]) × (right − left); keep the max.</li><li>Move the pointer at the shorter line inward.</li><li>Stop when they meet.</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">maxArea</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; h) {
+    <span class="t">int</span> left = <span class="n">0</span>, right = h.<span class="f">size</span>() - <span class="n">1</span>, ans = <span class="n">0</span>;                  <span class="c">// 1.</span>
+    <span class="k">while</span>(left &lt; right){
+        ans = <span class="f">max</span>(ans, <span class="f">min</span>(h[left], h[right]) * (right - left));  <span class="c">// 2.</span>
+        <span class="k">if</span>(h[left] &lt; h[right]) left++;                            <span class="c">// 3. move the shorter</span>
+        <span class="k">else</span> right--;
+    }
+    <span class="k">return</span> ans;                                                   <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> (0,8): 1·8 = 8 → left++ · (1,8): min(8,7)·7 = 49 → right-- · … max 49</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · W6</div>
+<div class="q" id="p-15">
+  <h2>15. 3Sum <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/3sum/">leetcode.com/problems/3sum</a></div>
+  <p>All unique triplets summing to 0. [-1,0,1,2,-1,-4] → [[-1,-1,2],[-1,0,1]].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Sort. Fix the first number, then it's Two Sum on a sorted array with two pointers. Skip equal numbers so each triplet appears once.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort.</li><li>For each i (skip if nums[i] == nums[i−1]): left = i + 1, right = n − 1.</li><li>sum &lt; 0 → left++; sum &gt; 0 → right−−; sum == 0 → save, move both and skip duplicates.</li><li>Stop i when nums[i] &gt; 0 (optional speed-up).</li></ol>
+  </div>
+  <h3>Code · Time O(n²) · Space O(1) extra</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">threeSum</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+    <span class="f">sort</span>(nums.<span class="f">begin</span>(), nums.<span class="f">end</span>());                              <span class="c">// 1.</span>
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; ans;
+    <span class="t">int</span> n = nums.<span class="f">size</span>();
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n - <span class="n">2</span>; i++){
+        <span class="k">if</span>(i &gt; <span class="n">0</span> &amp;&amp; nums[i] == nums[i - <span class="n">1</span>]) <span class="k">continue</span>;            <span class="c">// 2. skip same first number</span>
+        <span class="t">int</span> left = i + <span class="n">1</span>, right = n - <span class="n">1</span>;
+        <span class="k">while</span>(left &lt; right){
+            <span class="t">int</span> sum = nums[i] + nums[left] + nums[right];
+            <span class="k">if</span>(sum &lt; <span class="n">0</span>) left++;                                  <span class="c">// 3.</span>
+            <span class="k">else</span> <span class="k">if</span>(sum &gt; <span class="n">0</span>) right--;
+            <span class="k">else</span>{
+                ans.<span class="f">push_back</span>({nums[i], nums[left], nums[right]});
+                left++; right--;
+                <span class="k">while</span>(left &lt; right &amp;&amp; nums[left] == nums[left - <span class="n">1</span>]) left++;     <span class="c">// skip dups</span>
+                <span class="k">while</span>(left &lt; right &amp;&amp; nums[right] == nums[right + <span class="n">1</span>]) right--;
+            }
+        }
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> sorted [−4,−1,−1,0,1,2] · i=−4: no pair · i=−1: (−1,2) → [−1,−1,2], (0,1) → [−1,0,1] · next −1 skipped</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · W7</div>
+<div class="q" id="p-1">
+  <h2>1. Two Sum <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/two-sum/">leetcode.com/problems/two-sum</a></div>
+  <p>Indices of two numbers adding to target. [2,7,11,15], 9 → [0,1].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>For each number x, the partner you need is target − x. A hashmap of numbers seen so far → index answers "have I seen the partner?" in O(1).</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Walk the array.</li><li>need = target − nums[i].</li><li>If need is in the map → return {map[need], i}.</li><li>Else store nums[i] → i.</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">twoSum</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums, <span class="t">int</span> target) {
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt; seen;                          <span class="c">// value → index</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; (<span class="t">int</span>)nums.<span class="f">size</span>(); i++){            <span class="c">// 1.</span>
+        <span class="t">int</span> need = target - nums[i];                      <span class="c">// 2.</span>
+        <span class="k">if</span>(seen.<span class="f">count</span>(need)) <span class="k">return</span> {seen[need], i};      <span class="c">// 3.</span>
+        seen[nums[i]] = i;                                <span class="c">// 4.</span>
+    }
+    <span class="k">return</span> {};
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 2: need 7, not seen, store 2 · 7: need 2 → seen at 0 → [0,1]</p>
+  <p style="font-size:13px"><b>Note:</b> Sorted input → two pointers, O(1) space.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · W8</div>
+<div class="q" id="p-128">
+  <h2>128. Longest Consecutive Sequence <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/longest-consecutive-sequence/">leetcode.com/problems/longest-consecutive-sequence</a></div>
+  <p>Longest run of consecutive numbers, O(n). [100,4,200,1,3,2] → 4 (1,2,3,4).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Put everything in a set. Only start counting from a number that begins a run (x − 1 is not in the set); then walk x+1, x+2, … Each number is visited at most twice → O(n).</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put all numbers into an unordered_set.</li><li>For each x: if x − 1 is in the set, skip (not a start).</li><li>Else count up while x + len is in the set.</li><li>ans = max(ans, len).</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">int</span> <span class="f">longestConsecutive</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+    <span class="t">unordered_set</span>&lt;<span class="t">int</span>&gt; <span class="f">st</span>(nums.<span class="f">begin</span>(), nums.<span class="f">end</span>());     <span class="c">// 1.</span>
+    <span class="t">int</span> ans = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> x : st){
+        <span class="k">if</span>(st.<span class="f">count</span>(x - <span class="n">1</span>)) <span class="k">continue</span>;                    <span class="c">// 2. not the start of a run</span>
+        <span class="t">int</span> len = <span class="n">1</span>;
+        <span class="k">while</span>(st.<span class="f">count</span>(x + len)) len++;                  <span class="c">// 3.</span>
+        ans = <span class="f">max</span>(ans, len);                             <span class="c">// 4.</span>
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> set {100,4,200,1,3,2} · 1 is a start → 2,3,4 → len 4 · 100 → 1 · 200 → 1 · 2,3,4 skipped (have x−1)</p>
+  <p style="font-size:13px"><b>Note:</b> Sorting gives O(n log n) — mention it as the first idea.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · W9</div>
+<div class="q" id="p-3026">
+  <h2>3026. Maximum Good Subarray Sum <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/maximum-good-subarray-sum/">leetcode.com/problems/maximum-good-subarray-sum</a></div>
+  <p>A subarray is good if |first − last| == k. Max sum of a good subarray (0 if none). [1,2,3,4,5,6], k=1 → 11 ([5,6]).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Sum(i..j) = pre[j+1] − pre[i]. For the end j, the start must hold nums[j] − k or nums[j] + k; to maximise, use the smallest prefix sum seen before such a start. A map value → smallest prefix before it does it.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Keep prefix sum pre and a map best[v] = smallest pre just before an index holding v.</li><li>At j: for v in {nums[j] − k, nums[j] + k}: if best has v → ans = max(ans, pre + nums[j] − best[v]).</li><li>Store best[nums[j]] = min(best[nums[j]], pre) (pre before adding nums[j]).</li><li>Add nums[j] to pre; answer 0 if none found.</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(n)</h3>
+<pre><span class="t">long</span> <span class="t">long</span> <span class="f">maximumSubarraySum</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums, <span class="t">int</span> k) {
+    <span class="t">unordered_map</span>&lt;<span class="t">long</span> <span class="t">long</span>,<span class="t">long</span> <span class="t">long</span>&gt; best;     <span class="c">// value → smallest prefix before it</span>
+    <span class="t">long</span> <span class="t">long</span> pre = <span class="n">0</span>, ans = LLONG_MIN;
+    <span class="k">for</span>(<span class="t">int</span> j = <span class="n">0</span>; j &lt; (<span class="t">int</span>)nums.<span class="f">size</span>(); j++){
+        <span class="t">long</span> <span class="t">long</span> v1 = (<span class="t">long</span> <span class="t">long</span>)nums[j] - k, v2 = (<span class="t">long</span> <span class="t">long</span>)nums[j] + k;
+        <span class="k">if</span>(best.<span class="f">count</span>(v1)) ans = <span class="f">max</span>(ans, pre + nums[j] - best[v1]);     <span class="c">// 2.</span>
+        <span class="k">if</span>(best.<span class="f">count</span>(v2)) ans = <span class="f">max</span>(ans, pre + nums[j] - best[v2]);
+        <span class="k">if</span>(!best.<span class="f">count</span>(nums[j]) || pre &lt; best[nums[j]]) best[nums[j]] = pre;   <span class="c">// 3.</span>
+        pre += nums[j];                                                   <span class="c">// 4.</span>
+    }
+    <span class="k">return</span> ans == LLONG_MIN ? <span class="n">0</span> : ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> [1..6], k=1: at 6 (pre 15): v=5 has best 10 → 15 + 6 − 10 = 11</p>
+  <p style="font-size:13px"><b>Note:</b> Prefix-sum + hashmap family (560, 974, 525).</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Mon, 7 Dec 2026 · W10</div>
+<div class="q" id="p-523">
+  <h2>523. Continuous Subarray Sum <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/continuous-subarray-sum/">leetcode.com/problems/continuous-subarray-sum</a></div>
+  <p>Is there a subarray of length ≥ 2 whose sum is a multiple of k? [23,2,4,6,7], k=6 → true ([2,4]).</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Same remainder twice → the part in between is a multiple of k (974). Store the FIRST index of each remainder; a match counts only if it is at least 2 apart.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>mp[0] = −1 (empty prefix).</li><li>Add nums[i] to sum; rem = sum % k.</li><li>If rem was seen at j and i − j ≥ 2 → true.</li><li>If rem is new, store mp[rem] = i (first index only).</li></ol>
+  </div>
+  <h3>Code · Time O(n) · Space O(min(n, k))</h3>
+<pre><span class="t">bool</span> <span class="f">checkSubarraySum</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums, <span class="t">int</span> k) {
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt; mp;          <span class="c">// remainder → first index</span>
+    mp[<span class="n">0</span>] = -<span class="n">1</span>;                         <span class="c">// 1.</span>
+    <span class="t">int</span> sum = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; (<span class="t">int</span>)nums.<span class="f">size</span>(); i++){
+        sum += nums[i];
+        <span class="t">int</span> rem = sum % k;              <span class="c">// 2.</span>
+        <span class="k">if</span>(mp.<span class="f">count</span>(rem)){
+            <span class="k">if</span>(i - mp[rem] &gt;= <span class="n">2</span>) <span class="k">return</span> <span class="k">true</span>;   <span class="c">// 3.</span>
+        }
+        <span class="k">else</span> mp[rem] = i;               <span class="c">// 4. keep the first</span>
+    }
+    <span class="k">return</span> <span class="k">false</span>;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> 23 → rem 5 (idx 0) · 25 → rem 1 · 29 → rem 5, seen at 0, 2 − 0 = 2 → true</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+</body>
+</html>
