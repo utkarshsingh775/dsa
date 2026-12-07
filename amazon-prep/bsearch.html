@@ -123,8 +123,9 @@
   <div class="link"><a href="https://leetcode.com/problems/single-element-in-a-sorted-array/">leetcode.com/problems/single-element-in-a-sorted-array</a></div>
   <p>Every element appears twice except one; sorted; O(log n). [1,1,2,3,3,4,4,8,8] → 2.</p>
   <div class="idea">💡 <b>Intuition</b>
-    <p style="margin:6px 0 0"><b>Before the single, pairs start at even indices; after it, the pattern shifts to odd. Check the pattern at mid to know which side the single is on.</b></p>
-    <p style="margin:6px 0 0"><b>Action:</b> make mid even (odd → mid−−). arr[mid] == arr[mid+1] → intact → low = mid + 2. Else broken → high = mid. Loop while low &lt; high; answer arr[low].</p>
+    <p style="margin:6px 0 0"><b>Left of the single, every pair sits at (even, odd). Right of the single, everything shifts by one → (odd, even). So any mid tells you which side of the single you are on.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> check the two ends first (so mid−1 and mid+1 always exist), search low = 1 … high = n−2. mid differs from both neighbours → it's the single. (mid odd and == mid−1) or (mid even and == mid+1) → pattern intact → single on the right → low = mid+1. Else pattern broken → single on the left → high = mid−1.</p>
+    <p style="margin:6px 0 0;font-family:monospace;font-size:13px">index 0 1 2 3 4 5 6 7 8 · value 1 1 2 3 3 4 4 8 8 · pairs (0,1) | single at 2 | (3,4) (5,6) (7,8)</p>
   </div>
 <div class="v5" id="v5">
 <style>
