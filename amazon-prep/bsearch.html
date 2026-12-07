@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Daily · Binary Search</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1a1a;
+         max-width: 780px; margin: 28px auto; padding: 0 18px; font-size: 15px; line-height: 1.5; }
+  .day { font-size: 13px; color: #666; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; margin-bottom: 14px; }
+  h2 { font-size: 19px; margin: 0; }
+  .link { font-size: 13px; margin: 2px 0 10px; }
+  .link a { color: #2b5fd9; }
+  .q p { margin: 6px 0; }
+  .idea { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #444; margin: 18px 0 6px; }
+
+  /* code — light IDE theme */
+  pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin: 0;
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; color: #1f1f1f; overflow-x: auto; }
+  .k { color: #0033b3; font-weight: 600; }  /* keywords */
+  .t { color: #00808a; }                     /* types */
+  .f { color: #795e26; }                     /* functions */
+  .n { color: #1750eb; }                     /* numbers */
+  .c { color: #8c8c8c; font-style: italic; } /* comments */
+  .v { color: #871094; }                     /* params / main vars */
+
+  /* dry run */
+  svg text { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+  th { background: #f3f3f3; }
+  td.l { text-align: left; }
+  .lad { color: #2b5fd9; font-weight: 600; }
+  .brk { color: #c0561a; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 700; }
+  .skip { color: #999; }
+  .rev { font-size: 12px; color: #777; margin-top: 14px; }
+  .q + .day { margin-top: 70px; padding-top: 30px; border-top: 3px dashed #ccc; }
+  .win { fill: #2b5fd9; }
+  @media print { body { margin: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+                 .newq { break-before: page; page-break-before: always; }
+                 .newq:first-of-type { break-before: auto; page-break-before: auto; }
+                 .q + .day { border-top: none; margin-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body>
+
+<div class="day" style="font-size:15px;font-weight:700;color:#1a1a1a">Binary Search Notes</div>
+<p style="font-size:14px"><b>Template:</b> lo = 0, hi = n−1; while (lo &lt;= hi) { mid = lo + (hi−lo)/2; found → return; decide which half to throw away }. Two kinds: search on the <b>array</b> (33, 540, 162) and search on the <b>answer</b> (875, 1011, 410).</p>
+
+<div class="day newq">Mon, 7 Dec 2026 · B1</div>
+<div class="q">
+  <h2>33. Search in Rotated Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/search-in-rotated-sorted-array/">leetcode.com/problems/search-in-rotated-sorted-array</a></div>
+  <p>Sorted array rotated at some pivot; find target's index or −1 in O(log n). [4,5,6,7,0,1,2], 0 → 4.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Cut at mid — one half is always sorted. If the key lies inside the sorted half, go there; otherwise go to the other half.</b></p>
+    <p style="margin:6px 0 0"><b>Action:</b> arr[s] &lt;= arr[mid] → left sorted: key in [arr[s], arr[mid]) → e = mid−1, else s = mid+1. Else right sorted: key in (arr[mid], arr[e]] → s = mid+1, else e = mid−1.</p>
+  </div>
+  <h3>My code · Time O(log n) · Space O(1)</h3>
+<pre><span class="t">int</span> <span class="f">search</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; arr, <span class="t">int</span> key) {
+    <span class="t">int</span> s=<span class="n">0</span>, e=arr.<span class="f">size</span>()-<span class="n">1</span>;
+    <span class="k">while</span> (s &lt;= e) {
+        <span class="t">int</span> mid = s + (e - s) / <span class="n">2</span>;
+        <span class="k">if</span> (arr[mid] == key) <span class="k">return</span> mid;
+        <span class="k">if</span> (arr[s] &lt;= arr[mid]) {                        <span class="c">// left part sorted</span>
+            <span class="k">if</span> (arr[s] &lt;= key &amp;&amp; key &lt; arr[mid]) e = mid - <span class="n">1</span>;   <span class="c">// key in left part</span>
+            <span class="k">else</span> s = mid + <span class="n">1</span>;                             <span class="c">// key in right part</span>
+        }
+        <span class="k">else</span> {                                          <span class="c">// right part sorted</span>
+            <span class="k">if</span> (arr[mid] &lt; key &amp;&amp; key &lt;= arr[e]) s = mid + <span class="n">1</span>;   <span class="c">// key in right part</span>
+            <span class="k">else</span> e = mid - <span class="n">1</span>;                             <span class="c">// move left</span>
+        }
+    }
+    <span class="k">return</span> -<span class="n">1</span>;
+}</pre>
+  <p style="font-size:13px;font-family:monospace">s0 e6 mid3 (7): left sorted, 0 ∉ [4,7) → s 4 · s4 e6 mid5 (1): left sorted, 0 ∈ [0,1) → e 4 · mid4 (0) → 4</p>
+  <p style="font-size:13px"><b>Follow-ups:</b> 81 with duplicates (arr[s] == arr[mid] == arr[e] → s++, e−−) · 153 Find Min in Rotated Array.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+</body>
+</html>
