@@ -67,7 +67,68 @@
 
 map: 1 → node[1], 2 → node[2], 3 → node[3]
 get(2): unlink node[2], insert after head → head ⇄ [2] ⇄ [3] ⇄ [1] ⇄ tail</pre>
-  <h3>Code · get / put O(1) · Space O(capacity)</h3>
+  <h3>Visualization</h3>
+<div class="vz" id="vz146">
+<style>
+.vz{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vz .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vz button,.vz input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+.vz .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0;min-height:40px}
+.vz .lab{font-size:13px;color:#666;width:92px;flex:none}
+.vz .bx{min-width:36px;height:34px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #888780;border-radius:7px;background:#F1EFE8;font:14px monospace;color:#2C2C2A;transition:all .3s}
+.vz .cur{background:#B5D4F4;border-color:#185FA5;color:#042C53}
+.vz .new{background:#C0DD97;border-color:#3B6D11;color:#173404}
+.vz .bad{background:#F7C1C1;border-color:#A32D2D;color:#501313}
+.vz .pur{background:#EEEDFE;border-color:#534AB7;color:#26215C}
+.vz .org{background:#FAC775;border-color:#854F0B;color:#412402}
+.vz .dim{opacity:.3}
+.vz .arw{color:#999;font-size:14px}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · LRU cache (capacity 2)</b>
+<span style="margin-left:auto"></span><input class="iCap" value="2" style="width:36px"><input class="iOps" value="put 1 1, put 2 2, get 1, put 3 3, get 2, put 4 4, get 1, get 3, get 4" style="width:300px">
+<button class="vRun">▶ Run</button><button class="vPause">⏸ Pause</button>
+<input class="vSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<div class="stage"></div>
+<div class="msg"></div>
+<div style="font-size:12px;color:#888">Green = just used (moved to front) · red = evicted (least recent) · purple = in cache</div>
+<span class="vErr" style="font-size:13px;color:#a32d2d"></span>
+<script>
+(function(){
+var R=document.getElementById('vz146');function q(c){return R.querySelector(c);}
+var acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.vSp').value];}
+function B(t,c){return '<span class="bx '+(c||'')+'">'+t+'</span>';}
+function row(lab,html){return '<div class="row"><span class="lab">'+lab+'</span>'+html+'</div>';}
+function nums(s){return s.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);}
+function plan(){var cap=+q('.iCap').value,ops=q('.iOps').value.split(',').map(function(t){return t.trim().split(/\s+/);}).filter(function(o){return o[0];});
+if(!(cap>=1&&cap<=5))return 'capacity 1–5';var A=[],list=[],mp={};
+function S(m,o){o=o||{};A.push({list:list.slice(),keys:Object.keys(mp).map(Number),m:m,hot:o.hot,ev:o.ev,miss:o.miss,op:o.op});}
+S('Empty cache, capacity '+cap+'. head ⇄ tail are dummy nodes.',{});
+for(var i=0;i<ops.length;i++){var o=ops[i],op=o.join(' ');
+if(o[0]==='get'){var k=+o[1];if(mp[k]===undefined){S('get('+k+'): not in map → −1.',{miss:k,op:op});continue;}
+var idx=list.findIndex(function(x){return x[0]===k;});var nd=list.splice(idx,1)[0];list.unshift(nd);S('get('+k+'): in map → move node to the front (most recent) → return '+nd[1]+'.',{hot:k,op:op});}
+else if(o[0]==='put'){var k2=+o[1],v=+o[2];
+if(mp[k2]!==undefined){var j=list.findIndex(function(x){return x[0]===k2;});list.splice(j,1);list.unshift([k2,v]);mp[k2]=v;S('put('+k2+','+v+'): key exists → update value, move to front.',{hot:k2,op:op});continue;}
+if(list.length===cap){var lru=list[list.length-1];S('put('+k2+','+v+'): cache full → evict the node before tail: key '+lru[0]+' (least recently used).',{ev:lru[0],op:op});list.pop();delete mp[lru[0]];}
+list.unshift([k2,v]);mp[k2]=v;S('put('+k2+','+v+'): add a new node after head and store map['+k2+'] → node.',{hot:k2,op:op});}
+else return 'ops: put k v, get k';}
+return A;}
+function draw(a){var h=B('head','dim')+' <span class="arw">⇄</span> ';
+a.list.forEach(function(nd){var c=nd[0]===a.hot?'new':nd[0]===a.ev?'bad':'pur';h+=B(nd[0]+':'+nd[1],c)+' <span class="arw">⇄</span> ';});
+h+=B('tail','dim');var m=a.keys.map(function(k){return B(k+' → node',k===a.hot?'new':k===a.ev?'bad':'');}).join(' ');
+return '<div style="font-size:14px;margin-bottom:4px">operation: <b>'+(a.op||'–')+'</b>'+(a.miss!==undefined?' → <b style="color:#A32D2D">−1</b>':'')+'</div>'+row('list',h)+row('',' <span style="font-size:12px;color:#888">← most recent &nbsp; … &nbsp; least recent →</span>')+row('map',m||'<span style="color:#aaa;font-size:13px">empty</span>');}
+
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];q('.stage').innerHTML=draw(a);q('.msg').textContent=a.m;timer=setTimeout(step,delay());}
+function start(){q('.vErr').textContent='';var r=plan();if(typeof r==='string'){q('.vErr').textContent=r;return;}clearTimeout(timer);acts=r;ai=0;q('.vPause').textContent='⏸ Pause';step();}
+q('.vRun').onclick=start;
+q('.vPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.vPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.vPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+<h3>Code · get / put O(1) · Space O(capacity)</h3>
 <pre><span class="k">class</span> LRUCache {
     <span class="k">struct</span> <span class="t">Node</span> {
         <span class="t">int</span> key, val;

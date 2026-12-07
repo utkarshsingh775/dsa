@@ -157,7 +157,62 @@ peek:        in [ ]        out [3 2 1&gt;   → top is 1 (oldest)</pre>
 <pre style="background:#fffdf5;border-color:#eadfb8">temps: 73 74 75 71 69 72 76
 i=5 (72): stack [75,71,69] → 69 &lt; 72 pop (ans 1), 71 &lt; 72 pop (ans 2), 75 stays
 i=6 (76): pops 72 (1), 75 (4)</pre>
-  <h3>Code · Time O(n) · Space O(n)</h3>
+  <h3>Visualization</h3>
+<div class="vz" id="vz739">
+<style>
+.vz{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vz .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vz button,.vz input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+.vz .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0;min-height:40px}
+.vz .lab{font-size:13px;color:#666;width:92px;flex:none}
+.vz .bx{min-width:36px;height:34px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #888780;border-radius:7px;background:#F1EFE8;font:14px monospace;color:#2C2C2A;transition:all .3s}
+.vz .cur{background:#B5D4F4;border-color:#185FA5;color:#042C53}
+.vz .new{background:#C0DD97;border-color:#3B6D11;color:#173404}
+.vz .bad{background:#F7C1C1;border-color:#A32D2D;color:#501313}
+.vz .pur{background:#EEEDFE;border-color:#534AB7;color:#26215C}
+.vz .org{background:#FAC775;border-color:#854F0B;color:#412402}
+.vz .dim{opacity:.3}
+.vz .arw{color:#999;font-size:14px}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · Daily temperatures</b>
+<span style="margin-left:auto"></span><input class="iT" value="73,74,75,71,69,72,76,73" style="width:200px">
+<button class="vRun">▶ Run</button><button class="vPause">⏸ Pause</button>
+<input class="vSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<div class="stage"></div>
+<div class="msg"></div>
+<div style="font-size:12px;color:#888">Blue = today · purple = waiting in the stack · red = popped (got its answer)</div>
+<span class="vErr" style="font-size:13px;color:#a32d2d"></span>
+<script>
+(function(){
+var R=document.getElementById('vz739');function q(c){return R.querySelector(c);}
+var acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.vSp').value];}
+function B(t,c){return '<span class="bx '+(c||'')+'">'+t+'</span>';}
+function row(lab,html){return '<div class="row"><span class="lab">'+lab+'</span>'+html+'</div>';}
+function nums(s){return s.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);}
+function plan(){var T=nums(q('.iT').value);if(T.length<2||T.length>10)return 'enter 2–10 temperatures';var A=[],st=[],ans=T.map(function(){return 0;});
+function S(m,o){o=o||{};A.push({T:T,st:st.slice(),ans:ans.slice(),i:o.i,pop:o.pop,m:m});}
+S('Stack holds days still waiting for a warmer day.',{});
+for(var i=0;i<T.length;i++){S('Day '+i+' ('+T[i]+'°).',{i:i});
+while(st.length&&T[i]>T[st[st.length-1]]){var j=st[st.length-1];ans[j]=i-j;S(T[i]+' > '+T[j]+' → day '+j+' gets its answer: '+i+' − '+j+' = '+(i-j)+'. Pop it.',{i:i,pop:j});st.pop();}
+st.push(i);S('Push day '+i+' onto the stack.',{i:i});}
+S('Days left on the stack never see a warmer day → 0. Answer ['+ans+'].',{});return A;}
+function draw(a){var mx=Math.max.apply(null,a.T),h='<div style="display:flex;gap:6px;align-items:flex-end;height:150px">';
+a.T.forEach(function(t,i){var c=i===a.i?'cur':i===a.pop?'bad':a.st.indexOf(i)>=0?'pur':'';h+='<div style="display:flex;flex-direction:column;align-items:center;width:42px"><div class="bx '+c+'" style="width:36px;height:'+Math.max(t/mx*120,10)+'px;align-items:flex-start;padding-top:2px;font-size:11px">'+t+'</div><span style="font-size:10px;color:#999">'+i+'</span></div>';});
+h+='</div>';h+=row('stack',a.st.map(function(j){return B(j+':'+a.T[j],j===a.pop?'bad':'pur');}).join(' ')||'<span style="color:#aaa">empty</span>');
+h+=row('answer',a.ans.map(function(v,i){return B(v,i===a.pop?'new':'');}).join(' '));return h;}
+
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];q('.stage').innerHTML=draw(a);q('.msg').textContent=a.m;timer=setTimeout(step,delay());}
+function start(){q('.vErr').textContent='';var r=plan();if(typeof r==='string'){q('.vErr').textContent=r;return;}clearTimeout(timer);acts=r;ai=0;q('.vPause').textContent='⏸ Pause';step();}
+q('.vRun').onclick=start;
+q('.vPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.vPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.vPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+<h3>Code · Time O(n) · Space O(n)</h3>
 <pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dailyTemperatures</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; t) {
     <span class="t">int</span> n = t.<span class="f">size</span>();
     <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">ans</span>(n, <span class="n">0</span>);                          <span class="c">// 4. default 0</span>

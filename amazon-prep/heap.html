@@ -61,7 +61,62 @@
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Push the head of every non-empty list into a min-heap (ordered by value).</li><li>Pop the smallest node and attach it to the answer (dummy + tail).</li><li>If that node has a next, push its next into the heap.</li><li>Repeat until the heap is empty; return dummy.next.</li></ol>
   </div>
-  <h3>Code · Time O(N log k) (N = total nodes) · Space O(k)</h3>
+  <h3>Visualization</h3>
+<div class="vz" id="vz23">
+<style>
+.vz{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vz .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vz button,.vz input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+.vz .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0;min-height:40px}
+.vz .lab{font-size:13px;color:#666;width:92px;flex:none}
+.vz .bx{min-width:36px;height:34px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #888780;border-radius:7px;background:#F1EFE8;font:14px monospace;color:#2C2C2A;transition:all .3s}
+.vz .cur{background:#B5D4F4;border-color:#185FA5;color:#042C53}
+.vz .new{background:#C0DD97;border-color:#3B6D11;color:#173404}
+.vz .bad{background:#F7C1C1;border-color:#A32D2D;color:#501313}
+.vz .pur{background:#EEEDFE;border-color:#534AB7;color:#26215C}
+.vz .org{background:#FAC775;border-color:#854F0B;color:#412402}
+.vz .dim{opacity:.3}
+.vz .arw{color:#999;font-size:14px}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · Merge k sorted lists</b>
+<span style="margin-left:auto"></span><input class="iL" value="1,4,5 | 1,3,4 | 2,6" style="width:180px">
+<button class="vRun">▶ Run</button><button class="vPause">⏸ Pause</button>
+<input class="vSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<div class="stage"></div>
+<div class="msg"></div>
+<div style="font-size:12px;color:#888">Orange = heap top (smallest) · green = just pushed · blue = current head of each list · faded = already used</div>
+<span class="vErr" style="font-size:13px;color:#a32d2d"></span>
+<script>
+(function(){
+var R=document.getElementById('vz23');function q(c){return R.querySelector(c);}
+var acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.vSp').value];}
+function B(t,c){return '<span class="bx '+(c||'')+'">'+t+'</span>';}
+function row(lab,html){return '<div class="row"><span class="lab">'+lab+'</span>'+html+'</div>';}
+function nums(s){return s.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);}
+function plan(){var L=q('.iL').value.split('|').map(nums).filter(function(x){return x.length;});
+if(L.length<2||L.length>4)return '2–4 lists separated by |';var A=[],ptr=L.map(function(){return 0;}),heap=[],res=[];
+function S(m,o){o=o||{};A.push({ptr:ptr.slice(),heap:heap.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}),res:res.slice(),m:m,take:o.take,push:o.push});}
+L.forEach(function(l,i){heap.push([l[0],i]);});S('Push the head of every list into the min-heap.',{});
+while(heap.length){heap.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});var t=heap.shift();res.push(t[0]);ptr[t[1]]++;
+S('Pop the smallest: '+t[0]+' (list '+t[1]+') → attach it to the answer.',{take:t[1]});
+if(ptr[t[1]]<L[t[1]].length){heap.push([L[t[1]][ptr[t[1]]],t[1]]);S('List '+t[1]+' has a next node ('+L[t[1]][ptr[t[1]]]+') → push it into the heap.',{push:t[1]});}}
+S('Heap empty → done: '+res.join(' → ')+'.',{});A.L=L;A.forEach(function(x){x.L=L;});return A;}
+function draw(a){var h='';a.L.forEach(function(l,i){h+=row('list '+i,l.map(function(v,j){var c=j<a.ptr[i]?'dim':j===a.ptr[i]?'cur':'';return B(v,c);}).join(' <span class="arw">→</span> '));});
+h+=row('min-heap',a.heap.map(function(x,k){return B(x[0]+'<sub style="font-size:9px;margin-left:2px">L'+x[1]+'</sub>',k===0?'org':(x[1]===a.push?'new':''));}).join(' ')||'<span style="color:#aaa;font-size:13px">empty</span>');
+h+=row('answer',a.res.map(function(v,k){return B(v,k===a.res.length-1&&a.take!==undefined?'new':'pur');}).join(' <span class="arw">→</span> '));return h;}
+
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];q('.stage').innerHTML=draw(a);q('.msg').textContent=a.m;timer=setTimeout(step,delay());}
+function start(){q('.vErr').textContent='';var r=plan();if(typeof r==='string'){q('.vErr').textContent=r;return;}clearTimeout(timer);acts=r;ai=0;q('.vPause').textContent='⏸ Pause';step();}
+q('.vRun').onclick=start;
+q('.vPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.vPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.vPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+<h3>Code · Time O(N log k) (N = total nodes) · Space O(k)</h3>
 <pre><span class="t">ListNode</span>* <span class="f">mergeKLists</span>(<span class="t">vector</span>&lt;<span class="t">ListNode</span>*&gt;&amp; lists) {
     <span class="c">// min-heap of (value, node)</span>
     <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">ListNode</span>*&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">ListNode</span>*&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">ListNode</span>*&gt;&gt;&gt; pq;
@@ -206,7 +261,62 @@
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>addNum: push into left (max-heap).</li><li>Move left's top to right, so every left value ≤ every right value.</li><li>If right got bigger than left, move right's top back to left.</li><li>findMedian: sizes equal → average of the two tops; else left's top.</li></ol>
   </div>
-  <h3>Code · addNum O(log n) · findMedian O(1)</h3>
+  <h3>Visualization</h3>
+<div class="vz" id="vz295">
+<style>
+.vz{margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:14px 16px;background:#fff}
+.vz .msg{font-size:15px;line-height:1.55;min-height:48px;margin:10px 0;padding:10px 12px;border-radius:8px;background:#f3f2ee}
+.vz button,.vz input{font-size:14px;padding:4px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+.vz .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0;min-height:40px}
+.vz .lab{font-size:13px;color:#666;width:92px;flex:none}
+.vz .bx{min-width:36px;height:34px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #888780;border-radius:7px;background:#F1EFE8;font:14px monospace;color:#2C2C2A;transition:all .3s}
+.vz .cur{background:#B5D4F4;border-color:#185FA5;color:#042C53}
+.vz .new{background:#C0DD97;border-color:#3B6D11;color:#173404}
+.vz .bad{background:#F7C1C1;border-color:#A32D2D;color:#501313}
+.vz .pur{background:#EEEDFE;border-color:#534AB7;color:#26215C}
+.vz .org{background:#FAC775;border-color:#854F0B;color:#412402}
+.vz .dim{opacity:.3}
+.vz .arw{color:#999;font-size:14px}
+</style>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+<b style="font-size:14px">Visualization · Median with two heaps</b>
+<span style="margin-left:auto"></span><input class="iX" value="5,15,1,3,8,7" style="width:150px">
+<button class="vRun">▶ Run</button><button class="vPause">⏸ Pause</button>
+<input class="vSp" type="range" min="1" max="5" value="2" style="width:70px;padding:0" title="speed">
+</div>
+<div class="stage"></div>
+<div class="msg"></div>
+<div style="font-size:12px;color:#888">Orange = heap tops (where the median lives) · green = the number that just moved</div>
+<span class="vErr" style="font-size:13px;color:#a32d2d"></span>
+<script>
+(function(){
+var R=document.getElementById('vz295');function q(c){return R.querySelector(c);}
+var acts=[],ai=0,timer=null;
+function delay(){return [0,3200,2200,1400,850,400][+q('.vSp').value];}
+function B(t,c){return '<span class="bx '+(c||'')+'">'+t+'</span>';}
+function row(lab,html){return '<div class="row"><span class="lab">'+lab+'</span>'+html+'</div>';}
+function nums(s){return s.split(',').map(function(t){return t.trim();}).filter(function(t){return t!=='';}).map(Number);}
+function plan(){var xs=nums(q('.iX').value);if(!xs.length||xs.length>9)return 'enter 1–9 numbers';var A=[],L=[],Rr=[];
+function S(m,o){o=o||{};A.push({L:L.slice().sort(function(a,b){return b-a;}),R:Rr.slice().sort(function(a,b){return a-b;}),m:m,med:o.med,hl:o.hl});}
+S('left = max-heap (smaller half), right = min-heap (bigger half).',{});
+xs.forEach(function(x){L.push(x);S('addNum('+x+'): push '+x+' into left.',{hl:x});
+L.sort(function(a,b){return b-a;});var t=L.shift();Rr.push(t);S('Move left\'s top ('+t+') to right, so everything in left ≤ everything in right.',{hl:t});
+if(Rr.length>L.length){Rr.sort(function(a,b){return a-b;});var u=Rr.shift();L.push(u);S('right has more → move right\'s top ('+u+') back to left.',{hl:u});}
+L.sort(function(a,b){return b-a;});Rr.sort(function(a,b){return a-b;});var med=L.length===Rr.length?(L[0]+Rr[0])/2:L[0];
+S('findMedian: '+(L.length===Rr.length?'sizes equal → ('+L[0]+' + '+Rr[0]+') / 2 = '+med:'left has one extra → its top = '+med)+'.',{med:med});});return A;}
+function draw(a){return row('left (max)',a.L.map(function(v,i){return B(v,i===0?'org':v===a.hl?'new':'pur');}).join(' ')||'<span style="color:#aaa">empty</span>')+
+row('right (min)',a.R.map(function(v,i){return B(v,i===0?'org':v===a.hl?'new':'');}).join(' ')||'<span style="color:#aaa">empty</span>')+
+row('median',a.med!==undefined?B(a.med,'new'):'–');}
+
+function step(){if(ai>=acts.length){clearTimeout(timer);timer=null;return;}var a=acts[ai++];q('.stage').innerHTML=draw(a);q('.msg').textContent=a.m;timer=setTimeout(step,delay());}
+function start(){q('.vErr').textContent='';var r=plan();if(typeof r==='string'){q('.vErr').textContent=r;return;}clearTimeout(timer);acts=r;ai=0;q('.vPause').textContent='⏸ Pause';step();}
+q('.vRun').onclick=start;
+q('.vPause').onclick=function(){if(timer){clearTimeout(timer);timer=null;q('.vPause').textContent='▶ Resume';}else if(ai>0&&ai<acts.length){q('.vPause').textContent='⏸ Pause';step();}};
+start();
+})();
+</script>
+</div>
+<h3>Code · addNum O(log n) · findMedian O(1)</h3>
 <pre><span class="k">class</span> MedianFinder {
     <span class="t">priority_queue</span>&lt;<span class="t">int</span>&gt; left;                                   <span class="c">// smaller half (max-heap)</span>
     <span class="t">priority_queue</span>&lt;<span class="t">int</span>, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;, <span class="t">greater</span>&lt;<span class="t">int</span>&gt;&gt; right;       <span class="c">// bigger half (min-heap)</span>
