@@ -2017,21 +2017,34 @@ draw();
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>eff[0][0] = 0; min-heap of (effort, r, c).</li><li>Pop the smallest effort; if it is the target → return it.</li><li>For each neighbour: e = max(effort, |h diff|); if e &lt; eff[neighbour] → update and push.</li><li>Continue until the target pops.</li></ol>
   </div>
   <h3>Code · Time O(m·n·log(m·n)) · Space O(m·n)</h3>
-<pre><span class="t">int</span> <span class="f">minimumEffortPath</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; h) {
-    <span class="t">int</span> m = h.<span class="f">size</span>(), n = h[<span class="n">0</span>].<span class="f">size</span>();
-    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">eff</span>(m, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n, INT_MAX));
-    <span class="t">priority_queue</span>&lt;array&lt;<span class="t">int</span>,<span class="n">3</span>&gt;, <span class="t">vector</span>&lt;array&lt;<span class="t">int</span>,<span class="n">3</span>&gt;&gt;, <span class="t">greater</span>&lt;array&lt;<span class="t">int</span>,<span class="n">3</span>&gt;&gt;&gt; pq;
-    eff[<span class="n">0</span>][<span class="n">0</span>] = <span class="n">0</span>; pq.<span class="f">push</span>({<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>});                                       <span class="c">// 1.</span>
-    <span class="t">int</span> dr[<span class="n">4</span>] = {<span class="n">1</span>,-<span class="n">1</span>,<span class="n">0</span>,<span class="n">0</span>}, dc[<span class="n">4</span>] = {<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,-<span class="n">1</span>};
+<pre><span class="c">// heights = [[1,2,2],</span>
+<span class="c">//            [3,8,2],</span>
+<span class="c">//            [5,3,5]]          -&gt; answer 2   (path 1 -&gt; 3 -&gt; 5 -&gt; 3 -&gt; 5, every step diff = 2)</span>
+<span class="c">// "adj" = the 4 neighbours of a cell; weight of a step = |height difference|</span>
+<span class="t">int</span> <span class="f">minimumEffortPath</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; heights) {
+    <span class="t">int</span> n = heights.<span class="f">size</span>(), m = heights[<span class="n">0</span>].<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dist</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(m, e9));         <span class="c">// dist[r][c] = least effort to reach (r,c)</span>
+    <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>, <span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>, <span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt;,
+                   <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>, <span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt;&gt; pq;     <span class="c">// {effort, {row, col}}</span>
+    dist[<span class="n">0</span>][<span class="n">0</span>] = <span class="n">0</span>;
+    pq.<span class="f">push</span>({<span class="n">0</span>, {<span class="n">0</span>, <span class="n">0</span>}});
+    <span class="t">int</span> dr[] = {-<span class="n">1</span>, <span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>};
+    <span class="t">int</span> dc[] = {<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>, -<span class="n">1</span>};
     <span class="k">while</span>(!pq.<span class="f">empty</span>()){
-        <span class="k">auto</span> [e, r, c] = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
-        <span class="k">if</span>(r == m - <span class="n">1</span> &amp;&amp; c == n - <span class="n">1</span>) <span class="k">return</span> e;                               <span class="c">// 2.</span>
-        <span class="k">if</span>(e &gt; eff[r][c]) <span class="k">continue</span>;
-        <span class="k">for</span>(<span class="t">int</span> d = <span class="n">0</span>; d &lt; <span class="n">4</span>; d++){
-            <span class="t">int</span> nr = r + dr[d], nc = c + dc[d];
-            <span class="k">if</span>(nr &lt; <span class="n">0</span> || nc &lt; <span class="n">0</span> || nr &gt;= m || nc &gt;= n) <span class="k">continue</span>;
-            <span class="t">int</span> ne = <span class="f">max</span>(e, <span class="f">abs</span>(h[nr][nc] - h[r][c]));                       <span class="c">// 3. biggest step so far</span>
-            <span class="k">if</span>(ne &lt; eff[nr][nc]){ eff[nr][nc] = ne; pq.<span class="f">push</span>({ne, nr, nc}); }
+        <span class="t">int</span> dis = pq.<span class="f">top</span>().first;
+        <span class="t">int</span> row = pq.<span class="f">top</span>().second.first;
+        <span class="t">int</span> col = pq.<span class="f">top</span>().second.second;
+        pq.<span class="f">pop</span>();
+        <span class="k">if</span>(row == n - <span class="n">1</span> &amp;&amp; col == m - <span class="n">1</span>) <span class="k">return</span> dis;           <span class="c">// first time we pop the target = answer</span>
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++){
+            <span class="t">int</span> nr = row + dr[i], nc = col + dc[i];
+            <span class="k">if</span>(nr &gt;= <span class="n">0</span> &amp;&amp; nr &lt; n &amp;&amp; nc &gt;= <span class="n">0</span> &amp;&amp; nc &lt; m){
+                <span class="t">int</span> newEffort = <span class="f">max</span>(dis, <span class="f">abs</span>(heights[nr][nc] - heights[row][col]));   <span class="c">// MAX, not +</span>
+                <span class="k">if</span>(newEffort &lt; dist[nr][nc]){
+                    dist[nr][nc] = newEffort;
+                    pq.<span class="f">push</span>({newEffort, {nr, nc}});
+                }
+            }
         }
     }
     <span class="k">return</span> <span class="n">0</span>;
