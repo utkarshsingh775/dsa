@@ -1679,25 +1679,30 @@ DisjointSet <span class="f">ds</span>(n);
             ↘ lot → log ↗
 level: 1     2     3     4     5</pre>
   <h3>Code · Time O(N · L · 26) · Space O(N · L)</h3>
-<pre><span class="t">int</span> <span class="f">ladderLength</span>(<span class="t">string</span> beginWord, <span class="t">string</span> endWord, <span class="t">vector</span>&lt;<span class="t">string</span>&gt;&amp; wordList) {
-    <span class="t">unordered_set</span>&lt;<span class="t">string</span>&gt; <span class="f">st</span>(wordList.<span class="f">begin</span>(), wordList.<span class="f">end</span>());   <span class="c">// 1.</span>
-    <span class="k">if</span>(!st.<span class="f">count</span>(endWord)) <span class="k">return</span> <span class="n">0</span>;
-    <span class="t">queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">string</span>,<span class="t">int</span>&gt;&gt; q;
-    q.<span class="f">push</span>({beginWord, <span class="n">1</span>});                                       <span class="c">// 2.</span>
-    st.<span class="f">erase</span>(beginWord);
+<pre><span class="c">// beginWord = "hit", endWord = "cog", wordList = ["hot","dot","dog","lot","log","cog"]   -&gt; 5</span>
+<span class="c">// hit -&gt; hot -&gt; dot -&gt; dog -&gt; cog   (5 words)</span>
+<span class="c">// "neighbours" of a word = change ONE letter to a..z and the new word is in the set</span>
+<span class="t">int</span> <span class="f">ladderLength</span>(<span class="t">string</span> beginWord, <span class="t">string</span> endWord, <span class="t">vector</span>&lt;<span class="t">string</span>&gt;&amp; wordList) {
+    <span class="t">unordered_set</span>&lt;<span class="t">string</span>&gt; <span class="f">st</span>(wordList.<span class="f">begin</span>(), wordList.<span class="f">end</span>());
+    <span class="k">if</span>(st.<span class="f">find</span>(endWord) == st.<span class="f">end</span>()) <span class="k">return</span> <span class="n">0</span>;           <span class="c">// end not reachable at all</span>
+    <span class="t">queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">string</span>,<span class="t">int</span>&gt;&gt; q;                           <span class="c">// {word, steps}</span>
+    q.<span class="f">push</span>({beginWord, <span class="n">1</span>});
+    st.<span class="f">erase</span>(beginWord);                                 <span class="c">// erase = mark visited</span>
     <span class="k">while</span>(!q.<span class="f">empty</span>()){
-        <span class="k">auto</span> [word, level] = q.<span class="f">front</span>(); q.<span class="f">pop</span>();
-        <span class="k">if</span>(word == endWord) <span class="k">return</span> level;                         <span class="c">// 4.</span>
-        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; (<span class="t">int</span>)word.<span class="f">size</span>(); i++){                <span class="c">// 3. all one-letter changes</span>
-            <span class="t">char</span> orig = word[i];
-            <span class="k">for</span>(<span class="t">char</span> c = <span class="n">'a'</span>; c &lt;= <span class="n">'z'</span>; c++){
-                word[i] = c;
-                <span class="k">if</span>(st.<span class="f">count</span>(word)){
-                    st.<span class="f">erase</span>(word);                               <span class="c">// visited</span>
-                    q.<span class="f">push</span>({word, level + <span class="n">1</span>});
+        <span class="t">string</span> word = q.<span class="f">front</span>().first;
+        <span class="t">int</span> steps   = q.<span class="f">front</span>().second;
+        q.<span class="f">pop</span>();
+        <span class="k">if</span>(word == endWord) <span class="k">return</span> steps;                <span class="c">// BFS -&gt; first time = shortest</span>
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; word.<span class="f">size</span>(); i++){
+            <span class="t">char</span> original = word[i];
+            <span class="k">for</span>(<span class="t">char</span> ch = <span class="n">'a'</span>; ch &lt;= <span class="n">'z'</span>; ch++){
+                word[i] = ch;
+                <span class="k">if</span>(st.<span class="f">find</span>(word) != st.<span class="f">end</span>()){           <span class="c">// valid next word</span>
+                    st.<span class="f">erase</span>(word);                      <span class="c">// visited</span>
+                    q.<span class="f">push</span>({word, steps + <span class="n">1</span>});
                 }
             }
-            word[i] = orig;
+            word[i] = original;                          <span class="c">// put the letter back</span>
         }
     }
     <span class="k">return</span> <span class="n">0</span>;
