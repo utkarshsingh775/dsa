@@ -1657,5 +1657,134 @@ row4: 0 1 1 0 1 0 0 1</pre>
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+
+<div class="day newq">Tue, 8 Dec 2026 · DP24</div>
+<div class="q" id="p-1277">
+  <h2>1277. Count Square Submatrices with All Ones <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/count-square-submatrices-with-all-ones/">leetcode.com/problems/count-square-submatrices-with-all-ones</a></div>
+  <p>Count all squares made only of 1s. [[0,1,1,1],[1,1,1,1],[0,1,1,1]] → 15.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Same dp as 221: dp[i][j] = side of the biggest square ending at (i, j) = 1 + min(top, left, diag). A biggest side of 3 also means squares of side 2 and 1 end there, so dp[i][j] is also the COUNT of squares ending there. Answer = sum of the table.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dp = copy of the matrix (first row/col stay as they are).</li><li>For a 1 at (i, j) with i, j ≥ 1: dp = 1 + min(dp[i−1][j], dp[i][j−1], dp[i−1][j−1]).</li><li>Add every dp[i][j] to the answer.</li><li>Return the sum.</li></ol>
+  </div>
+  <h3>Code · Time O(n·m) · Space O(n·m) (can reuse the matrix)</h3>
+<pre><span class="t">int</span> <span class="f">countSquares</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; m) {
+    <span class="t">int</span> n = m.<span class="f">size</span>(), k = m[<span class="n">0</span>].<span class="f">size</span>(), ans = <span class="n">0</span>;
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; dp = m;                                  <span class="c">// 1.</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++){
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">0</span>; j &lt; k; j++){
+            <span class="k">if</span>(m[i][j] == <span class="n">1</span> &amp;&amp; i &gt; <span class="n">0</span> &amp;&amp; j &gt; <span class="n">0</span>)                   <span class="c">// 2.</span>
+                dp[i][j] = <span class="n">1</span> + <span class="f">min</span>({dp[i-<span class="n">1</span>][j], dp[i][j-<span class="n">1</span>], dp[i-<span class="n">1</span>][j-<span class="n">1</span>]});
+            ans += dp[i][j];                                     <span class="c">// 3.</span>
+        }
+    }
+    <span class="k">return</span> ans;                                                  <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> row0: 0 1 1 1 · row1: 1 1 2 2 · row2: 0 1 2 3 → sum = 3 + 6 + 6 = 15</p>
+  <p style="font-size:13px"><b>Note:</b> 221 returns max(dp)²; 1277 returns sum(dp). Same table.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Tue, 8 Dec 2026 · DP25</div>
+<div class="q" id="p-85">
+  <h2>85. Maximal Rectangle <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/maximal-rectangle/">leetcode.com/problems/maximal-rectangle</a></div>
+  <p>Largest rectangle of 1s in a binary matrix. Classic example → 6.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Treat each row as the floor of a histogram: heights[j] = how many 1s stack up above (and including) this row in column j, reset to 0 on a 0. Then each row is exactly 84 Largest Rectangle in Histogram. Answer = best over all rows.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>heights[j] = 0 for every column.</li><li>For each row: heights[j] = (cell is 1) ? heights[j] + 1 : 0.</li><li>Run 84 (monotonic stack) on heights.</li><li>Keep the max.</li></ol>
+  </div>
+  <h3>Code · Time O(n·m) · Space O(m)</h3>
+<pre><span class="t">int</span> <span class="f">largestRectangleArea</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; h) {                    <span class="c">// 84</span>
+    <span class="t">stack</span>&lt;<span class="t">int</span>&gt; st; <span class="t">int</span> ans = <span class="n">0</span>, n = h.<span class="f">size</span>();
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++){
+        <span class="t">int</span> cur = (i == n) ? <span class="n">0</span> : h[i];
+        <span class="k">while</span>(!st.<span class="f">empty</span>() &amp;&amp; cur &lt; h[st.<span class="f">top</span>()]){
+            <span class="t">int</span> height = h[st.<span class="f">top</span>()]; st.<span class="f">pop</span>();
+            <span class="t">int</span> width = st.<span class="f">empty</span>() ? i : i - st.<span class="f">top</span>() - <span class="n">1</span>;
+            ans = <span class="f">max</span>(ans, height * width);
+        }
+        st.<span class="f">push</span>(i);
+    }
+    <span class="k">return</span> ans;
+}
+<span class="t">int</span> <span class="f">maximalRectangle</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">char</span>&gt;&gt;&amp; matrix) {
+    <span class="t">int</span> m = matrix[<span class="n">0</span>].<span class="f">size</span>(), ans = <span class="n">0</span>;
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">heights</span>(m, <span class="n">0</span>);                                   <span class="c">// 1.</span>
+    <span class="k">for</span>(<span class="k">auto</span>&amp; row : matrix){
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">0</span>; j &lt; m; j++)
+            heights[j] = (row[j] == <span class="n">'1'</span>) ? heights[j] + <span class="n">1</span> : <span class="n">0</span>;   <span class="c">// 2.</span>
+        ans = <span class="f">max</span>(ans, <span class="f">largestRectangleArea</span>(heights));           <span class="c">// 3. + 4.</span>
+    }
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> heights per row: [1,0,1,0,0] → [2,0,2,1,1] → [3,1,3,2,2] (84 gives 6) → [4,0,0,3,0]</p>
+  <p style="font-size:13px"><b>Note:</b> Say it as "84 on every row" — that sentence is the whole solution.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Tue, 8 Dec 2026 · DP26</div>
+<div class="q" id="p-132">
+  <h2>132. Palindrome Partitioning II <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/palindrome-partitioning-ii/">leetcode.com/problems/palindrome-partitioning-ii</a></div>
+  <p>Minimum cuts so every piece is a palindrome. "aab" → 1 ("aa" | "b").</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Front partition DP: standing at i, try every end j where s[i..j] is a palindrome, cut there, and solve the rest. f(i) = min over those j of 1 + f(j+1); f(n) = 0. This counts pieces, so cuts = f(0) − 1. Precompute isPal[i][j] so each check is O(1).</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>isPal[i][j] = s[i] == s[j] &amp;&amp; (j − i &lt; 2 || isPal[i+1][j−1]), filled from the back.</li><li>dp[n] = 0.</li><li>For i from n−1 down to 0: dp[i] = min over j ≥ i with isPal[i][j] of 1 + dp[j+1].</li><li>Return dp[0] − 1.</li></ol>
+  </div>
+  <h3>Code · Time O(n²) · Space O(n²)</h3>
+<pre><span class="t">int</span> <span class="f">minCut</span>(<span class="t">string</span> s) {
+    <span class="t">int</span> n = s.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">bool</span>&gt;&gt; <span class="f">pal</span>(n, <span class="t">vector</span>&lt;<span class="t">bool</span>&gt;(n, <span class="k">false</span>));         <span class="c">// 1.</span>
+    <span class="k">for</span>(<span class="t">int</span> i = n - <span class="n">1</span>; i &gt;= <span class="n">0</span>; i--)
+        <span class="k">for</span>(<span class="t">int</span> j = i; j &lt; n; j++)
+            pal[i][j] = (s[i] == s[j]) &amp;&amp; (j - i &lt; <span class="n">2</span> || pal[i+<span class="n">1</span>][j-<span class="n">1</span>]);
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dp</span>(n + <span class="n">1</span>, <span class="n">0</span>);                                    <span class="c">// 2. dp[n] = 0</span>
+    <span class="k">for</span>(<span class="t">int</span> i = n - <span class="n">1</span>; i &gt;= <span class="n">0</span>; i--){
+        dp[i] = INT_MAX;
+        <span class="k">for</span>(<span class="t">int</span> j = i; j &lt; n; j++)                               <span class="c">// 3. try every cut</span>
+            <span class="k">if</span>(pal[i][j]) dp[i] = <span class="f">min</span>(dp[i], <span class="n">1</span> + dp[j + <span class="n">1</span>]);
+    }
+    <span class="k">return</span> dp[<span class="n">0</span>] - <span class="n">1</span>;                                            <span class="c">// 4. pieces − 1</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> "aab": dp[3]=0, dp[2]=1 (b), dp[1]=2 (a|b), dp[0]=min(1+dp[1]=3, "aa"→1+dp[2]=2)=2 → cuts 1</p>
+  <p style="font-size:13px"><b>Note:</b> Front partition pattern: f(i) = best over every j of cost(i..j) + f(j+1).</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Tue, 8 Dec 2026 · DP27</div>
+<div class="q" id="p-312">
+  <h2>312. Burst Balloons <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/burst-balloons/">leetcode.com/problems/burst-balloons</a></div>
+  <p>Bursting balloon i gives nums[left]·nums[i]·nums[right] with its current neighbours. Max coins. [3,1,5,8] → 167.</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Choosing the FIRST balloon to burst breaks the problem (neighbours change). Choose the LAST balloon k in range i..j instead: when k bursts last, its neighbours are the fixed borders a[i−1] and a[j+1], and the left part i..k−1 and right part k+1..j are independent. Matrix Chain Multiplication shape.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Pad: a = [1] + nums + [1].</li><li>f(i, j) = 0 if i &gt; j.</li><li>f(i, j) = max over k in i..j of a[i−1]·a[k]·a[j+1] + f(i, k−1) + f(k+1, j).</li><li>Fill by increasing length (or i from n down to 1, j from i up). Answer f(1, n).</li></ol>
+  </div>
+  <h3>Code · Time O(n³) · Space O(n²)</h3>
+<pre><span class="t">int</span> <span class="f">maxCoins</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+    <span class="t">int</span> n = nums.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">a</span>(n + <span class="n">2</span>, <span class="n">1</span>);                                     <span class="c">// 1. pad with 1s</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) a[i + <span class="n">1</span>] = nums[i];
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n + <span class="n">2</span>, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n + <span class="n">2</span>, <span class="n">0</span>));        <span class="c">// 2. i &gt; j → 0</span>
+    <span class="k">for</span>(<span class="t">int</span> i = n; i &gt;= <span class="n">1</span>; i--){
+        <span class="k">for</span>(<span class="t">int</span> j = i; j &lt;= n; j++){
+            <span class="k">for</span>(<span class="t">int</span> k = i; k &lt;= j; k++){                         <span class="c">// 3. k bursts LAST</span>
+                <span class="t">int</span> coins = a[i-<span class="n">1</span>] * a[k] * a[j+<span class="n">1</span>] + dp[i][k-<span class="n">1</span>] + dp[k+<span class="n">1</span>][j];
+                dp[i][j] = <span class="f">max</span>(dp[i][j], coins);
+            }
+        }
+    }
+    <span class="k">return</span> dp[<span class="n">1</span>][n];                                             <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> [1,3,1,5,8,1]: last = 8 → 1·8·1 + f(3,1,5)=... best order 1,5,3,8: 15 + 120 + 24 + 8 = 167</p>
+  <p style="font-size:13px"><b>Note:</b> MCM template: f(i, j) = best over k of cost(i, k, j) + f(i, k−1) + f(k+1, j). Fill i from the back, j from i forward.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>

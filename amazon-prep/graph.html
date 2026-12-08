@@ -1827,5 +1827,82 @@ level: 1     2     3     4     5</pre>
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
+
+<div class="day newq">Tue, 8 Dec 2026 · G29</div>
+<div class="q" id="p-269">
+  <h2>269. Alien Dictionary <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/alien-dictionary/">leetcode.com/problems/alien-dictionary</a></div>
+  <p>Words are sorted in an unknown alphabet. Return a valid letter order, or "" if impossible. ["wrt","wrf","er","ett","rftt"] → "wertf".</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Neighbouring words tell you one rule each: the first letter where they differ says a comes before b → edge a → b. Then it is Course Schedule II: topo sort the letters. A cycle, or a longer word before its own prefix ("abc" before "ab"), means invalid.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Add every letter that appears as a node (indegree 0).</li><li>For each neighbour pair, find the first differing letter → edge a → b (indegree[b]++). No difference and the first is longer → return "".</li><li>Kahn: queue all letters with indegree 0; pop, append, lower neighbours.</li><li>If the order is shorter than the number of letters → cycle → "".</li></ol>
+  </div>
+  <h3>Code · Time O(total letters) · Space O(26²)</h3>
+<pre><span class="t">string</span> <span class="f">alienOrder</span>(<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&amp; words) {
+    <span class="t">unordered_map</span>&lt;<span class="t">char</span>, <span class="t">unordered_set</span>&lt;<span class="t">char</span>&gt;&gt; adj;
+    <span class="t">unordered_map</span>&lt;<span class="t">char</span>, <span class="t">int</span>&gt; indeg;
+    <span class="k">for</span>(<span class="k">auto</span>&amp; w : words) <span class="k">for</span>(<span class="t">char</span> c : w) indeg[c];               <span class="c">// 1. every letter</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i + <span class="n">1</span> &lt; (<span class="t">int</span>)words.<span class="f">size</span>(); i++){
+        <span class="t">string</span>&amp; a = words[i]; <span class="t">string</span>&amp; b = words[i + <span class="n">1</span>];
+        <span class="t">int</span> j = <span class="n">0</span>;
+        <span class="k">while</span>(j &lt; (<span class="t">int</span>)a.<span class="f">size</span>() &amp;&amp; j &lt; (<span class="t">int</span>)b.<span class="f">size</span>() &amp;&amp; a[j] == b[j]) j++;
+        <span class="k">if</span>(j == (<span class="t">int</span>)<span class="f">min</span>(a.<span class="f">size</span>(), b.<span class="f">size</span>())){
+            <span class="k">if</span>(a.<span class="f">size</span>() &gt; b.<span class="f">size</span>()) <span class="k">return</span> <span class="n">""</span>;                   <span class="c">// "abc" before "ab"</span>
+            <span class="k">continue</span>;
+        }
+        <span class="k">if</span>(!adj[a[j]].<span class="f">count</span>(b[j])){                              <span class="c">// 2. edge a[j] -&gt; b[j]</span>
+            adj[a[j]].<span class="f">insert</span>(b[j]); indeg[b[j]]++;
+        }
+    }
+    <span class="t">queue</span>&lt;<span class="t">char</span>&gt; q;                                               <span class="c">// 3. Kahn</span>
+    <span class="k">for</span>(<span class="k">auto</span>&amp; [c, d] : indeg) <span class="k">if</span>(d == <span class="n">0</span>) q.<span class="f">push</span>(c);
+    <span class="t">string</span> order;
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="t">char</span> c = q.<span class="f">front</span>(); q.<span class="f">pop</span>(); order += c;
+        <span class="k">for</span>(<span class="t">char</span> nx : adj[c]) <span class="k">if</span>(--indeg[nx] == <span class="n">0</span>) q.<span class="f">push</span>(nx);
+    }
+    <span class="k">return</span> order.<span class="f">size</span>() == indeg.<span class="f">size</span>() ? order : <span class="n">""</span>;            <span class="c">// 4.</span>
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> wrt|wrf → t→f · wrf|er → w→e · er|ett → r→t · ett|rftt → e→r · topo: w e r t f</p>
+  <p style="font-size:13px"><b>Note:</b> Same as 207/210 once you have the edges; the only new parts are building edges and the prefix trap.</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
+<div class="day newq">Tue, 8 Dec 2026 · G30</div>
+<div class="q" id="p-1192">
+  <h2>1192. Critical Connections in a Network <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <div class="link"><a href="https://leetcode.com/problems/critical-connections-in-a-network/">leetcode.com/problems/critical-connections-in-a-network</a></div>
+  <p>Return every edge whose removal disconnects the graph (bridges). n=4, [[0,1],[1,2],[2,0],[1,3]] → [[1,3]].</p>
+  <div class="idea">💡 <b>Intuition</b>
+    <p style="margin:6px 0 0"><b>Tarjan: DFS gives each node a discovery time tin. low[u] = the earliest tin that u's subtree can reach using one back edge. If a child v cannot reach u or anything above it (low[v] &gt; tin[u]), the edge u–v is the only way in → bridge.</b></p>
+    <p style="margin:8px 0 2px"><b>Action</b></p>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>DFS(u, parent): tin[u] = low[u] = timer++.</li><li>For each neighbour v ≠ parent: visited → low[u] = min(low[u], tin[v]) (back edge).</li><li>Not visited → DFS(v), then low[u] = min(low[u], low[v]).</li><li>If low[v] &gt; tin[u] → u–v is a bridge.</li></ol>
+  </div>
+  <h3>Code · Time O(V + E) · Space O(V + E)</h3>
+<pre><span class="t">int</span> timer_ = <span class="n">0</span>;
+<span class="k">void</span> <span class="f">dfs</span>(<span class="t">int</span> u, <span class="t">int</span> parent, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; adj, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; tin, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; low,
+         <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; ans){
+    tin[u] = low[u] = timer_++;                                  <span class="c">// 1.</span>
+    <span class="k">for</span>(<span class="t">int</span> v : adj[u]){
+        <span class="k">if</span>(v == parent) <span class="k">continue</span>;
+        <span class="k">if</span>(tin[v] != -<span class="n">1</span>){ low[u] = <span class="f">min</span>(low[u], tin[v]); <span class="k">continue</span>; }  <span class="c">// 2. back edge</span>
+        <span class="f">dfs</span>(v, u, adj, tin, low, ans);                           <span class="c">// 3.</span>
+        low[u] = <span class="f">min</span>(low[u], low[v]);
+        <span class="k">if</span>(low[v] &gt; tin[u]) ans.<span class="f">push_back</span>({u, v});               <span class="c">// 4. bridge</span>
+    }
+}
+<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">criticalConnections</span>(<span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; connections) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">adj</span>(n), ans;
+    <span class="k">for</span>(<span class="k">auto</span>&amp; e : connections){ adj[e[<span class="n">0</span>]].<span class="f">push_back</span>(e[<span class="n">1</span>]); adj[e[<span class="n">1</span>]].<span class="f">push_back</span>(e[<span class="n">0</span>]); }
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">tin</span>(n, -<span class="n">1</span>), <span class="f">low</span>(n, -<span class="n">1</span>);
+    <span class="f">dfs</span>(<span class="n">0</span>, -<span class="n">1</span>, adj, tin, low, ans);
+    <span class="k">return</span> ans;
+}</pre>
+  <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> tin 0:0 1:1 2:2 → 2 sees 0 → low2=0 → low1=0 · 3: tin3, low3=3 &gt; tin1=1 → bridge 1–3</p>
+  <p style="font-size:13px"><b>Note:</b> Remember the one line: low[v] &gt; tin[u] → bridge (for articulation points it is low[v] ≥ tin[u]).</p>
+  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+</div>
+
 </body>
 </html>
