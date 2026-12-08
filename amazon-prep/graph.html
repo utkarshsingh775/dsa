@@ -197,7 +197,7 @@ pq.<span class="f">push</span>({<span class="n">0</span>, src});
     <span class="k">else</span>                         { parent[ulp_v] = ulp_u; size[ulp_u] += size[ulp_v]; }
 }
 <span class="c">// connected?  findUPar(u) == findUPar(v)</span></pre>
-<h3>DSU patterns — which question looks like which</h3>
+<h3 id="dsu-patterns">DSU patterns — which question looks like which</h3>
 <p style="font-size:14px"><b>Pattern 1 · Find the cycle edge (684):</b> Edge whose two ends already have the same leader → that edge closes a cycle.</p>
 <p style="font-size:14px"><b>Pattern 2 · Count groups (547 Provinces):</b> Union every connected pair; number of groups = number of i with parent[i] == i.</p>
 <pre><span class="c">// isConnected = [[1,1,0],[1,1,0],[0,0,1]]   -&gt; 2 provinces  ({0,1}, {2})</span>
