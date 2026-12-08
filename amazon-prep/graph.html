@@ -1601,21 +1601,32 @@ draw();
 </div>
 <h3>Code · Time O(E log V) · Space O(V + E)</h3>
 <pre><span class="t">int</span> <span class="f">networkDelayTime</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; times, <span class="t">int</span> n, <span class="t">int</span> k) {
+    <span class="c">// adj[u] = {v, weight}</span>
     <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; <span class="f">adj</span>(n + <span class="n">1</span>);
-    <span class="k">for</span>(<span class="k">auto</span>&amp; t : times) adj[t[<span class="n">0</span>]].<span class="f">push_back</span>({t[<span class="n">1</span>], t[<span class="n">2</span>]});          <span class="c">// 1.</span>
-    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n + <span class="n">1</span>, INT_MAX);
-    <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; pq;
-    dist[k] = <span class="n">0</span>; pq.<span class="f">push</span>({<span class="n">0</span>, k});                                    <span class="c">// 2.</span>
+    <span class="k">for</span>(<span class="k">auto</span> it : times){
+        adj[it[<span class="n">0</span>]].<span class="f">push_back</span>({it[<span class="n">1</span>], it[<span class="n">2</span>]});
+    }
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n + <span class="n">1</span>, e9);
+    <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; pq;   <span class="c">// {dist, node}</span>
+    dist[k] = <span class="n">0</span>;
+    pq.<span class="f">push</span>({<span class="n">0</span>, k});
     <span class="k">while</span>(!pq.<span class="f">empty</span>()){
-        <span class="k">auto</span> [d, u] = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
-        <span class="k">if</span>(d &gt; dist[u]) <span class="k">continue</span>;                                    <span class="c">// stale entry</span>
-        <span class="k">for</span>(<span class="k">auto</span> [v, w] : adj[u]){                                   <span class="c">// 3. relax</span>
-            <span class="k">if</span>(d + w &lt; dist[v]){ dist[v] = d + w; pq.<span class="f">push</span>({dist[v], v}); }
+        <span class="t">int</span> dis  = pq.<span class="f">top</span>().first;
+        <span class="t">int</span> node = pq.<span class="f">top</span>().second;
+        pq.<span class="f">pop</span>();
+        <span class="k">if</span>(dis &gt; dist[node]) <span class="k">continue</span>;            <span class="c">// old entry, already found shorter</span>
+        <span class="k">for</span>(<span class="k">auto</span> it : adj[node]){
+            <span class="t">int</span> adjNode = it.first;
+            <span class="t">int</span> wt      = it.second;
+            <span class="k">if</span>(dis + wt &lt; dist[adjNode]){
+                dist[adjNode] = dis + wt;
+                pq.<span class="f">push</span>({dist[adjNode], adjNode});
+            }
         }
     }
     <span class="t">int</span> ans = <span class="n">0</span>;
     <span class="k">for</span>(<span class="t">int</span> i = <span class="n">1</span>; i &lt;= n; i++){
-        <span class="k">if</span>(dist[i] == INT_MAX) <span class="k">return</span> -<span class="n">1</span>;                            <span class="c">// 4.</span>
+        <span class="k">if</span>(dist[i] == e9) <span class="k">return</span> -<span class="n">1</span>;             <span class="c">// can't reach i</span>
         ans = <span class="f">max</span>(ans, dist[i]);
     }
     <span class="k">return</span> ans;
