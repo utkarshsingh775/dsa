@@ -2185,21 +2185,31 @@ draw();
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dist[i] = cost to connect i to the tree (∞), dist[0] = 0, inTree all false.</li><li>Pick the cheapest point not in the tree; add its dist to the answer; mark it.</li><li>Update every outside point: dist[j] = min(dist[j], |xi − xj| + |yi − yj|).</li><li>Repeat n times.</li></ol>
   </div>
   <h3>Code · Time O(n²) (good for a dense graph) · Space O(n)</h3>
-<pre><span class="t">int</span> <span class="f">minCostConnectPoints</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; p) {
-    <span class="t">int</span> n = p.<span class="f">size</span>(), ans = <span class="n">0</span>;
-    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n, INT_MAX);
-    <span class="t">vector</span>&lt;<span class="t">bool</span>&gt; <span class="f">inTree</span>(n, <span class="k">false</span>);
-    dist[<span class="n">0</span>] = <span class="n">0</span>;                                                  <span class="c">// 1.</span>
-    <span class="k">for</span>(<span class="t">int</span> k = <span class="n">0</span>; k &lt; n; k++){
-        <span class="t">int</span> u = -<span class="n">1</span>;
-        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++)                                <span class="c">// 2. cheapest outside point</span>
-            <span class="k">if</span>(!inTree[i] &amp;&amp; (u == -<span class="n">1</span> || dist[i] &lt; dist[u])) u = i;
-        inTree[u] = <span class="k">true</span>; ans += dist[u];
-        <span class="k">for</span>(<span class="t">int</span> v = <span class="n">0</span>; v &lt; n; v++)                                <span class="c">// 3. update distances</span>
-            <span class="k">if</span>(!inTree[v])
-                dist[v] = <span class="f">min</span>(dist[v], <span class="f">abs</span>(p[u][<span class="n">0</span>] - p[v][<span class="n">0</span>]) + <span class="f">abs</span>(p[u][<span class="n">1</span>] - p[v][<span class="n">1</span>]));
+<pre><span class="c">// points = [[0,0],[2,2],[3,10],[5,2],[7,0]]        -&gt; answer 20</span>
+<span class="c">// every pair is an edge, weight = |x1-x2| + |y1-y2|  (complete graph, no adj list needed)</span>
+<span class="c">// e.g. 0-1 = 4, 1-3 = 3, 3-4 = 4, 1-2 = 9  -&gt; MST total 4 + 3 + 4 + 9 = 20</span>
+<span class="t">int</span> <span class="f">minCostConnectPoints</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; points) {
+    <span class="t">int</span> n = points.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">vis</span>(n, <span class="n">0</span>);
+    <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; pq;   <span class="c">// {wt, node}</span>
+    pq.<span class="f">push</span>({<span class="n">0</span>, <span class="n">0</span>});                                     <span class="c">// start from point 0, cost 0</span>
+    <span class="t">int</span> sum = <span class="n">0</span>;
+    <span class="k">while</span>(!pq.<span class="f">empty</span>()){
+        <span class="t">int</span> wt   = pq.<span class="f">top</span>().first;
+        <span class="t">int</span> node = pq.<span class="f">top</span>().second;
+        pq.<span class="f">pop</span>();
+        <span class="k">if</span>(vis[node] == <span class="n">1</span>) <span class="k">continue</span>;                     <span class="c">// already in the tree</span>
+        vis[node] = <span class="n">1</span>;                                   <span class="c">// add it to the tree</span>
+        sum += wt;                                       <span class="c">// pay the cheapest edge that reached it</span>
+        <span class="k">for</span>(<span class="t">int</span> adjNode = <span class="n">0</span>; adjNode &lt; n; adjNode++){    <span class="c">// every other point is a neighbour</span>
+            <span class="k">if</span>(!vis[adjNode]){
+                <span class="t">int</span> edW = <span class="f">abs</span>(points[node][<span class="n">0</span>] - points[adjNode][<span class="n">0</span>])
+                        + <span class="f">abs</span>(points[node][<span class="n">1</span>] - points[adjNode][<span class="n">1</span>]);
+                pq.<span class="f">push</span>({edW, adjNode});
+            }
+        }
     }
-    <span class="k">return</span> ans;                                                   <span class="c">// 4.</span>
+    <span class="k">return</span> sum;
 }</pre>
   <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> take 0 · cheapest (2,2) cost 4 · (5,2) cost 3 · (7,0) cost 4 · (3,10) cost 9 → 20</p>
   <p style="font-size:13px"><b>Note:</b> Kruskal: sort all edges, add with DSU when the ends are in different sets.</p>
