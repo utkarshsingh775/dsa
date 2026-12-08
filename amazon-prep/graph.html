@@ -2186,27 +2186,39 @@ draw();
   </div>
   <h3>Code · Time O(n²) (good for a dense graph) · Space O(n)</h3>
 <pre><span class="c">// points = [[0,0],[2,2],[3,10],[5,2],[7,0]]        -&gt; answer 20</span>
-<span class="c">// every pair is an edge, weight = |x1-x2| + |y1-y2|  (complete graph, no adj list needed)</span>
-<span class="c">// e.g. 0-1 = 4, 1-3 = 3, 3-4 = 4, 1-2 = 9  -&gt; MST total 4 + 3 + 4 + 9 = 20</span>
+<span class="c">// adj (complete graph, wt = |x2-x1| + |y2-y1|):</span>
+<span class="c">// 0: {(1,4),(2,13),(3,7),(4,7)}   1: {(0,4),(2,9),(3,3),(4,7)}   3: {(1,3),(4,4),...}  ...</span>
 <span class="t">int</span> <span class="f">minCostConnectPoints</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; points) {
     <span class="t">int</span> n = points.<span class="f">size</span>();
-    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">vis</span>(n, <span class="n">0</span>);
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; <span class="f">vec</span>(n);                <span class="c">// adj list: vec[i] = {j, dist}</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++){
+        <span class="t">int</span> x1 = points[i][<span class="n">0</span>];
+        <span class="t">int</span> y1 = points[i][<span class="n">1</span>];
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">0</span>; j &lt; n; j++){
+            <span class="k">if</span>(j == i) <span class="k">continue</span>;                         <span class="c">// no self edge (harmless anyway, i is visited)</span>
+            <span class="t">int</span> x2 = points[j][<span class="n">0</span>];
+            <span class="t">int</span> y2 = points[j][<span class="n">1</span>];
+            <span class="t">int</span> d = <span class="f">abs</span>(x2 - x1) + <span class="f">abs</span>(y2 - y1);
+            vec[i].<span class="f">push_back</span>({j, d});
+        }
+    }
+    <span class="c">// mst</span>
     <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; pq;   <span class="c">// {wt, node}</span>
-    pq.<span class="f">push</span>({<span class="n">0</span>, <span class="n">0</span>});                                     <span class="c">// start from point 0, cost 0</span>
+    pq.<span class="f">push</span>({<span class="n">0</span>, <span class="n">0</span>});
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">vis</span>(n, <span class="n">0</span>);
     <span class="t">int</span> sum = <span class="n">0</span>;
     <span class="k">while</span>(!pq.<span class="f">empty</span>()){
-        <span class="t">int</span> wt   = pq.<span class="f">top</span>().first;
-        <span class="t">int</span> node = pq.<span class="f">top</span>().second;
+        <span class="k">auto</span> it = pq.<span class="f">top</span>();
         pq.<span class="f">pop</span>();
-        <span class="k">if</span>(vis[node] == <span class="n">1</span>) <span class="k">continue</span>;                     <span class="c">// already in the tree</span>
-        vis[node] = <span class="n">1</span>;                                   <span class="c">// add it to the tree</span>
-        sum += wt;                                       <span class="c">// pay the cheapest edge that reached it</span>
-        <span class="k">for</span>(<span class="t">int</span> adjNode = <span class="n">0</span>; adjNode &lt; n; adjNode++){    <span class="c">// every other point is a neighbour</span>
-            <span class="k">if</span>(!vis[adjNode]){
-                <span class="t">int</span> edW = <span class="f">abs</span>(points[node][<span class="n">0</span>] - points[adjNode][<span class="n">0</span>])
-                        + <span class="f">abs</span>(points[node][<span class="n">1</span>] - points[adjNode][<span class="n">1</span>]);
-                pq.<span class="f">push</span>({edW, adjNode});
-            }
+        <span class="t">int</span> node = it.second;
+        <span class="t">int</span> wt   = it.first;
+        <span class="k">if</span>(vis[node] == <span class="n">1</span>) <span class="k">continue</span>;
+        vis[node] = <span class="n">1</span>;
+        sum += wt;
+        <span class="k">for</span>(<span class="k">auto</span> it : vec[node]){
+            <span class="t">int</span> adjNode = it.first;
+            <span class="t">int</span> wt      = it.second;
+            <span class="k">if</span>(vis[adjNode] != <span class="n">1</span>) pq.<span class="f">push</span>({wt, adjNode});
         }
     }
     <span class="k">return</span> sum;
