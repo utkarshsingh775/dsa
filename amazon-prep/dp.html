@@ -1576,7 +1576,29 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dp has one extra row and column of 0s.</li><li>If matrix[i−1][j−1] == '1': dp[i][j] = 1 + min(dp[i−1][j], dp[i][j−1], dp[i−1][j−1]).</li><li>Track the largest side.</li><li>Return side².</li></ol>
   </div>
-  <h3>Picture</h3>
+  <h3>Recursion first (then memo → tabulation)</h3>
+<p style="font-size:14px"><b>f(i, j) = biggest all-1 square whose bottom-right corner is (i, j).</b> If (i, j) is 0 → 0. Otherwise a square of side k ending here needs squares of side k−1 ending at the cell above, the cell on the left and the diagonal cell. So the smallest of those three decides: <b>1 + min(up, left, diag)</b>. Outside the grid → 0. Answer = max f(i, j) over every cell, squared.</p>
+<p style="font-size:13px;font-family:monospace">3×3 all ones: f(0,0)=1 · f(0,1)=1 (left=1, up=0, diag=0 → 1+0) · f(1,1)=1+min(1,1,1)=2 · f(2,2)=1+min(2,2,2)=3 → 9</p>
+<pre><span class="c">// f(i, j) = side of the biggest all-1 square whose BOTTOM-RIGHT corner is (i, j)</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">char</span>&gt;&gt;&amp; mat, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp){
+    <span class="k">if</span>(i &lt; <span class="n">0</span> || j &lt; <span class="n">0</span>) <span class="k">return</span> <span class="n">0</span>;                         <span class="c">// outside the grid</span>
+    <span class="k">if</span>(mat[i][j] == <span class="n">'0'</span>) <span class="k">return</span> <span class="n">0</span>;                       <span class="c">// a 0 can't end a square</span>
+    <span class="k">if</span>(dp[i][j] != -<span class="n">1</span>) <span class="k">return</span> dp[i][j];
+    <span class="t">int</span> up   = <span class="f">f</span>(i - <span class="n">1</span>, j, mat, dp);
+    <span class="t">int</span> left = <span class="f">f</span>(i, j - <span class="n">1</span>, mat, dp);
+    <span class="t">int</span> diag = <span class="f">f</span>(i - <span class="n">1</span>, j - <span class="n">1</span>, mat, dp);
+    <span class="k">return</span> dp[i][j] = <span class="n">1</span> + <span class="f">min</span>({up, left, diag});
+}
+<span class="t">int</span> <span class="f">maximalSquare</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">char</span>&gt;&gt;&amp; mat) {
+    <span class="t">int</span> m = mat.<span class="f">size</span>(), n = mat[<span class="n">0</span>].<span class="f">size</span>(), side = <span class="n">0</span>;
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(m, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n, -<span class="n">1</span>));
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; m; i++)
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">0</span>; j &lt; n; j++)
+            side = <span class="f">max</span>(side, <span class="f">f</span>(i, j, mat, dp));          <span class="c">// try every cell as the corner</span>
+    <span class="k">return</span> side * side;
+}</pre>
+<p style="font-size:14px">Memo makes it O(m·n). Tabulation below is the same recurrence filled top-left → bottom-right with a +1 shift (row 0 / col 0 = 0 = "outside").</p>
+<h3>Picture</h3>
 <pre style="background:#fffdf5;border-color:#eadfb8">1 1 1        1 1 1
 1 1 1   →    1 2 2
 1 1 1        1 2 3    ← bottom-right: 1 + min(2,2,2) = 3 → area 9</pre>
