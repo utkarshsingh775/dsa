@@ -197,6 +197,84 @@ pq.<span class="f">push</span>({<span class="n">0</span>, src});
     <span class="k">else</span>                         { parent[ulp_v] = ulp_u; size[ulp_u] += size[ulp_v]; }
 }
 <span class="c">// connected?  findUPar(u) == findUPar(v)</span></pre>
+<h3>DSU patterns — which question looks like which</h3>
+<p style="font-size:14px"><b>Pattern 1 · Find the cycle edge (684):</b> Edge whose two ends already have the same leader → that edge closes a cycle.</p>
+<p style="font-size:14px"><b>Pattern 2 · Count groups (547 Provinces):</b> Union every connected pair; number of groups = number of i with parent[i] == i.</p>
+<pre><span class="c">// isConnected = [[1,1,0],[1,1,0],[0,0,1]]   -&gt; 2 provinces  ({0,1}, {2})</span>
+<span class="t">int</span> <span class="f">findCircleNum</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; isConnected) {
+    <span class="t">int</span> n = isConnected.<span class="f">size</span>();
+    DisjointSet <span class="f">ds</span>(n);
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++)
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">0</span>; j &lt; n; j++)
+            <span class="k">if</span>(isConnected[i][j] == <span class="n">1</span>) ds.<span class="f">unionBySize</span>(i, j);   <span class="c">// join every connected pair</span>
+    <span class="t">int</span> cnt = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) <span class="k">if</span>(ds.parent[i] == i) cnt++;    <span class="c">// count leaders = count groups</span>
+    <span class="k">return</span> cnt;
+}</pre>
+<p style="font-size:14px"><b>Pattern 3 · Spare edges vs groups (1319 Network):</b> Same leader → spare cable (extra++); else union. Need = groups − 1; possible if extra ≥ need.</p>
+<pre><span class="c">// n = 4, connections = [[0,1],[0,2],[1,2]]   -&gt; 1   (1-2 is extra; move it to connect 3)</span>
+<span class="t">int</span> <span class="f">makeConnected</span>(<span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; connections) {
+    DisjointSet <span class="f">ds</span>(n);
+    <span class="t">int</span> extra = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="k">auto</span> it : connections){
+        <span class="t">int</span> u = it[<span class="n">0</span>], v = it[<span class="n">1</span>];
+        <span class="k">if</span>(ds.<span class="f">findUPar</span>(u) == ds.<span class="f">findUPar</span>(v)) extra++;          <span class="c">// already connected -&gt; spare cable</span>
+        <span class="k">else</span> ds.<span class="f">unionBySize</span>(u, v);
+    }
+    <span class="t">int</span> comps = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) <span class="k">if</span>(ds.parent[i] == i) comps++;
+    <span class="t">int</span> need = comps - <span class="n">1</span>;                                       <span class="c">// cables needed to join all groups</span>
+    <span class="k">return</span> extra &gt;= need ? need : -<span class="n">1</span>;
+}</pre>
+<p style="font-size:14px"><b>Pattern 4 · Merge by a shared key (721 Accounts Merge):</b> Map each key (email) to the first index that had it. Seeing it again → union the two indices. Then group keys by findUPar.</p>
+<pre><span class="c">// accounts = [["John","a@x","b@x"],["John","c@x"],["John","b@x","d@x"],["Mary","m@x"]]</span>
+<span class="c">// account 0 and 2 share b@x -&gt; merge  -&gt;  [John: a@x b@x d@x], [John: c@x], [Mary: m@x]</span>
+<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; <span class="f">accountsMerge</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt;&amp; accounts) {
+    <span class="t">int</span> n = accounts.<span class="f">size</span>();
+    DisjointSet <span class="f">ds</span>(n);
+    <span class="t">unordered_map</span>&lt;<span class="t">string</span>, <span class="t">int</span>&gt; mapMailNode;                     <span class="c">// email -&gt; first account that had it</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++){
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">1</span>; j &lt; accounts[i].<span class="f">size</span>(); j++){
+            <span class="t">string</span> mail = accounts[i][j];
+            <span class="k">if</span>(mapMailNode.<span class="f">find</span>(mail) == mapMailNode.<span class="f">end</span>()) mapMailNode[mail] = i;
+            <span class="k">else</span> ds.<span class="f">unionBySize</span>(i, mapMailNode[mail]);          <span class="c">// seen before -&gt; same person</span>
+        }
+    }
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; <span class="f">mergedMail</span>(n);                       <span class="c">// leader index -&gt; its emails</span>
+    <span class="k">for</span>(<span class="k">auto</span> it : mapMailNode){
+        <span class="t">string</span> mail = it.first;
+        <span class="t">int</span> node = ds.<span class="f">findUPar</span>(it.second);
+        mergedMail[node].<span class="f">push_back</span>(mail);
+    }
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; ans;
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++){
+        <span class="k">if</span>(mergedMail[i].<span class="f">size</span>() == <span class="n">0</span>) <span class="k">continue</span>;
+        <span class="f">sort</span>(mergedMail[i].<span class="f">begin</span>(), mergedMail[i].<span class="f">end</span>());
+        <span class="t">vector</span>&lt;<span class="t">string</span>&gt; temp = {accounts[i][<span class="n">0</span>]};                 <span class="c">// name first</span>
+        <span class="k">for</span>(<span class="k">auto</span> it : mergedMail[i]) temp.<span class="f">push_back</span>(it);
+        ans.<span class="f">push_back</span>(temp);
+    }
+    <span class="k">return</span> ans;
+}</pre>
+<p style="font-size:14px"><b>Pattern 5 · Rows/columns as nodes (947 Most Stones Removed):</b> A stone links its row and its column. Make row r = node r and column c = node maxRow+1+c, union them. Answer = stones − groups (each group can be cleared down to 1).</p>
+<pre><span class="c">// stones = [[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]   -&gt; 5   (all 6 are one group -&gt; 6 - 1)</span>
+<span class="c">// trick: row r = node r, column c = node (maxRow + 1 + c). A stone joins its row and its column.</span>
+<span class="t">int</span> <span class="f">removeStones</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; stones) {
+    <span class="t">int</span> maxRow = <span class="n">0</span>, maxCol = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="k">auto</span> it : stones){ maxRow = <span class="f">max</span>(maxRow, it[<span class="n">0</span>]); maxCol = <span class="f">max</span>(maxCol, it[<span class="n">1</span>]); }
+    DisjointSet <span class="f">ds</span>(maxRow + maxCol + <span class="n">1</span>);
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">int</span>&gt; stoneNodes;                         <span class="c">// which row/col nodes are used</span>
+    <span class="k">for</span>(<span class="k">auto</span> it : stones){
+        <span class="t">int</span> nodeRow = it[<span class="n">0</span>];
+        <span class="t">int</span> nodeCol = it[<span class="n">1</span>] + maxRow + <span class="n">1</span>;
+        ds.<span class="f">unionBySize</span>(nodeRow, nodeCol);
+        stoneNodes[nodeRow] = <span class="n">1</span>;
+        stoneNodes[nodeCol] = <span class="n">1</span>;
+    }
+    <span class="t">int</span> cnt = <span class="n">0</span>;
+    <span class="k">for</span>(<span class="k">auto</span> it : stoneNodes) <span class="k">if</span>(ds.<span class="f">findUPar</span>(it.first) == it.first) cnt++;   <span class="c">// groups</span>
+    <span class="k">return</span> stones.<span class="f">size</span>() - cnt;                                 <span class="c">// each group keeps 1 stone</span>
+}</pre>
 <h3>10. MST — connect all nodes with minimum total cost</h3>
 <p>Prim's: grow ONE tree, think in NODES. Pop the cheapest {wt, node}; new node → add it (vis), pay wt, push its neighbours. Kruskal's: think in EDGES. Sort all edges, take the cheapest whose ends are in different DSU groups. Same answer. Given an edge list → Kruskal; dense / every pair connected → Prim.</p>
 <p style="font-size:13px"><b>Practice:</b> <a href="#p-1584">1584</a> <a href="https://leetcode.com/problems/min-cost-to-connect-all-points/" style="font-size:11px">LC↗</a></p>
