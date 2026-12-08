@@ -53,10 +53,11 @@
 
 <div class="day newq">Mon, 7 Dec 2026 · B1</div>
 <div class="q" id="p-33">
-  <h2>33. Search in Rotated Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>33. Search in Rotated Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/search-in-rotated-sorted-array/">leetcode.com/problems/search-in-rotated-sorted-array</a></div>
   <p>Sorted array rotated at some pivot; find target's index or −1 in O(log n). [4,5,6,7,0,1,2], 0 → 4.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Mid pe ek half hamesha sorted.</li><li>Key us sorted half ki range mein → udhar, warna doosre.</li><li>O(log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Cut at mid — one half is always sorted. If the key lies inside the sorted half, go there; otherwise go to the other half.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Find mid; if it is the key, return mid.</li><li>If the left half is sorted: go left when the key lies in it, else go right.</li><li>Otherwise the right half is sorted: go right when the key lies in it, else go left.</li></ol>
@@ -88,7 +89,8 @@
   <h2>153. Find Minimum in Rotated Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span> + Rotation Count</h2>
   <div class="link"><a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/">leetcode.com/problems/find-minimum-in-rotated-sorted-array</a> · <a href="https://www.geeksforgeeks.org/find-rotation-count-rotated-sorted-array/">GFG rotation count</a></div>
   <p>[4,5,6,7,0,1,2] → min 0 · rotated 4 times (index of the min).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Range sorted → arr[low] candidate, break.</li><li>Left sorted → arr[low] candidate, right jao; warna arr[mid], left jao.</li><li>O(log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>The min sits in the unsorted half. A sorted half's min is its first element: record it and search the other half. If the whole range is sorted, arr[low] is the min — stop.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the range is already sorted, arr[low] is the min: take it and stop.</li><li>If the left half is sorted, take arr[low] and go right.</li><li>Otherwise take arr[mid] and go left.</li><li>Rotation count: also store the index of the min.</li></ol>
@@ -125,7 +127,8 @@
   <h2>540. Single Element in a Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/single-element-in-a-sorted-array/">leetcode.com/problems/single-element-in-a-sorted-array</a></div>
   <p>Every element appears twice except one; sorted; O(log n). [1,1,2,3,3,4,4,8,8] → 2.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Single se pehle pairs (even, odd), baad mein (odd, even).</li><li>Pattern intact → right, toota → left.</li><li>O(log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Left of the single, every pair sits at (even, odd). Right of the single, everything shifts by one → (odd, even). So any mid tells you which side of the single you are on.</b></p>
     <p style="margin:6px 0 0;font-family:monospace;font-size:13px">index 0 1 2 3 4 5 6 7 8 · value 1 1 2 3 3 4 4 8 8 · pairs (0,1) | single at 2 | (3,4) (5,6) (7,8)</p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
@@ -237,7 +240,8 @@ start();
   <h2>162. Find Peak Element <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/find-peak-element/">leetcode.com/problems/find-peak-element</a></div>
   <p>Peak = bigger than both neighbours (outside = −∞). Return any peak index in O(log n). [1,2,1,3,5,6,4] → 1 or 5.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Uphill (mid &lt; mid+1) → peak right mein, warna left.</li><li>O(log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Uphill at mid (bigger than the left) → keep walking right and you must hit a peak, since the array ends at −∞. Downhill → a peak is on the left.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Check the first and last elements separately.</li><li>If mid is bigger than both neighbours, it is a peak.</li><li>If mid is bigger than its left (uphill), go right.</li><li>Otherwise go left.</li></ol>
@@ -264,10 +268,11 @@ start();
 
 <div class="day newq">Mon, 7 Dec 2026 · B5</div>
 <div class="q" id="p-875">
-  <h2>875. Koko Eating Bananas <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Search on answer</span></h2>
+  <h2>875. Koko Eating Bananas <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Search on answer</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/koko-eating-bananas/">leetcode.com/problems/koko-eating-bananas</a></div>
   <p>Min speed k (bananas/hour, one pile per hour) to finish within h hours. [3,6,7,11], h=8 → 4.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Answer pe binary search: k in [1, max].</li><li>hours(k) = Σ ceil(p/k) ≤ h → ans = k, left jao.</li><li>O(n log max).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Search the answer range, not the array: k ∈ [1, max pile]. If k works, every faster k works too (monotonic yes/no) → find the first k that works.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Search speeds from 1 to the biggest pile.</li><li>For mid, add up ceil(pile / mid) for each pile.</li><li>If the hours fit in h, save mid and try slower; otherwise go faster.</li></ol>
@@ -300,7 +305,8 @@ start();
   <h2>1011. Capacity To Ship Packages Within D Days <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Search on answer</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/">leetcode.com/problems/capacity-to-ship-packages-within-d-days</a></div>
   <p>Ship packages in order; min daily capacity to finish within days. [1..10], days 5 → 15.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Capacity [max, sum] pe binary search.</li><li>daysNeeded(cap) ≤ D → ans, left jao.</li><li>O(n log sum).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Search the answer: capacity ∈ [max weight, sum of weights]. Bigger capacity always works if a smaller one did → find the first capacity that works.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Search capacity from the biggest weight to the total weight.</li><li>For mid, count the days: load packages in order, start a new day when the next one doesn't fit.</li><li>If the days fit, save mid and try smaller; otherwise go bigger.</li></ol>
@@ -331,10 +337,11 @@ start();
 
 <div class="day newq">Mon, 7 Dec 2026 · B7</div>
 <div class="q" id="p-410">
-  <h2>410. Split Array Largest Sum <span style="font-size:13px;color:#c0561a">· Hard</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Search on answer</span></h2>
+  <h2>410. Split Array Largest Sum <span style="font-size:13px;color:#c0561a">· Hard</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· Search on answer</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/split-array-largest-sum/">leetcode.com/problems/split-array-largest-sum</a></div>
   <p>Split into k continuous parts, minimise the largest part sum. [7,2,5,10,8], k=2 → 18. Same as Book Allocation / Painter's Partition.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>1011 jaisa: parts = days, largest part sum = capacity.</li><li>O(n log sum).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>1011 in disguise: parts = days, largest part sum = ship capacity. Range [max element, sum].</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Search the limit from the biggest element to the total sum.</li><li>For mid, count the parts: add numbers until the next one would go over.</li><li>If parts ≤ k, save mid and try smaller; otherwise go bigger.</li></ol>
@@ -368,7 +375,8 @@ start();
   <h2>34. Find First and Last Position of Element in Sorted Array <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/">leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array</a></div>
   <p>[5,7,7,8,8,10], target 8 → [3,4]; not present → [−1,−1].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Do binary search: hit pe save karke left/right chalte raho.</li><li>lower_bound / upper_bound − 1.</li><li>O(log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Binary search twice and don't stop when you find target: save it and keep searching — left for the first, right for the last.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Binary search for the first position: on a hit, save it and keep searching left.</li><li>Binary search again for the last position: on a hit, save it and keep searching right.</li><li>Return both (−1 if not found).</li></ol>
@@ -483,7 +491,8 @@ start();
   <h2>4. Median of Two Sorted Arrays <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/median-of-two-sorted-arrays/">leetcode.com/problems/median-of-two-sorted-arrays</a></div>
   <p>Median of two sorted arrays in O(log(min(m, n))). [1,3] + [2] → 2.0; [1,2] + [3,4] → 2.5.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Chhoti array pe cut binary search; left half = (m+n+1)/2.</li><li>l1 ≤ r2 aur l2 ≤ r1 → sahi cut.</li><li>O(log min(m,n)).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Cut both arrays so the left side holds half of all numbers. The cut is right when every left value ≤ every right value: l1 ≤ r2 and l2 ≤ r1. Binary search how many to take from the smaller array.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Make a the smaller array. Search cut1 in [0, m]; cut2 = (m + n + 1) / 2 − cut1.</li><li>l1 = a[cut1−1], r1 = a[cut1], l2 = b[cut2−1], r2 = b[cut2] (±∞ at the edges).</li><li>l1 ≤ r2 and l2 ≤ r1 → found: odd total → max(l1, l2); even → (max(l1,l2) + min(r1,r2)) / 2.</li><li>l1 &gt; r2 → take fewer from a (high = cut1 − 1); else take more (low = cut1 + 1).</li></ol>
@@ -522,7 +531,8 @@ left half {1,3,2,4,6}  right half {8,9,7,10} → median = max(3,6) = 6 (odd tota
   <h2>475. Heaters <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/heaters/">leetcode.com/problems/heaters</a></div>
   <p>Minimum radius so every house is within reach of some heater. houses [1,2,3], heaters [2] → 1.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Heaters sort; har ghar ke liye lower_bound se nearest heater.</li><li>Answer = in nearest distances ka max.</li><li>O(n log m).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>For each house, only the nearest heater matters. Sort heaters; lower_bound finds the first heater ≥ house, and the one before it is the nearest on the left. The answer is the largest of these nearest distances.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort heaters.</li><li>For each house: it = lower_bound(heaters, house).</li><li>dist = min(distance to *it if it exists, distance to *(it − 1) if it exists).</li><li>ans = max(ans, dist).</li></ol>

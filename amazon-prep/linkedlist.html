@@ -125,7 +125,8 @@
   <h2>206. Reverse Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/reverse-linked-list/">leetcode.com/problems/reverse-linked-list</a></div>
   <p>1 → 2 → 3 → 4 → NULL becomes 4 → 3 → 2 → 1 → NULL.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>prev, curr, next: next save, curr-&gt;next = prev, aage.</li><li>End mein prev = naya head.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Walk the list and flip each arrow backwards. Save next first, or you lose the rest of the list.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Save curr-&gt;next.</li><li>Point curr-&gt;next back to prev.</li><li>Move prev and curr one step forward.</li><li>When curr is NULL, prev is the new head.</li></ol>
@@ -159,7 +160,8 @@
   <h2>876. Middle of the Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/middle-of-the-linked-list/">leetcode.com/problems/middle-of-the-linked-list</a></div>
   <p>Return the middle node; for even length, the second middle. 1→2→3→4→5 → 3 · 1→2→3→4→5→6 → 4.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>slow 1, fast 2; fast end pe → slow middle.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Tortoise and hare: fast moves twice as fast, so when fast reaches the end, slow is at the middle.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Start slow and fast at head.</li><li>While fast and fast-&gt;next exist, move slow 1 step and fast 2 steps.</li><li>Return slow.</li></ol>
@@ -183,7 +185,8 @@
   <h2>141. Linked List Cycle <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/linked-list-cycle/">leetcode.com/problems/linked-list-cycle</a></div>
   <p>Does some node's next point back to an earlier node? 3 → 2 → 0 → −4 → (2) → true.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>slow 1, fast 2; mil gaye → cycle.</li><li>fast NULL → no cycle.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Two runners on a circular track: the fast one laps the slow one and they meet. No loop → fast runs off the end.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Move slow 1 step and fast 2 steps.</li><li>If they meet, there is a cycle.</li><li>If fast reaches the end, there isn't.</li></ol>
@@ -205,10 +208,11 @@
 
 <div class="day newq">Mon, 7 Dec 2026 · L4</div>
 <div class="q" id="p-142">
-  <h2>142. Linked List Cycle II (start) + Length of Loop <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>142. Linked List Cycle II (start) + Length of Loop <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/linked-list-cycle-ii/">leetcode.com/problems/linked-list-cycle-ii</a> · <a href="https://www.geeksforgeeks.org/problems/find-length-of-loop/1">GFG length of loop</a></div>
   <p>Return the node where the loop starts (or NULL); and the number of nodes in the loop.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Mile to slow = head; dono 1-1 step → cycle start pe milenge.</li><li>Length: ek ko rok ke doosra ghumao.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Phase 1: slow/fast meet inside the loop. Phase 2: slow back to head, both move 1 step — they meet at the loop start.</b></p>
     <p style="margin:6px 0 0"><b>Why:</b> slow walked L + d, fast 2(L + d); the extra L + d is whole laps, so L = laps·C − d. Walking L from the meeting point finishes the lap at the start. <b>Length:</b> after meeting, hold one still and count steps for the other to come back.</p>
     <p style="margin:6px 0 0;font-family:monospace;font-size:13px">head ──L──► [start] ──d──► [meet] ──(C − d)──► back to start</p>
@@ -244,7 +248,8 @@
   <h2>19. Remove Nth Node From End of List <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/">leetcode.com/problems/remove-nth-node-from-end-of-list</a></div>
   <p>Delete the n-th node from the end in one pass. 1→2→3→4→5, n=2 → 1→2→3→5.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>fast ko n aage; phir dono saath jab tak fast-&gt;next.</li><li>slow-&gt;next = slow-&gt;next-&gt;next. fast NULL → head delete.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Keep a gap of n between fast and slow. When fast is on the last node, slow is just before the node to delete.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Move fast n steps ahead.</li><li>If fast is NULL, remove the head.</li><li>Move both until fast is on the last node.</li><li>Skip the node after slow.</li></ol>
@@ -273,7 +278,8 @@
   <h2>234. Palindrome Linked List <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/palindrome-linked-list/">leetcode.com/problems/palindrome-linked-list</a></div>
   <p>Same forwards and backwards, O(1) space. 1→2→2→1 → true · 1→2 → false.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Middle dhoondo, right half reverse, compare.</li><li>O(n), O(1) space.</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Find the middle of the list, reverse the right half, then compare the left half and the right half one by one.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Find the end of the first half with slow and fast.</li><li>Reverse the second half.</li><li>Compare the two halves node by node.</li><li>Reverse the second half back to restore the list.</li></ol>
@@ -394,7 +400,8 @@ start();
   <h2>21. Merge Two Sorted Lists <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/merge-two-sorted-lists/">leetcode.com/problems/merge-two-sorted-lists</a></div>
   <p>Merge two sorted lists by relinking nodes. 1→2→4 + 1→3→4 → 1→1→2→3→4→4.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Dummy + tail; chhota attach karo.</li><li>Ek khatam → doosra baaki attach.</li><li>O(n + m).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Compare the two heads; the smaller one goes next. A dummy node removes the special case for the first node.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Start a dummy node and a tail pointer.</li><li>Attach the smaller head and move that list forward.</li><li>When one list is empty, attach the rest of the other.</li><li>Return dummy.next.</li></ol>
@@ -487,7 +494,8 @@ start();
   <h2>2. Add Two Numbers <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/add-two-numbers/">leetcode.com/problems/add-two-numbers</a></div>
   <p>Digits stored in reverse, one per node. 2→4→3 (342) + 5→6→4 (465) = 7→0→8 (807).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Kaagaz jaisa column-wise add; carry.</li><li>Loop condition mein carry bhi (99 + 1).</li><li>O(max).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>The head is the ones place, so add column by column from the head like on paper, carrying over.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Start a dummy node, a tail and carry = 0.</li><li>While either list or the carry is left, add the carry and the digits that exist.</li><li>Make a node with sum % 10, and set carry = sum / 10.</li><li>Return dummy.next.</li></ol>
@@ -583,7 +591,8 @@ start();
   <h2>160. Intersection of Two Linked Lists <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/intersection-of-two-linked-lists/">leetcode.com/problems/intersection-of-two-linked-lists</a></div>
   <p>Return the node where two lists join (same node, not same value), or NULL. A = 4→1→[8→4→5], B = 5→6→1→[8→4→5] → node 8.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>p: A phir B, q: B phir A; length difference cancel.</li><li>Junction pe milte hain ya dono NULL.</li><li>O(m + n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>p walks A then B, q walks B then A. Both cover A + B in total, so the length difference cancels and they reach the joining node at the same step (or NULL together if there is none).</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Start p at headA and q at headB.</li><li>Move both one step; when one reaches NULL, send it to the other list's head.</li><li>When p == q, return it (the join node, or NULL).</li></ol>
@@ -671,10 +680,11 @@ start();
 
 <div class="day newq">Mon, 7 Dec 2026 · L10</div>
 <div class="q" id="p-25">
-  <h2>25. Reverse Nodes in k-Group <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <h2>25. Reverse Nodes in k-Group <span style="font-size:13px;color:#c0561a">· Hard</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/reverse-nodes-in-k-group/">leetcode.com/problems/reverse-nodes-in-k-group</a></div>
   <p>Reverse every block of k nodes; a last block with fewer than k stays as it is. 1→2→3→4→5, k=2 → 2→1→4→3→5 · k=3 → 3→2→1→4→5.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har k ka block kaato, reverse karo, wapas jodo.</li><li>k se kam bache → as is.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Work one block of k nodes at a time: cut the block out, reverse it, and stitch it back in. The previous block's tail points to this block's new head; the block's old first node becomes its tail.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px">
@@ -795,7 +805,8 @@ start();
   <h2>Flatten a Linked List <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://www.geeksforgeeks.org/problems/flattening-a-linked-list/1">geeksforgeeks.org/problems/flattening-a-linked-list</a></div>
   <p>Each node has next (next column) and bottom (down a sorted column). Flatten into one sorted list using only bottom. Columns 5-7-8-30 | 10-20 | 19-22-50 | 28-35-40-45 → 5 7 8 10 19 20 22 28 30 35 40 45 50.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har column sorted; right side pehle flatten karo.</li><li>Phir merge (21) bottom ke saath.</li><li>O(N · columns).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Every column is a sorted list, and merging two sorted lists is 21. So flatten everything to my right first (recursion), then merge my column with that result.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL or has no next, it is already flat → return it.</li><li>Flatten everything to the right: root-&gt;next = flatten(root-&gt;next).</li><li>Merge my column with that flattened list (21's merge, along bottom).</li><li>Return the merged head.</li></ol>
@@ -893,10 +904,11 @@ start();
 
 <div class="day newq">Mon, 7 Dec 2026 · L12</div>
 <div class="q" id="p-138">
-  <h2>138. Copy List with Random Pointer <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>138. Copy List with Random Pointer <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/copy-list-with-random-pointer/">leetcode.com/problems/copy-list-with-random-pointer</a></div>
   <p>Each node has next and random (any node or NULL). Make a deep copy: all new nodes, same next/random shape, nothing pointing into the old list.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Map original → copy; pehle sab copies, phir next/random wire.</li><li>O(1) space: copy ko original ke baad interleave, phir alag.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>A random pointer can point to a node whose copy doesn't exist yet. So first make every copy, remembering original → copy in a map; then wire next and random by looking copies up in the map.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Pass 1: walk the list and make a copy of every node; store mp[original] = copy.</li><li>Pass 2: walk again; set mp[curr]-&gt;next = mp[curr-&gt;next].</li><li>In the same pass, set mp[curr]-&gt;random = mp[curr-&gt;random] (mp[NULL] is NULL).</li><li>Return mp[head].</li></ol>

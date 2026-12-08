@@ -53,10 +53,11 @@
 
 <div class="day newq">Mon, 7 Dec 2026 · I1</div>
 <div class="q" id="p-56">
-  <h2>56. Merge Intervals <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>56. Merge Intervals <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/merge-intervals/">leetcode.com/problems/merge-intervals</a></div>
   <p>Merge all overlapping intervals. [[1,3],[2,6],[8,10],[15,18]] → [[1,6],[8,10],[15,18]].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Start se sort; overlapping padosi ban jaate hain.</li><li>start ≤ last end → end stretch; warna naya interval.</li><li>O(n log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>After sorting by start, overlapping intervals sit next to each other. Walk once: if the next one starts before the last merged one ends, stretch the end; otherwise start a new interval.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort intervals by start.</li><li>Put the first interval into the answer.</li><li>For each next interval: if start ≤ last end → last end = max(last end, its end).</li><li>Otherwise push it as a new interval.</li></ol>
@@ -147,7 +148,8 @@ start();
   <h2>57. Insert Interval <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/insert-interval/">leetcode.com/problems/insert-interval</a></div>
   <p>Intervals are sorted and non-overlapping. Insert newInterval and merge. [[1,3],[6,9]], new [2,5] → [[1,5],[6,9]].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Teen phase: pehle wale, overlapping merge, baad wale.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Three phases in one pass: everything that ends before the new one starts goes in unchanged; everything that overlaps gets swallowed into the new one; everything after goes in unchanged.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Add intervals that end before newInterval starts.</li><li>While intervals overlap (start ≤ new end): new start = min, new end = max.</li><li>Add the merged newInterval.</li><li>Add the rest.</li></ol>
@@ -176,7 +178,8 @@ start();
   <h2>452. Minimum Number of Arrows to Burst Balloons <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/">leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons</a></div>
   <p>Balloons are intervals; one arrow at x bursts every balloon with start ≤ x ≤ end. Min arrows. [[10,16],[2,8],[1,6],[7,12]] → 2.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>End se sort; pehla arrow earliest end pe.</li><li>start &gt; arrowPos → naya arrow.</li><li>O(n log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Sort by end. Shoot the first arrow at the earliest end — that bursts every balloon starting before it. The next balloon that starts after that point needs a new arrow at its end.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort balloons by end.</li><li>arrows = 1, arrowPos = first end.</li><li>For each balloon: if its start &gt; arrowPos, it isn't hit → arrows++, arrowPos = its end.</li><li>Return arrows.</li></ol>
@@ -211,7 +214,8 @@ start();
   <h2>435. Non-overlapping Intervals <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/non-overlapping-intervals/">leetcode.com/problems/non-overlapping-intervals</a></div>
   <p>Remove the minimum number of intervals so the rest don't overlap. [[1,2],[2,3],[3,4],[1,3]] → 1.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>End se sort, earliest end wala rakho.</li><li>start &lt; lastEnd → remove count++.</li><li>O(n log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>To keep as many as possible, always keep the interval that ends earliest — it leaves the most room. Sort by end; any interval that starts before the last kept end has to go.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort by end.</li><li>Keep the first; lastEnd = its end.</li><li>For each next: start &lt; lastEnd → overlap → remove it (count++).</li><li>Otherwise keep it: lastEnd = its end.</li></ol>
@@ -238,7 +242,8 @@ start();
   <h2>253. Meeting Rooms II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/meeting-rooms-ii/">leetcode.com/problems/meeting-rooms-ii</a></div>
   <p>Minimum number of rooms for all meetings. [[0,30],[5,10],[15,20]] → 2.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Start se sort; min-heap mein end times.</li><li>top ≤ start → room free (pop); push end. Answer = heap size.</li><li>O(n log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Sort by start. Keep a min-heap of end times of meetings currently using a room. When a meeting starts, if the earliest-ending room is already free, reuse it; otherwise open a new room. The heap size is the answer.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort meetings by start.</li><li>For each meeting: if the heap's smallest end ≤ this start, pop it (room freed).</li><li>Push this meeting's end.</li><li>Answer = max heap size (it ends as the heap size).</li></ol>
@@ -263,7 +268,8 @@ start();
   <h2>986. Interval List Intersections <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/interval-list-intersections/">leetcode.com/problems/interval-list-intersections</a></div>
   <p>Two sorted lists of disjoint closed intervals; return their intersections. A=[[0,2],[5,10]], B=[[1,5],[8,12]] → [[1,2],[5,5],[8,10]].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Do pointers; overlap = [max start, min end] agar valid.</li><li>Jo pehle khatam ho wo aage.</li><li>O(n + m).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Two pointers. Two intervals overlap on [max of starts, min of ends] if that is valid. Then drop whichever interval ends first — it can't overlap anything further.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>i on A, j on B.</li><li>lo = max(starts), hi = min(ends); if lo ≤ hi, add [lo, hi].</li><li>Move the pointer whose interval ends first.</li><li>Stop when either list is done.</li></ol>

@@ -53,10 +53,11 @@
 
 <div class="day newq">Mon, 7 Dec 2026 · W1</div>
 <div class="q" id="p-3">
-  <h2>3. Longest Substring Without Repeating Characters <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>3. Longest Substring Without Repeating Characters <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/">leetcode.com/problems/longest-substring-without-repeating-characters</a></div>
   <p>"abcabcbb" → 3 ("abc"), "bbbbb" → 1, "pwwkew" → 3 ("wke").</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Window mein repeat nahi; last[c] = character ka last index.</li><li>Repeat window ke andar hai to left = last[c] + 1.</li><li>ans = max(r − l + 1). O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Sliding window that never contains a repeat. Remember the last index of each character; when the new character was seen inside the window, jump left to just after that old position.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>last[c] = last index where c was seen (−1 at first).</li><li>For each right: if last[s[right]] ≥ left, move left = last[s[right]] + 1.</li><li>Update last[s[right]] = right.</li><li>ans = max(ans, right − left + 1).</li></ol>
@@ -141,7 +142,8 @@ start();
   <h2>424. Longest Repeating Character Replacement <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/longest-repeating-character-replacement/">leetcode.com/problems/longest-repeating-character-replacement</a></div>
   <p>Replace at most k characters to get the longest block of one letter. "AABABBA", k=1 → 4.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Window valid hai agar length − maxFreq ≤ k.</li><li>Invalid → left sikodo.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>A window is fixable if (window length − count of its most common letter) ≤ k — the rest are the ones you replace. Grow right; if the window needs more than k replacements, shrink from the left.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Count letters in the window; maxf = highest count seen.</li><li>Add s[right], update maxf.</li><li>While (window length − maxf) &gt; k: remove s[left], left++.</li><li>ans = max(ans, window length).</li></ol>
@@ -171,7 +173,8 @@ start();
   <h2>438. Find All Anagrams in a String <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/find-all-anagrams-in-a-string/">leetcode.com/problems/find-all-anagrams-in-a-string</a></div>
   <p>Start indices of p's anagrams in s. s="cbaebabacd", p="abc" → [0,6].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Fixed window |p|; dono ke counts compare.</li><li>Ek add, ek remove; equal → index save.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Fixed-size window of length |p|. Keep letter counts of the window and of p; slide one step at a time (add the new letter, remove the old). Whenever the counts are equal, it's an anagram.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Count p into need[26].</li><li>Add s[i] to have[26].</li><li>If i ≥ |p|, remove s[i − |p|] (the letter that left the window).</li><li>If have == need → push i − |p| + 1.</li></ol>
@@ -196,10 +199,11 @@ start();
 
 <div class="day newq">Mon, 7 Dec 2026 · W4</div>
 <div class="q" id="p-76">
-  <h2>76. Minimum Window Substring <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <h2>76. Minimum Window Substring <span style="font-size:13px;color:#c0561a">· Hard</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/minimum-window-substring/">leetcode.com/problems/minimum-window-substring</a></div>
   <p>Smallest window of s containing every character of t (with counts). s="ADOBECODEBANC", t="ABC" → "BANC".</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Right badhao jab tak sab mil na jaye (missing == 0).</li><li>Phir left sikodo jab tak valid, smallest record.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Grow right until the window has everything (missing == 0). Then shrink from the left as long as it still has everything, recording the smallest. Count "missing" so the check is O(1).</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>need[c] = counts of t; missing = |t|.</li><li>Add s[right]: if need[c] &gt; 0 it was useful → missing−−; need[c]−−.</li><li>While missing == 0: record the window, then remove s[left]: need[c]++, if need[c] &gt; 0 → missing++; left++.</li><li>Return the smallest window.</li></ol>
@@ -231,7 +235,8 @@ start();
   <h2>11. Container With Most Water <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/container-with-most-water/">leetcode.com/problems/container-with-most-water</a></div>
   <p>Two lines form a container; max water. [1,8,6,2,5,4,8,3,7] → 49.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Do pointers, sabse chauda se shuru.</li><li>Area chhoti line se limited → chhoti wali andar move.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Start with the widest pair. Area is limited by the shorter line, so moving the taller one inward can only lose width without gaining height — always move the shorter one.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>left = 0, right = n − 1.</li><li>area = min(h[left], h[right]) × (right − left); keep the max.</li><li>Move the pointer at the shorter line inward.</li><li>Stop when they meet.</li></ol>
@@ -255,7 +260,8 @@ start();
   <h2>15. 3Sum <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/3sum/">leetcode.com/problems/3sum</a></div>
   <p>All unique triplets summing to 0. [-1,0,1,2,-1,-4] → [[-1,-1,2],[-1,0,1]].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Sort, ek fix karo, baaki Two Sum two pointers se.</li><li>Duplicates skip.</li><li>O(n²).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Sort. Fix the first number, then it's Two Sum on a sorted array with two pointers. Skip equal numbers so each triplet appears once.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort.</li><li>For each i (skip if nums[i] == nums[i−1]): left = i + 1, right = n − 1.</li><li>sum &lt; 0 → left++; sum &gt; 0 → right−−; sum == 0 → save, move both and skip duplicates.</li><li>Stop i when nums[i] &gt; 0 (optional speed-up).</li></ol>
@@ -291,7 +297,8 @@ start();
   <h2>1. Two Sum <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/two-sum/">leetcode.com/problems/two-sum</a></div>
   <p>Indices of two numbers adding to target. [2,7,11,15], 9 → [0,1].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har x ke liye partner = target − x.</li><li>Map mein hai → answer; warna x store.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>For each number x, the partner you need is target − x. A hashmap of numbers seen so far → index answers "have I seen the partner?" in O(1).</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Walk the array.</li><li>need = target − nums[i].</li><li>If need is in the map → return {map[need], i}.</li><li>Else store nums[i] → i.</li></ol>
@@ -316,7 +323,8 @@ start();
   <h2>128. Longest Consecutive Sequence <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/longest-consecutive-sequence/">leetcode.com/problems/longest-consecutive-sequence</a></div>
   <p>Longest run of consecutive numbers, O(n). [100,4,200,1,3,2] → 4 (1,2,3,4).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Set mein daalo; sirf run ke start se gino (x − 1 nahi hai).</li><li>Phir x+1, x+2 … chalao.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Put everything in a set. Only start counting from a number that begins a run (x − 1 is not in the set); then walk x+1, x+2, … Each number is visited at most twice → O(n).</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put all numbers into an unordered_set.</li><li>For each x: if x − 1 is in the set, skip (not a start).</li><li>Else count up while x + len is in the set.</li><li>ans = max(ans, len).</li></ol>
@@ -343,7 +351,8 @@ start();
   <h2>3026. Maximum Good Subarray Sum <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/maximum-good-subarray-sum/">leetcode.com/problems/maximum-good-subarray-sum</a></div>
   <p>A subarray is good if |first − last| == k. Max sum of a good subarray (0 if none). [1,2,3,4,5,6], k=1 → 11 ([5,6]).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>End j ke liye start pe nums[j] ± k chahiye.</li><li>Map: value → us se pehle ka sabse chhota prefix.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Sum(i..j) = pre[j+1] − pre[i]. For the end j, the start must hold nums[j] − k or nums[j] + k; to maximise, use the smallest prefix sum seen before such a start. A map value → smallest prefix before it does it.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Keep prefix sum pre and a map best[v] = smallest pre just before an index holding v.</li><li>At j: for v in {nums[j] − k, nums[j] + k}: if best has v → ans = max(ans, pre + nums[j] − best[v]).</li><li>Store best[nums[j]] = min(best[nums[j]], pre) (pre before adding nums[j]).</li><li>Add nums[j] to pre; answer 0 if none found.</li></ol>
@@ -371,7 +380,8 @@ start();
   <h2>523. Continuous Subarray Sum <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/continuous-subarray-sum/">leetcode.com/problems/continuous-subarray-sum</a></div>
   <p>Is there a subarray of length ≥ 2 whose sum is a multiple of k? [23,2,4,6,7], k=6 → true ([2,4]).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Same remainder do baar, kam se kam 2 door.</li><li>Map mein remainder ka FIRST index; mp[0] = −1.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Same remainder twice → the part in between is a multiple of k (974). Store the FIRST index of each remainder; a match counts only if it is at least 2 apart.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>mp[0] = −1 (empty prefix).</li><li>Add nums[i] to sum; rem = sum % k.</li><li>If rem was seen at j and i − j ≥ 2 → true.</li><li>If rem is new, store mp[rem] = i (first index only).</li></ol>

@@ -147,7 +147,8 @@
   <h2>104. Maximum Depth of Binary Tree <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/">leetcode.com/problems/maximum-depth-of-binary-tree/</a></div>
   <p>Nodes on the longest root-to-leaf path. [3,9,20,null,null,15,7] → 3.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Depth = 1 + max(left, right); null → 0.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>My depth = 1 (me) + the deeper of my two children.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL, return 0.</li><li>Get the depth of left and right.</li><li>Return 1 + the bigger one.</li></ol>
@@ -168,7 +169,8 @@
   <h2>110. Balanced Binary Tree <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/balanced-binary-tree/">leetcode.com/problems/balanced-binary-tree/</a></div>
   <p>Balanced if at every node |left height − right height| ≤ 1.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Height jaisa, par unbalanced pe −1 return.</li><li>|L − R| &gt; 1 → −1.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Compute height like 104, but send −1 up as a signal once any node is unbalanced.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL, return 0.</li><li>Get the left height; if it is −1, return −1. Same for the right.</li><li>If they differ by more than 1, return −1.</li><li>Otherwise return 1 + max(left, right).</li></ol>
@@ -195,7 +197,8 @@
   <h2>543. Diameter of Binary Tree <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/diameter-of-binary-tree/">leetcode.com/problems/diameter-of-binary-tree/</a></div>
   <p>Longest path in edges between any two nodes (need not pass through root).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har node pe lh + rh se diameter update.</li><li>Return 1 + max(lh, rh).</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>The longest path bending at a node = left height + right height. Check it at every node, keep the max.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL, return 0.</li><li>Get lh and rh.</li><li>Update maxi with lh + rh (the path bending here).</li><li>Return 1 + max(lh, rh).</li></ol>
@@ -219,10 +222,11 @@
 
 <div class="day newq">Sun, 6 Dec 2026 · T4</div>
 <div class="q" id="p-124">
-  <h2>124. Binary Tree Maximum Path Sum <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <h2>124. Binary Tree Maximum Path Sum <span style="font-size:13px;color:#c0561a">· Hard</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/binary-tree-maximum-path-sum/">leetcode.com/problems/binary-tree-maximum-path-sum/</a></div>
   <p>Largest sum of values along any path; values can be negative.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>left = max(0, gain(left)), right same.</li><li>ans = max(ans, val + left + right); return val + max(left, right).</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Diameter with values. Best path bending at a node = val + left gain + right gain; a negative side is ignored (take 0).</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL, return 0.</li><li>Get the left and right gains; drop a negative one (use 0).</li><li>Update maxi with val + left + right.</li><li>Return val + the bigger gain.</li></ol>
@@ -248,10 +252,11 @@
 
 <div class="day newq">Sun, 6 Dec 2026 · T5</div>
 <div class="q" id="p-236">
-  <h2>236. Lowest Common Ancestor of a Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>236. Lowest Common Ancestor of a Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/">leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree</a></div>
   <p>Deepest node with both p and q under it (a node is under itself). [3,5,1,6,2,0,8,null,null,7,4]: p=5,q=1 → 3 · p=6,q=4 → 5 · p=5,q=4 → 5.</p>
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>null, p ya q → node return.</li><li>Left aur right dono mile → main LCA; ek hi mila to wahi return.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Left says "I found p", right says "I found q" → the current node is the first node whose left and right subtrees hold the two targets → return myself.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>If the node is NULL, p or q, return it.</li><li>Ask the left and right subtrees.</li><li>If both found something, this node is the LCA.</li><li>Otherwise return whichever side isn't NULL.</li></ol>
@@ -359,10 +364,11 @@ start();
 
 <div class="day newq">Sun, 6 Dec 2026 · T6</div>
 <div class="q" id="p-662">
-  <h2>662. Maximum Width of Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>662. Maximum Width of Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/maximum-width-of-binary-tree/">leetcode.com/problems/maximum-width-of-binary-tree</a></div>
   <p>Width of a level = leftmost to rightmost, counting the empty spots in between. Return the max width.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Heap jaisa index: left 2i+1, right 2i+2.</li><li>Level BFS; overflow se bachne ke liye level ke min se shift.</li><li>width = last − first + 1.</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Number the nodes like a heap (root 0, left 2i+1, right 2i+2), so missing nodes still use up their numbers. Width of a level = last − first + 1.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS with (node, position).</li><li>At each level, subtract the level's first position so numbers stay small.</li><li>Note the first and last positions; push children at 2k+1 and 2k+2.</li><li>Update maxi with last − first + 1.</li></ol>
@@ -482,7 +488,8 @@ start();
   <h2>Children Sum Property <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://takeuforward.org/data-structure/check-for-children-sum-property-in-a-binary-tree/">takeuforward.org · children sum property</a></div>
   <p>Change the tree so every node = left child + right child. Values can only be increased.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Neeche jaate waqt bada value push karo.</li><li>Upar aate waqt node = left + right.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Values can't go down, so push the bigger value down first (children never end up too small), then on the way back up set parent = left + right.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Going down: if the children sum is ≥ the node, set the node to that sum; otherwise set both children to the node's value.</li><li>Recurse left and right.</li><li>Coming back up: if the node has children, set it to left + right.</li></ol>
@@ -586,10 +593,11 @@ start();
 
 <div class="day newq">Mon, 7 Dec 2026 · T8</div>
 <div class="q" id="p-863">
-  <h2>863. All Nodes Distance K in Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>863. All Nodes Distance K in Binary Tree <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/">leetcode.com/problems/all-nodes-distance-k-in-binary-tree</a></div>
   <p>All nodes exactly k edges from target, moving up or down. target 5, k 2 → [7, 4, 1].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Parent map banao → tree graph ban jaata (left, right, parent).</li><li>Target se BFS k levels, vis ke saath.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>A tree only goes down. Store each node's parent, so every node has 3 neighbours (left, right, parent) — now it's a graph. BFS k levels from target.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS the tree once and store each node's parent.</li><li>BFS from the target with a visited map, pushing left, right and parent.</li><li>Stop when the distance equals k.</li><li>The queue now holds the answer.</li></ol>
@@ -726,7 +734,8 @@ start();
   <h2>2385. Amount of Time for Binary Tree to Be Infected <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/">leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected</a></div>
   <p>Infection starts at value start and spreads each minute to left, right and parent. Minutes until the whole tree is infected. [1,5,3,null,4,10,6,9,2], start 3 → 4.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>863 jaisa: parent map + BFS.</li><li>Har level jo naya infect kare = +1 minute.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Exactly 863: parent map, then BFS from start. 863 stops at level k; here keep going until the queue is empty and count the levels that infected someone new.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS once: store parents and find the start node.</li><li>BFS from start with a visited map, pushing left, right and parent.</li><li>Add 1 minute for each level that infects someone new.</li><li>Return the minutes when the queue is empty.</li></ol>
@@ -768,7 +777,8 @@ start();
   <h2>199. Binary Tree Right Side View <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/binary-tree-right-side-view/">leetcode.com/problems/binary-tree-right-side-view</a></div>
   <p>Nodes visible from the right, top to bottom. [1,2,3,null,5,null,4] → [1,3,4] · [1,2] → [1,2].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Level BFS; har level ka last node.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>From the right you see the last node of each level.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS level by level.</li><li>In each level, the last node (i == size − 1) is the one you see.</li><li>Add it to the answer.</li></ol>
@@ -805,7 +815,8 @@ start();
   <h2>103. Binary Tree Zigzag Level Order Traversal <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/">leetcode.com/problems/binary-tree-zigzag-level-order-traversal</a></div>
   <p>Level order with direction alternating each level. [3,9,20,null,null,15,7] → [[3],[20,9],[15,7]].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Level BFS; har level alternate direction mein bharo.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Plain BFS; only the order you write each level flips.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS level by level with a leftToRight flag.</li><li>Place each node at index i or size − 1 − i in the level vector.</li><li>Add the level, then flip the flag.</li></ol>
@@ -842,7 +853,8 @@ start();
   <h2>98. Validate Binary Search Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/validate-binary-search-tree/">leetcode.com/problems/validate-binary-search-tree</a></div>
   <p>Everything in the left subtree &lt; node &lt; everything in the right subtree. Trap: [5,4,6,null,null,3,7] is false (3 sits in 5's right subtree).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har node (min, max) range ke andar.</li><li>Left: max = val; right: min = val. long long limits.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Each node must stay inside a (min, max) range set by its ancestors; parent-vs-child alone is not enough.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Start with the range (−∞, +∞).</li><li>If the node is outside its range, return false.</li><li>Go left with max = node value, and right with min = node value.</li></ol>
@@ -867,7 +879,8 @@ start();
   <h2>297. Serialize and Deserialize Binary Tree <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/serialize-and-deserialize-binary-tree/">leetcode.com/problems/serialize-and-deserialize-binary-tree</a></div>
   <p>Turn a tree into a string and back. [1,2,3,null,null,4,5] ↔ "1,2,#,#,3,4,#,#,5,#,#,".</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Preorder, null ko &quot;#&quot;.</li><li>Deserialize: same preorder mein token padh ke banao.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Preorder with a marker for null. Because every null is written, the string pins the shape exactly, and you can rebuild it by reading the values back in the same preorder.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>serialize: NULL → "#,"; else value + "," then serialize left, then right.</li><li>deserialize: split the string by "," into a queue of tokens.</li><li>build(): pop a token; "#" → NULL; else make a node, node-&gt;left = build(), node-&gt;right = build().</li><li>Return build().</li></ol>
@@ -907,7 +920,8 @@ start();
   <h2>113. Path Sum II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/path-sum-ii/">leetcode.com/problems/path-sum-ii</a></div>
   <p>All root-to-leaf paths whose sum equals target.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>DFS path + remaining sum; leaf pe 0 → save.</li><li>Lautte waqt pop (backtracking).</li><li>O(n²) worst.</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>DFS carrying the current path and remaining sum. At a leaf with remaining 0, save the path. Pop the node when returning (backtracking), so the path vector is reused.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dfs(node, remain): NULL → return.</li><li>Push node-&gt;val; remain −= val.</li><li>Leaf and remain == 0 → save the path. Else recurse left and right.</li><li>Pop node-&gt;val before returning.</li></ol>
@@ -939,7 +953,8 @@ start();
   <h2>437. Path Sum III <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/path-sum-iii/">leetcode.com/problems/path-sum-iii</a></div>
   <p>Count downward paths (any start, any end) summing to target.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>560 tree pe: path ke prefix sums map mein.</li><li>ans += mp[cur − target]; lautte waqt mp[cur]−−.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>560 Subarray Sum Equals K, but on the root-to-node path. Keep prefix sums of the current path in a map; at each node add map[cur − target]. Remove the node's prefix when going back up.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>mp[0] = 1; dfs(node, cur).</li><li>cur += val; ans += mp[cur − target].</li><li>mp[cur]++, recurse left and right.</li><li>mp[cur]−− (backtrack) before returning.</li></ol>
@@ -968,7 +983,8 @@ start();
   <h2>1038. Binary Search Tree to Greater Sum Tree <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/binary-search-tree-to-greater-sum-tree/">leetcode.com/problems/binary-search-tree-to-greater-sum-tree</a></div>
   <p>Replace each node's value with itself + all larger values in the BST.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Reverse inorder (right, node, left) = bade se chhota.</li><li>Running sum se node update.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Reverse inorder (right → node → left) visits values from largest to smallest. Keep a running sum: each node becomes the sum of everything seen so far plus itself.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Keep sum = 0.</li><li>Visit the right subtree first.</li><li>sum += node-&gt;val; node-&gt;val = sum.</li><li>Then visit the left subtree.</li></ol>
@@ -993,7 +1009,8 @@ start();
   <h2>987. Vertical Order Traversal of a Binary Tree <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/">leetcode.com/problems/vertical-order-traversal-of-a-binary-tree</a></div>
   <p>Group nodes by column (left = col − 1, right = col + 1), top to bottom; same row and column → sort by value.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har node ko (col, row); map col → (row → multiset).</li><li>Sorted order mein flatten.</li><li>O(n log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Give each node (col, row). A map col → (map row → multiset of values) keeps everything sorted automatically: columns left to right, rows top to bottom, values ascending.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>BFS (or DFS) carrying (node, col, row).</li><li>Insert node-&gt;val into mp[col][row] (a multiset).</li><li>Push children with (col − 1, row + 1) and (col + 1, row + 1).</li><li>Walk mp in order and flatten each column.</li></ol>
@@ -1027,7 +1044,8 @@ start();
   <h2>2096. Step-By-Step Directions From a Binary Tree Node to Another <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/">leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another</a></div>
   <p>Shortest directions from start to dest: "U" up, "L"/"R" down. [5,1,2,3,null,6,4], 3 → 6 gives "UURL".</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Dono ka root se path (L/R) nikalo.</li><li>Common prefix hatao; start ke bache = U, dest ke bache as is.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Find the root-to-node path (as L/R letters) for both nodes. Drop their common prefix — that part is above the LCA. Then go up once per remaining letter of the start path, and follow the rest of the dest path.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>find(root, x, path): DFS writing L/R; true when x is found.</li><li>Get pathS and pathD.</li><li>Skip the common prefix i.</li><li>Answer = "U" × (pathS.size() − i) + pathD.substr(i).</li></ol>

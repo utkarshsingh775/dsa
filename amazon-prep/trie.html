@@ -56,7 +56,8 @@
   <h2>208. Implement Trie (Prefix Tree) <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/implement-trie-prefix-tree/">leetcode.com/problems/implement-trie-prefix-tree</a></div>
   <p>insert(word), search(word) = exact word stored?, startsWith(prefix) = any word with this prefix? insert apple → search app false, startsWith app true → insert app → search app true.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Node = child[26] + isEnd.</li><li>insert: missing child banao; search: end pe isEnd; startsWith: bas path mile.</li><li>O(L).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Store words letter by letter down a tree. Each node has 26 child slots (a–z) and an isEnd flag meaning "a word ends here". Words with the same prefix share the same path.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Node: Node* child[26] (all NULL at first) and bool isEnd = false.</li><li>insert: start at root; for each letter, create the child if it is missing, then move into it; at the end mark isEnd = true.</li><li>search: walk letter by letter; a missing child → false; at the end return isEnd.</li><li>startsWith: walk the same way; if the whole prefix is found → true (no isEnd check).</li></ol>
@@ -194,7 +195,8 @@ start();
   <h2>1268. Search Suggestions System <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/search-suggestions-system/">leetcode.com/problems/search-suggestions-system</a></div>
   <p>After each typed character of searchWord, suggest up to 3 lexicographically smallest products with that prefix. products [mobile,mouse,moneypot,monitor,mousepad], "mouse" → [[mobile,moneypot,monitor],[mobile,moneypot,monitor],[mouse,mousepad],[mouse,mousepad],[mouse,mousepad]].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Products sort karke trie mein; har node pe pehle 3 words.</li><li>searchWord ke har letter pe node ki list.</li><li>O(total chars).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Build a trie of the products. Each node keeps the (up to 3) smallest words passing through it — insert products in sorted order and only keep the first 3. Then walk the trie with searchWord and read each node's list.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort products.</li><li>Insert each into the trie; at every node on its path, add the word if that node has fewer than 3.</li><li>Walk searchWord: for each letter move to the child and output its list.</li><li>If the child is missing, every later answer is empty.</li></ol>

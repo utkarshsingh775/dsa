@@ -56,7 +56,8 @@
   <h2>78. Subsets <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/subsets/">leetcode.com/problems/subsets</a></div>
   <p>All subsets of distinct numbers. [1,2,3] → [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]] (any order).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har element: lo ya chhodo → 2ⁿ subsets.</li><li>Pick → push, recurse, pop.</li><li>O(n · 2ⁿ).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Every element has two choices: take it or skip it. Walking those choices for every index gives all 2ⁿ subsets — pick / not pick recursion.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>solve(i, cur): if i == n, save cur.</li><li>Not pick: solve(i + 1, cur).</li><li>Pick: push nums[i], solve(i + 1, cur), then pop it (backtrack).</li><li>Start with solve(0, []).</li></ol>
@@ -93,7 +94,8 @@
   <h2>39. Combination Sum <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/combination-sum/">leetcode.com/problems/combination-sum</a></div>
   <p>Distinct candidates, each usable unlimited times; all combinations summing to target. [2,3,6,7], 7 → [[2,2,3],[7]].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Pick pe same index pe ruko (unlimited), not pick pe aage.</li><li>target 0 → save; &lt; 0 ya end → return.</li><li>Exponential.</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Pick / not pick again, but on "pick" you stay at the same index (you may use it again) — exactly like unlimited Coin Change. Stop when target hits 0 (found) or the index runs out.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>solve(i, target, cur): if target == 0 → save cur.</li><li>If i == n or target &lt; 0 → return.</li><li>Pick: if candidates[i] ≤ target, push it and recurse with the SAME i and target − value, then pop.</li><li>Not pick: recurse with i + 1.</li></ol>
@@ -125,7 +127,8 @@
   <h2>22. Generate Parentheses <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/generate-parentheses/">leetcode.com/problems/generate-parentheses</a></div>
   <p>All valid strings of n pairs. n = 3 → ((())), (()()), (())(), ()(()), ()()().</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>&quot;(&quot; jab open &lt; n; &quot;)&quot; jab close &lt; open.</li><li>Length 2n → save.</li><li>Catalan.</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Build left to right. You may add "(" while open &lt; n, and ")" only while close &lt; open (so it never goes invalid). When the length is 2n, it is valid.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>solve(cur, open, close): if cur has 2n chars → save.</li><li>If open &lt; n → add "(" and recurse.</li><li>If close &lt; open → add ")" and recurse.</li><li>Start with solve("", 0, 0).</li></ol>
@@ -150,7 +153,8 @@
   <h2>79. Word Search <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/word-search/">leetcode.com/problems/word-search</a></div>
   <p>Does the grid contain word, moving up/down/left/right, not reusing a cell? board ABCE/SFCS/ADEE, "ABCCED" → true.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har cell se DFS letter-by-letter; path pe cell &quot;#&quot; mark.</li><li>Lautte waqt wapas letter (backtrack).</li><li>O(n·m·4^L).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Try every cell as a start; DFS letter by letter into the 4 neighbours. Mark a cell while it is on the current path so it is not reused, and unmark it when you come back (backtracking).</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>For every cell, if dfs(r, c, 0) → true.</li><li>dfs: if k == word length → true; out of grid or board[r][c] ≠ word[k] → false.</li><li>Mark board[r][c] = '#', try the 4 directions with k + 1.</li><li>Restore the letter and return whether any direction worked.</li></ol>

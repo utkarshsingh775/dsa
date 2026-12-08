@@ -55,11 +55,12 @@
 <div class="day newq">Fri, 4 Dec 2026 · DP1</div>
 
 <div class="q" id="p-198">
-  <h2>198. House Robber <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>198. House Robber <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/house-robber/">leetcode.com/problems/house-robber</a></div>
   <p>Max money from a row of houses; can't rob two adjacent houses.</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har ghar pe do choice: lo (arr[i] + f(i+2)) ya chhodo (f(i+1)), max lo.</li><li>dp[i] = i se end tak best; do variables se space O(1).</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>At every house I either pick it (take arr[i] and jump to i+2) or don't pick it (go to i+1), and take the max. No houses left → 0.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i) = max( arr[i] + f(i+2), f(i+1) ) &nbsp;·&nbsp; f(i ≥ n) = 0 &nbsp;·&nbsp; answer f(0)</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = 0 → n (calls f(i+1), f(i+2)), so tabulation goes i = n−1 → 0. Base case i ≥ n → 0 becomes dp[n] = dp[n+1] = 0.</p>
@@ -167,7 +168,8 @@
   <div class="link"><a href="https://leetcode.com/problems/house-robber-ii/">leetcode.com/problems/house-robber-ii</a></div>
   <p>Same as House Robber, but houses are in a <b>circle</b>: first and last are neighbours.</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Circle hai to pehla aur aakhri dono saath nahi.</li><li>House Robber do baar: last chhod ke aur first chhod ke, max lo.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>First and last can't both be robbed, so run House Robber twice: once skipping the last house (0..n−2), once skipping the first (1..n−1), and take the max. n == 1 → arr[0].</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i, end) = max( arr[i] + f(i+2, end), f(i+1, end) ) &nbsp;·&nbsp; f(i &gt; end) = 0</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes start → end, so the loop goes end → start. Base case i &gt; end → 0 becomes next1 = next2 = 0.</p>
@@ -225,11 +227,12 @@
 <div class="day newq">Fri, 4 Dec 2026 · DP3</div>
 
 <div class="q" id="p-322">
-  <h2>322. Coin Change <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· unlimited supply</span></h2>
+  <h2>322. Coin Change <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· unlimited supply</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/coin-change/">leetcode.com/problems/coin-change</a></div>
   <p>Fewest coins to make <code>amount</code>, unlimited coins of each type. Impossible → −1.</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har coin pe pick (same coin pe ruko, unlimited) ya not pick (pichla coin), min coins.</li><li>Base: i==0 pe amt % coin[0]==0 to amt/coin[0], warna INF.</li><li>O(n · amount).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Classic unlimited supply. At coin i, pick it (+1 coin, amount goes down, STAY at i because I can reuse it) or don't pick (go to i−1). Take the min. At i == 0, if amt divides by coins[0] → amt/coins[0], else impossible.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i, amt) = min( 1 + f(i, amt − coins[i]), f(i−1, amt) ) &nbsp;·&nbsp; f(0, amt) = amt % coins[0] == 0 ? amt / coins[0] : INF</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = n−1 → 0 and amt goes down, so tabulation goes i = 0 → n−1 and a = 0 → amount. Base case becomes <b>row 0</b>, so the main loop starts at i = 1.</p>
@@ -318,7 +321,8 @@
   <div class="link"><a href="https://leetcode.com/problems/unique-paths/">leetcode.com/problems/unique-paths</a></div>
   <p>m × n grid, start top-left, reach bottom-right, move only right or down. Count the unique paths.</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har cell se neeche ya right; paths = down + right.</li><li>Destination 1, bahar 0. Tabulation bottom-right se.</li><li>O(m·n).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>From (i, j) I either go down or go right; paths from (i, j) = paths going down + paths going right. Destination → 1 path, off the grid → 0.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i, j) = f(i+1, j) + f(i, j+1) &nbsp;·&nbsp; f(m−1, n−1) = 1 &nbsp;·&nbsp; f(off grid) = 0 &nbsp;·&nbsp; answer f(0, 0)</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes (0,0) → (m−1, n−1), so tabulation goes (m−1, n−1) → (0,0): i = m−1 → 0, j = n−1 → 0. Base f(m−1, n−1) = 1 becomes dp[m−1][n−1] = 1; off grid = 0 becomes "only add that side if it's inside".</p>
@@ -414,7 +418,8 @@
   <div class="link"><a href="https://leetcode.com/problems/minimum-path-sum/">leetcode.com/problems/minimum-path-sum</a></div>
   <p>Grid of numbers, top-left → bottom-right, only right or down. Smallest possible path sum.</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Apna value + min(down, right).</li><li>Bahar = 1e9 (INT_MAX nahi, overflow). Tabulation.</li><li>O(m·n).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Unique Paths, but + becomes min and I add my own cell. From (i, j): grid[i][j] + the cheaper of going down or right. Destination → its own value, off grid → INF so it's never picked.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i, j) = grid[i][j] + min( f(i+1, j), f(i, j+1) ) &nbsp;·&nbsp; f(m−1, n−1) = grid[m−1][n−1] &nbsp;·&nbsp; f(off grid) = INF</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes (0,0) → (m−1, n−1), so tabulation goes i = m−1 → 0, j = n−1 → 0. Base becomes dp[m−1][n−1] = grid[m−1][n−1]; off grid = INF becomes "default 1e9 if that side is outside".</p>
@@ -552,7 +557,8 @@
   <div class="link"><a href="https://leetcode.com/problems/jump-game/">leetcode.com/problems/jump-game</a></div>
   <p>nums[i] = max jump from i. Starting at 0, can you reach the last index?</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Greedy: maxReach rakho; agar i &gt; maxReach to false.</li><li>maxReach = max(maxReach, i + nums[i]).</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>DP: from i, try every jump 1..nums[i]; if any reaches the end → true. At / past the end → true; nums[i] = 0 and not at the end → stuck.</b></p>
     <p style="margin:6px 0 0"><b>Greedy (final answer): keep maxReach = farthest index reachable so far. If I'm ever standing beyond maxReach → false.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i) = f(i+1) || f(i+2) || … || f(i+nums[i]) &nbsp;·&nbsp; f(i ≥ n−1) = true</p>
@@ -615,7 +621,8 @@
   <div class="link"><a href="https://leetcode.com/problems/jump-game-ii/">leetcode.com/problems/jump-game-ii</a></div>
   <p>Same as Jump Game, end is always reachable. Return the <b>minimum number of jumps</b>.</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>BFS jaisa: current range scan karke farthest yaad rakho.</li><li>Range khatam (i == end) → jumps++, end = farthest.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>DP: from i, try every jump 1..nums[i] and take 1 + the min of where I land. At / past the end → 0 jumps.</b></p>
     <p style="margin:6px 0 0"><b>Greedy (final answer): BFS by levels. end = where the current level ends, farthest = reach of the next level. When i hits end → jumps++, end = farthest.</b></p>
     <p style="margin:6px 0 0">In plain words: each jump is a round. Scan everything I can reach with the current number of jumps, remember the farthest I could go from any of them; when I finish scanning that range, that's one more jump and my new range ends at farthest. Loop only to n−2 so I don't count an extra jump at the last index.</p>
@@ -727,11 +734,12 @@
 <div class="day newq">Sat, 5 Dec 2026 · DP8</div>
 
 <div class="q" id="p-416">
-  <h2>416. Partition Equal Subset Sum <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· 0/1 knapsack</span></h2>
+  <h2>416. Partition Equal Subset Sum <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· 0/1 knapsack</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/partition-equal-subset-sum/">leetcode.com/problems/partition-equal-subset-sum</a></div>
   <p>Can the array be split into two groups with equal sums?</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Total odd → false. Warna subset sum total/2.</li><li>Pick (row upar, ek baar) ya not pick; OR.</li><li>O(n · sum).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Odd total → false. Otherwise: can I pick numbers that add up to total/2? Subset sum: at each number pick it (target − arr[i], move to i−1 because each is used once) or don't (i−1). Either works → true.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">f(i, t) = f(i−1, t) || f(i−1, t − arr[i]) &nbsp;·&nbsp; f(i, 0) = true &nbsp;·&nbsp; f(0, t) = (arr[0] == t)</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes i = n−1 → 0 and t goes down, so tabulation goes i = 0 → n−1, t = 0 → target. Base: column 0 = true; row 0: only dp[0][arr[0]] = true. Main loop starts at i = 1.</p>
@@ -819,11 +827,12 @@
 <div class="day newq">Sat, 5 Dec 2026 · DP9</div>
 
 <div class="q" id="p-1143">
-  <h2>1143. Longest Common Subsequence <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on strings</span></h2>
+  <h2>1143. Longest Common Subsequence <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on strings</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/longest-common-subsequence/">leetcode.com/problems/longest-common-subsequence</a></div>
   <p>Length of the longest subsequence present in both strings.</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Last chars match → 1 + diag; warna max(up, left).</li><li>Empty string → 0; +1 shift wali table.</li><li>O(n·m).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Compare the last chars. Match → 1 + f(i−1, j−1) (move both). No match → max(f(i−1, j), f(i, j−1)) (drop one from either). Empty string → 0.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">match: 1 + f(i−1, j−1) &nbsp;·&nbsp; else: max(f(i−1, j), f(i, j−1)) &nbsp;·&nbsp; f(i&lt;0 or j&lt;0) = 0</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> recursion goes (n−1, m−1) → base at −1, so tabulation goes i = 1 → n, j = 1 → m with a <b>+1 shift</b> (dp[i][j] = first i and first j chars). Base −1 becomes row 0 = col 0 = 0; s1[i] becomes s1[i−1].</p>
@@ -975,7 +984,8 @@ reverse(ans.begin(),ans.end());</pre>
   <div class="link"><a href="https://leetcode.com/problems/distinct-subsequences/">leetcode.com/problems/distinct-subsequences</a></div>
   <p>Count the ways to pick chars from s (in order) to spell t. "rabbbit" / "rabbit" → 3.</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Match → use (i−1, j−1) + skip (i−1, j); no match → skip.</li><li>t khatam → 1, s khatam → 0 (pehle j check).</li><li>O(n·m).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Compare last chars. Match → two options, use it f(i−1, j−1) or skip it f(i−1, j), add them (counting). No match → skip s[i]. t finished → 1 way, s finished first → 0. Check j first.</b></p>
     <p style="margin:6px 0 0;font-family:monospace">match: f(i−1, j−1) + f(i−1, j) &nbsp;·&nbsp; else: f(i−1, j) &nbsp;·&nbsp; f(i, −1) = 1 &nbsp;·&nbsp; f(−1, j ≥ 0) = 0</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> same +1 shift as LCS: i = 1 → n, j = 1 → m. Base j &lt; 0 → 1 becomes column 0 = 1; i &lt; 0 → 0 becomes row 0 = 0.</p>
@@ -1055,11 +1065,12 @@ reverse(ans.begin(),ans.end());</pre>
 <div class="day newq">Sat, 5 Dec 2026 · DP11</div>
 
 <div class="q" id="p-72">
-  <h2>72. Edit Distance <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on strings</span></h2>
+  <h2>72. Edit Distance <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on strings</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/edit-distance/">leetcode.com/problems/edit-distance</a></div>
   <p>Fewest insert / delete / replace operations to turn word1 into word2. "horse" → "ros" = 3.</p>
 
-  <div class="idea">💡 <b>Intuition (in my words)</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Match → free, dono move. Warna 1 + min(insert, delete, replace).</li><li>Base: ek string khaali → doosri ki length.</li><li>O(n·m).</li></ol></div>
+<div class="idea">💡 <b>Intuition (in my words)</b>
     <p style="margin:6px 0 0"><b>Compare last chars. Match → free, move both. No match → 1 + min of the 3 operations. s1 used up → insert the rest of s2 (j+1); s2 used up → delete the rest of s1 (i+1).</b></p>
     <p style="margin:6px 0 0;font-family:monospace">match: f(i−1, j−1) &nbsp;·&nbsp; else: 1 + min( f(i, j−1), f(i−1, j), f(i−1, j−1) ) &nbsp;·&nbsp; f(−1, j) = j+1 &nbsp;·&nbsp; f(i, −1) = i+1</p>
     <p style="margin:6px 0 0">🔁 <b>Recursion → Tabulation:</b> +1 shift, i = 1 → n, j = 1 → m. Base f(−1, j) = j+1 becomes row 0: dp[0][j] = j; f(i, −1) = i+1 becomes column 0: dp[i][0] = i.</p>
@@ -1146,11 +1157,12 @@ reverse(ans.begin(),ans.end());</pre>
 <div class="day newq">Sat, 5 Dec 2026 · DP12</div>
 
 <div class="q" id="p-300">
-  <h2>300. Longest Increasing Subsequence <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on LIS</span></h2>
+  <h2>300. Longest Increasing Subsequence <span style="font-size:13px;color:#c0561a">· Medium</span> <span style="font-size:12px;color:#2b5fd9;font-weight:700">· DP on LIS</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/longest-increasing-subsequence/">leetcode.com/problems/longest-increasing-subsequence</a> · Striver DP 41: <a href="https://www.youtube.com/watch?v=ekcwMsSIzVc">video 1</a>, <a href="https://www.youtube.com/watch?v=IFfYfonAFGc">video 2</a></div>
   <p>Length of the longest strictly increasing subsequence. [10,9,2,5,3,7,101,18] → 4.</p>
 
-  <div class="idea">💡 <b>Meaning of f</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>f(i, prev): skip ya pick (agar bada). Ya dp[i] = i pe khatam LIS.</li><li>O(n log n): tails array + lower_bound.</li><li>Print ke liye parent[].</li></ol></div>
+<div class="idea">💡 <b>Meaning of f</b>
     <p style="margin:6px 0 0"><b>f(i, prev) = the length of the LIS I can still build from index i to the end, if the last number I picked is nums[prev]</b> (prev = −1 → nothing picked yet).</p>
     <table style="margin-top:8px">
       <tr><th>call</th><th>last picked</th><th>numbers available (i → end)</th><th>best I can add</th><th>value</th></tr>
@@ -1359,7 +1371,8 @@ reverse(ans.begin(),ans.end());</pre>
   <h2>121. Best Time to Buy and Sell Stock <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/">leetcode.com/problems/best-time-to-buy-and-sell-stock</a></div>
   <p>One buy then one sell. Max profit. [7,1,5,3,6,4] → 5 (buy 1, sell 6).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Aaj bechun to best buy = ab tak ka minimum.</li><li>min track karo, ans = max(price − min).</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>If you sell today, the best buy day is the cheapest day before it. Track the minimum price so far and the best "today − min".</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>mini = prices[0], profit = 0.</li><li>For each day: profit = max(profit, price − mini).</li><li>mini = min(mini, price).</li><li>Return profit.</li></ol>
@@ -1383,7 +1396,8 @@ reverse(ans.begin(),ans.end());</pre>
   <h2>122. Best Time to Buy and Sell Stock II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/">leetcode.com/problems/best-time-to-buy-and-sell-stock-ii</a></div>
   <p>Unlimited transactions (hold at most one share). [7,1,5,3,6,4] → 7.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>f(i, buy): buy → max(−p + f(i+1, 0), skip); sell → max(p + f(i+1, 1), skip).</li><li>Do variables peeche se.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>DP on (day, holding?). Not holding: buy today (−price) or skip. Holding: sell today (+price) or keep. Space-optimised, it's two numbers per day.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, buy) = best profit from day i; buy = 1 means you may buy.</li><li>buy = 1: max(−p[i] + f(i+1, 0), f(i+1, 1)).</li><li>buy = 0: max(+p[i] + f(i+1, 1), f(i+1, 0)).</li><li>Base f(n, *) = 0; tabulate from the back with two variables.</li></ol>
@@ -1409,7 +1423,8 @@ reverse(ans.begin(),ans.end());</pre>
   <h2>123. Best Time to Buy and Sell Stock III <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/">leetcode.com/problems/best-time-to-buy-and-sell-stock-iii</a></div>
   <p>At most 2 transactions. [3,3,5,0,0,3,1,4] → 6.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>122 + cap = transactions bache; sell pe cap − 1.</li><li>cap = k → 188.</li><li>O(n · k).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Same as 122 plus a third state: how many transactions are left (cap). A sell finishes a transaction (cap − 1). With cap = 2 this is the general k-transaction DP (188).</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, buy, cap): cap = transactions left.</li><li>cap == 0 or i == n → 0.</li><li>buy: max(−p[i] + f(i+1, 0, cap), f(i+1, 1, cap)).</li><li>sell: max(p[i] + f(i+1, 1, cap − 1), f(i+1, 0, cap)). Tabulate from the back.</li></ol>
@@ -1439,7 +1454,8 @@ reverse(ans.begin(),ans.end());</pre>
   <h2>518. Coin Change II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/coin-change-ii/">leetcode.com/problems/coin-change-ii</a></div>
   <p>Number of combinations of coins (unlimited) that make amount. amount=5, [1,2,5] → 4.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Coin Change jaisa, par count: take (same coin) + skip.</li><li>dp[t] += dp[t − coin], coins outer loop.</li><li>O(n · amount).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Coin Change, but count instead of min. Take (stay at the same coin, unlimited) + skip (move to the previous coin). Base: amount 0 → 1 way.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, t) = ways using coins[0..i] to make t.</li><li>i == 0: t % coins[0] == 0 ? 1 : 0.</li><li>f(i, t) = f(i − 1, t) + (coins[i] ≤ t ? f(i, t − coins[i]) : 0).</li><li>Tabulate in one array: for each coin, for t from coin to amount: dp[t] += dp[t − coin].</li></ol>
@@ -1463,7 +1479,8 @@ reverse(ans.begin(),ans.end());</pre>
   <h2>646. Maximum Length of Pair Chain <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/maximum-length-of-pair-chain/">leetcode.com/problems/maximum-length-of-pair-chain</a></div>
   <p>Pair (c,d) can follow (a,b) if b &lt; c. Longest chain. [[1,2],[2,3],[3,4]] → 2.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Activity selection: end se sort, earliest end wala lo.</li><li>start &gt; lastEnd → count++.</li><li>O(n log n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Like activity selection: sort by end, and greedily take the pair that finishes earliest — it leaves the most room for the rest. (It is also LIS with condition b &lt; c, but greedy is O(n log n).)</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort pairs by their second value.</li><li>end = −∞, count = 0.</li><li>For each pair: if its start &gt; end → take it (count++, end = its second).</li><li>Return count.</li></ol>
@@ -1485,10 +1502,11 @@ reverse(ans.begin(),ans.end());</pre>
 
 <div class="day newq">Mon, 7 Dec 2026 · DP18</div>
 <div class="q" id="p-139">
-  <h2>139. Word Break <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>139. Word Break <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/word-break/">leetcode.com/problems/word-break</a></div>
   <p>Can s be split into dictionary words? "leetcode", ["leet","code"] → true.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>dp[i] = pehle i chars split ho sakte hain?</li><li>Koi j jahan dp[j] true aur s[j..i) dict mein → dp[i] true.</li><li>O(n²) (+ substring).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>dp[i] = can the first i characters be split? dp[i] is true if some earlier split point j is true and s[j..i) is a word.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put words in a set. dp[0] = true.</li><li>For i = 1..n, for j = 0..i−1:</li><li>if dp[j] and s.substr(j, i − j) is a word → dp[i] = true, break.</li><li>Return dp[n].</li></ol>
@@ -1515,7 +1533,8 @@ reverse(ans.begin(),ans.end());</pre>
   <h2>91. Decode Ways <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/decode-ways/">leetcode.com/problems/decode-ways</a></div>
   <p>A=1 … Z=26. Number of ways to decode a digit string. "226" → 3 (2 2 6, 22 6, 2 26).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Climbing stairs jaisa: ek digit (0 nahi) ya do digit (10–26).</li><li>dp[i] = dp[i−1] (agar valid) + dp[i−2] (agar valid).</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Like climbing stairs: at each position take one digit (if it is not 0) or two digits (if they form 10–26). ways(i) = one-step + two-step.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dp[0] = 1 (empty), dp[1] = s[0] != '0'.</li><li>one digit s[i−1] ≠ '0' → dp[i] += dp[i−1].</li><li>two digits s[i−2..i−1] between 10 and 26 → dp[i] += dp[i−2].</li><li>Return dp[n] (keep only two variables to save space).</li></ol>
@@ -1543,7 +1562,8 @@ reverse(ans.begin(),ans.end());</pre>
   <h2>5. Longest Palindromic Substring <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/longest-palindromic-substring/">leetcode.com/problems/longest-palindromic-substring</a></div>
   <p>"babad" → "bab" (or "aba"), "cbbd" → "bb".</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har centre se expand: odd (i, i) aur even (i, i+1).</li><li>Jab tak dono taraf same, phailao; sabse lamba rakho.</li><li>O(n²), O(1) space.</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Every palindrome has a centre — a character (odd length) or a gap between two (even length). Expand outward from each of the 2n − 1 centres while both ends match.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>For each i: expand(i, i) for odd and expand(i, i + 1) for even.</li><li>expand: while in range and s[l] == s[r] → l−−, r++.</li><li>The palindrome is s[l+1 .. r−1]; keep the longest.</li><li>Return it.</li></ol>
@@ -1568,10 +1588,11 @@ reverse(ans.begin(),ans.end());</pre>
 
 <div class="day newq">Mon, 7 Dec 2026 · DP21</div>
 <div class="q" id="p-221">
-  <h2>221. Maximal Square <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>221. Maximal Square <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/maximal-square/">leetcode.com/problems/maximal-square</a></div>
   <p>Largest square of 1s in a binary matrix; return its area.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>dp[i][j] = yahan khatam hone wala sabse bada square.</li><li>1 + min(top, left, diag); answer = max side².</li><li>O(m·n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>dp[i][j] = side of the biggest square with its bottom-right corner at (i, j). It can only grow as far as its top, left and top-left neighbours allow: 1 + min of the three.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dp has one extra row and column of 0s.</li><li>If matrix[i−1][j−1] == '1': dp[i][j] = 1 + min(dp[i−1][j], dp[i][j−1], dp[i−1][j−1]).</li><li>Track the largest side.</li><li>Return side².</li></ol>
@@ -1624,7 +1645,8 @@ reverse(ans.begin(),ans.end());</pre>
   <h2>2865. Beautiful Towers I <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/beautiful-towers-i/">leetcode.com/problems/beautiful-towers-i</a></div>
   <p>heights[i] ≤ maxHeights[i]; the heights must form a mountain (rise then fall). Max total. [5,3,4,1,1] → 13 ([5,3,3,1,1]).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har index ko peak maan ke dono taraf min(limit, pichla) chalao.</li><li>Sum ka max. n chhota hai to O(n²) theek.</li><li>Stack se O(n) bhi ho sakta hai.</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Try every index as the peak. From the peak, walk left and right; each tower = min(its limit, the tower next to it nearer the peak). Sum it. n ≤ 1000, so O(n²) is fine.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>For each peak p: sum = maxHeights[p].</li><li>Walk left: cur = min(cur, maxHeights[i]); add cur.</li><li>Walk right the same way.</li><li>ans = max(ans, sum).</li></ol>
@@ -1657,7 +1679,8 @@ reverse(ans.begin(),ans.end());</pre>
   <h2>779. K-th Symbol in Grammar <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/k-th-symbol-in-grammar/">leetcode.com/problems/k-th-symbol-in-grammar</a></div>
   <p>Row 1 is 0; each 0 → 01 and 1 → 10. Return the k-th symbol of row n. n=2, k=2 → 1.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Row n ka k-th symbol parent (k+1)/2 se aata hai.</li><li>Left child = parent, right child = flip.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Each symbol in row n comes from symbol (k + 1) / 2 of row n − 1. The left child equals its parent; the right child is the flip. Recurse up to row 1.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>n == 1 → 0.</li><li>parent = kthGrammar(n − 1, (k + 1) / 2).</li><li>k odd (left child) → parent.</li><li>k even (right child) → 1 − parent.</li></ol>
@@ -1685,7 +1708,8 @@ row4: 0 1 1 0 1 0 0 1</pre>
   <h2>1277. Count Square Submatrices with All Ones <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/count-square-submatrices-with-all-ones/">leetcode.com/problems/count-square-submatrices-with-all-ones</a></div>
   <p>Count all squares made only of 1s. [[0,1,1,1],[1,1,1,1],[0,1,1,1]] → 15.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>221 wali table, par answer = saare dp ka sum.</li><li>dp[i][j] = yahan khatam hone wale squares ki count.</li><li>O(m·n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Same dp as 221: dp[i][j] = side of the biggest square ending at (i, j) = 1 + min(top, left, diag). A biggest side of 3 also means squares of side 2 and 1 end there, so dp[i][j] is also the COUNT of squares ending there. Answer = sum of the table.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dp = copy of the matrix (first row/col stay as they are).</li><li>For a 1 at (i, j) with i, j ≥ 1: dp = 1 + min(dp[i−1][j], dp[i][j−1], dp[i−1][j−1]).</li><li>Add every dp[i][j] to the answer.</li><li>Return the sum.</li></ol>
@@ -1713,7 +1737,8 @@ row4: 0 1 1 0 1 0 0 1</pre>
   <h2>85. Maximal Rectangle <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/maximal-rectangle/">leetcode.com/problems/maximal-rectangle</a></div>
   <p>Largest rectangle of 1s in a binary matrix. Classic example → 6.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har row ko histogram ka floor maano: heights[j] = 1 ho to +1 warna 0.</li><li>Har row pe 84 chalao, max lo.</li><li>O(m·n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Treat each row as the floor of a histogram: heights[j] = how many 1s stack up above (and including) this row in column j, reset to 0 on a 0. Then each row is exactly 84 Largest Rectangle in Histogram. Answer = best over all rows.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>heights[j] = 0 for every column.</li><li>For each row: heights[j] = (cell is 1) ? heights[j] + 1 : 0.</li><li>Run 84 (monotonic stack) on heights.</li><li>Keep the max.</li></ol>
@@ -1752,7 +1777,8 @@ row4: 0 1 1 0 1 0 0 1</pre>
   <h2>132. Palindrome Partitioning II <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/palindrome-partitioning-ii/">leetcode.com/problems/palindrome-partitioning-ii</a></div>
   <p>Minimum cuts so every piece is a palindrome. "aab" → 1 ("aa" | "b").</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Front partition: f(i) = min over j (s[i..j] palindrome) of 1 + f(j+1).</li><li>isPal table pehle bana lo; cuts = f(0) − 1.</li><li>O(n²).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Front partition DP: standing at i, try every end j where s[i..j] is a palindrome, cut there, and solve the rest. f(i) = min over those j of 1 + f(j+1); f(n) = 0. This counts pieces, so cuts = f(0) − 1. Precompute isPal[i][j] so each check is O(1).</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>isPal[i][j] = s[i] == s[j] &amp;&amp; (j − i &lt; 2 || isPal[i+1][j−1]), filled from the back.</li><li>dp[n] = 0.</li><li>For i from n−1 down to 0: dp[i] = min over j ≥ i with isPal[i][j] of 1 + dp[j+1].</li><li>Return dp[0] − 1.</li></ol>
@@ -1782,7 +1808,8 @@ row4: 0 1 1 0 1 0 0 1</pre>
   <h2>312. Burst Balloons <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/burst-balloons/">leetcode.com/problems/burst-balloons</a></div>
   <p>Bursting balloon i gives nums[left]·nums[i]·nums[right] with its current neighbours. Max coins. [3,1,5,8] → 167.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Pehla nahi, AAKHRI burst hone wala balloon k choose karo i..j mein.</li><li>a[i−1]·a[k]·a[j+1] + f(i, k−1) + f(k+1, j); dono taraf 1 pad.</li><li>O(n³) — MCM pattern.</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Choosing the FIRST balloon to burst breaks the problem (neighbours change). Choose the LAST balloon k in range i..j instead: when k bursts last, its neighbours are the fixed borders a[i−1] and a[j+1], and the left part i..k−1 and right part k+1..j are independent. Matrix Chain Multiplication shape.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Pad: a = [1] + nums + [1].</li><li>f(i, j) = 0 if i &gt; j.</li><li>f(i, j) = max over k in i..j of a[i−1]·a[k]·a[j+1] + f(i, k−1) + f(k+1, j).</li><li>Fill by increasing length (or i from n down to 1, j from i up). Answer f(1, n).</li></ol>

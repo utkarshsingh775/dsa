@@ -56,7 +56,8 @@
   <h2>20. Valid Parentheses <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/valid-parentheses/">leetcode.com/problems/valid-parentheses</a></div>
   <p>Is the bracket string valid? "()[]{}" → true, "(]" → false, "([)]" → false.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Open push; close aaye to top match hona chahiye.</li><li>End mein stack khaali → valid.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>The most recent open bracket must be closed first — last in, first out, so a stack. Push opens; on a close, the top must be its matching open.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Open bracket → push it.</li><li>Close bracket → if the stack is empty or the top is not its match → false.</li><li>Otherwise pop.</li><li>At the end, valid only if the stack is empty.</li></ol>
@@ -85,7 +86,8 @@
   <h2>155. Min Stack <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/min-stack/">leetcode.com/problems/min-stack</a></div>
   <p>Stack with push, pop, top and getMin — all O(1).</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har element ke saath us waqt ka min bhi store.</li><li>getMin = top.min.</li><li>O(1) each.</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Store, with every element, the minimum of the stack at the moment it was pushed. Then the top pair always knows the current min, even after pops.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Stack of pairs (value, min so far).</li><li>push x: min = empty ? x : min(x, top.min); push (x, min).</li><li>pop: pop the pair. top: top.value.</li><li>getMin: top.min.</li></ol>
@@ -117,7 +119,8 @@ pop    → (3,3) on top, getMin still 3</pre>
   <h2>232. Implement Queue using Stacks <span style="font-size:13px;color:#c0561a">· Easy</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/implement-queue-using-stacks/">leetcode.com/problems/implement-queue-using-stacks</a></div>
   <p>FIFO queue (push, pop, peek, empty) using only stacks.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Do stacks: in mein push, out se pop.</li><li>out khaali → in ka sab out mein (order ulta ho jaata).</li><li>Amortized O(1).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Two stacks: "in" receives pushes; "out" serves pops. When out is empty, pour everything from in into out — that reverses the order, so the oldest element ends up on top.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>push → push onto in.</li><li>pop/peek → if out is empty, move all of in into out.</li><li>Then pop/peek from out.</li><li>empty → both stacks empty.</li></ol>
@@ -145,10 +148,11 @@ peek:        in [ ]        out [3 2 1&gt;   → top is 1 (oldest)</pre>
 
 <div class="day newq">Mon, 7 Dec 2026 · S4</div>
 <div class="q" id="p-739">
-  <h2>739. Daily Temperatures <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>739. Daily Temperatures <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/daily-temperatures/">leetcode.com/problems/daily-temperatures</a></div>
   <p>For each day, how many days until a warmer day (0 if none). [73,74,75,71,69,72,76,73] → [1,1,4,2,1,1,0,0].</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Monotonic stack: din jo warmer ka wait kar rahe.</li><li>Aaj warmer → top pop, answer = i − idx.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Monotonic stack of days still waiting for a warmer day (temperatures decreasing down the stack). When a warmer day comes, it answers every colder day on top.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Walk days left to right; the stack holds indices waiting for a warmer day.</li><li>While today is warmer than the day on top: pop it, answer = today − that index.</li><li>Push today.</li><li>Days left in the stack keep 0.</li></ol>
@@ -236,7 +240,8 @@ start();
   <h2>394. Decode String <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/decode-string/">leetcode.com/problems/decode-string</a></div>
   <p>k[encoded] means repeat encoded k times; can be nested. "3[a2[c]]" → "accaccacc".</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>&quot;[&quot; pe (string, number) push, naya shuru.</li><li>&quot;]&quot; pe pop, inside ko k baar repeat karke jodo.</li><li>O(output).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Brackets nest, so use stacks: on "[" save what you had (the string so far and the number), start fresh inside; on "]" take the inside string, repeat it, and glue it back onto the saved string.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Digit → build num = num·10 + digit.</li><li>"[" → push (cur, num), then reset cur = "" and num = 0.</li><li>"]" → pop (prev, k); cur = prev + cur repeated k times.</li><li>Letter → append to cur. Return cur.</li></ol>
@@ -271,7 +276,8 @@ start();
   <h2>32. Longest Valid Parentheses <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/longest-valid-parentheses/">leetcode.com/problems/longest-valid-parentheses</a></div>
   <p>Length of the longest valid (well-formed) parentheses substring. ")()())" → 4.</p>
-  <div class="idea">💡 <b>Intuition</b>
+  <div class="pitch" style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Stack mein base index; shuru mein −1.</li><li>&quot;)&quot; pe pop; khaali → naya base; warna ans = i − top.</li><li>O(n).</li></ol></div>
+<div class="idea">💡 <b>Intuition</b>
     <p style="margin:6px 0 0"><b>Keep a stack of indices with a "base" at the bottom: the index just before the current valid run. On "(" push its index. On ")" pop; if the stack becomes empty this ")" is unmatched and becomes the new base; otherwise the valid run is i − top.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Push −1 as the starting base.</li><li>"(" → push i.</li><li>")" → pop. If the stack is empty → push i (new base).</li><li>Else ans = max(ans, i − st.top()).</li></ol>

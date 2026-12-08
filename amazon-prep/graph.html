@@ -441,7 +441,7 @@ DisjointSet <span class="f">ds</span>(n);
 <h2 id="g-bfs" style="margin:28px 0 4px;padding-top:10px;border-top:2px solid #e5e3da">BFS — shortest steps / spreading (every edge = 1)</h2>
 <p style="font-size:14px;color:#5F5E5A;margin:0 0 6px">Queue. Mark visited when pushing. Multi-source: push all sources first. · <a href="#index">back to index</a></p>
 <div class="q" id="p-994">
-  <h2>994. Rotting Oranges <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>994. Rotting Oranges <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/rotting-oranges/">leetcode.com/problems/rotting-oranges</a></div>
   <p>Grid: <code>0</code> empty, <code>1</code> fresh, <code>2</code> rotten. Every minute, rotten oranges rot their <b>4-direction</b> fresh neighbours. Return the <b>minimum minutes</b> until no fresh orange is left, or <b>−1</b> if some can never rot.</p>
 
@@ -608,7 +608,7 @@ DisjointSet <span class="f">ds</span>(n);
 </div>
 
 <div class="q" id="p-127">
-  <h2>127. Word Ladder <span style="font-size:13px;color:#c0561a">· Hard</span></h2>
+  <h2>127. Word Ladder <span style="font-size:13px;color:#c0561a">· Hard</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/word-ladder/">leetcode.com/problems/word-ladder</a></div>
   <p>Shortest transformation from beginWord to endWord changing one letter at a time, every word in wordList. hit → cog with [hot,dot,dog,lot,log,cog] → 5.</p>
   <div style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Har word ek node, ek letter ka difference = edge. Shortest steps → BFS.</li><li>wordList ko set mein daalunga; endWord nahi hai to 0.</li><li>Queue {word, steps}; har position pe a–z try; set mein mila to erase (visited) karke push steps + 1.</li><li>endWord pehli baar mile wahi answer. O(N · L · 26).</li></ol></div>
@@ -872,7 +872,7 @@ level: 1     2     3     4     5</pre>
 <h2 id="g-dfs" style="margin:28px 0 4px;padding-top:10px;border-top:2px solid #e5e3da">DFS / BFS — components, flood fill, reachability</h2>
 <p style="font-size:14px;color:#5F5E5A;margin:0 0 6px">For each unvisited cell/node: count++, DFS marks the whole piece. · <a href="#index">back to index</a></p>
 <div class="q" id="p-200">
-  <h2>200. Number of Islands <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>200. Number of Islands <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/number-of-islands/">leetcode.com/problems/number-of-islands</a></div>
   <p>Grid of <code>'1'</code> (land) and <code>'0'</code> (water). Count the <b>islands</b>: groups of land connected <b>up, down, left, right</b> (no diagonals).</p>
 
@@ -1591,7 +1591,7 @@ level: 1     2     3     4     5</pre>
 <h2 id="g-topo" style="margin:28px 0 4px;padding-top:10px;border-top:2px solid #e5e3da">Topological sort (Kahn) — order, prerequisites, directed cycle</h2>
 <p style="font-size:14px;color:#5F5E5A;margin:0 0 6px">indegree; queue all 0s; popped &lt; n → cycle. · <a href="#index">back to index</a></p>
 <div class="q" id="p-207">
-  <h2>207. Course Schedule <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>207. Course Schedule <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/course-schedule/">leetcode.com/problems/course-schedule</a></div>
   <p><code>V</code> courses, <code>pre[i] = [a, b]</code> means take <b>b before a</b> (edge <b>b → a</b>). Can you finish <b>all</b> courses? Return true / false.</p>
 
@@ -1668,7 +1668,7 @@ level: 1     2     3     4     5</pre>
 </div>
 
 <div class="q" id="p-210">
-  <h2>210. Course Schedule II <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>210. Course Schedule II <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/course-schedule-ii/">leetcode.com/problems/course-schedule-ii</a></div>
   <p>Same as 207, but <b>return the order</b> to take the courses. If it's impossible (cycle), return <code>[]</code>.</p>
 
@@ -2073,7 +2073,7 @@ level: 1     2     3     4     5</pre>
 <h2 id="g-sp" style="margin:28px 0 4px;padding-top:10px;border-top:2px solid #e5e3da">Shortest path with weights</h2>
 <p style="font-size:14px;color:#5F5E5A;margin:0 0 6px">Dijkstra pq{dist,node}; K stops → BFS by stops / Bellman-Ford; all pairs → Floyd. · <a href="#index">back to index</a></p>
 <div class="q" id="p-743">
-  <h2>743. Network Delay Time <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>743. Network Delay Time <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/network-delay-time/">leetcode.com/problems/network-delay-time</a></div>
   <p>Directed weighted edges; signal from k. Time until every node receives it, or −1. times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2 → 2.</p>
   <div style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Weighted shortest path from k → Dijkstra.</li><li>pq {dist, node}, dist[k] = 0; pop karke relax: dis + wt &lt; dist[adj] → update + push.</li><li>Answer = max dist; koi ∞ bacha → −1.</li><li>O(E log V).</li></ol></div>
@@ -2333,7 +2333,7 @@ draw();
 </div>
 
 <div class="q" id="p-787">
-  <h2>787. Cheapest Flights Within K Stops <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>787. Cheapest Flights Within K Stops <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/">leetcode.com/problems/cheapest-flights-within-k-stops</a></div>
   <p>Cheapest price from src to dst with at most k stops (k + 1 edges), or −1.</p>
   <div style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Limit stops pe hai, to cost pe Dijkstra fail — sasta route stops kha jaata hai.</li><li>Queue {stops, node, cost} — BFS by stops (har level +1 stop).</li><li>stops &gt; k ho to expand nahi; cost + wt &lt; dist[adj] → update + push. (Ya Bellman-Ford k+1 rounds.)</li><li>O(E · k).</li></ol></div>
@@ -2429,7 +2429,7 @@ draw();
 <h2 id="g-dsu" style="margin:28px 0 4px;padding-top:10px;border-top:2px solid #e5e3da">DSU (union-find)</h2>
 <p style="font-size:14px;color:#5F5E5A;margin:0 0 6px">findUPar + unionBySize. Same leader → already connected / cycle. · <a href="#index">back to index</a></p>
 <div class="q" id="p-684">
-  <h2>684. Redundant Connection <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>684. Redundant Connection <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/redundant-connection/">leetcode.com/problems/redundant-connection</a></div>
   <p>A tree plus one extra edge. Return the edge that makes a cycle (the last such in input). [[1,2],[1,3],[2,3]] → [2,3].</p>
   <div style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Edges ek-ek karke jodunga DSU mein.</li><li>Dono ends ka leader same → pehle se connected → yahi edge cycle banati hai → return.</li><li>Warna unionBySize. Har operation ≈ O(1).</li><li>O(n).</li></ol></div>
@@ -2568,7 +2568,7 @@ draw();
 </div>
 
 <div class="q" id="p-721">
-  <h2>721. Accounts Merge <span style="font-size:13px;color:#c0561a">· Medium</span></h2>
+  <h2>721. Accounts Merge <span style="font-size:13px;color:#c0561a">· Medium</span><span class="revb" style="font-size:12px;background:#FAEEDA;color:#854F0B;border:1px solid #EF9F27;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">⭐ revise once</span></h2>
   <div class="link"><a href="https://leetcode.com/problems/accounts-merge/">leetcode.com/problems/accounts-merge</a></div>
   <p>Accounts sharing any email belong to the same person. Merge them; emails sorted, name first.</p>
   <div style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#042C53"><b>🗣 Interview mein aise bolo</b><ol style="margin:4px 0 0 18px;padding:0"><li>Nodes = account index. Map: email → pehla account jisme mila.</li><li>Email dobara dikhe to dono accounts same person → union.</li><li>Phir har email ko uske account ke leader ke bucket mein, sort, naam aage.</li><li>O(total emails · log).</li></ol></div>
