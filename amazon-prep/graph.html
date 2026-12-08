@@ -1744,7 +1744,39 @@ draw();
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dist[src] = 0, others ∞.</li><li>Repeat k + 1 times: tmp = dist.</li><li>For each flight u → v (price p): if dist[u] ≠ ∞ and dist[u] + p &lt; tmp[v] → tmp[v] = dist[u] + p. Then dist = tmp.</li><li>Answer dist[dst] or −1.</li></ol>
   </div>
-  <h3>Code · Time O(k · E) · Space O(n)</h3>
+  <h3>Why not plain Dijkstra on cost?</h3>
+<p style="font-size:14px">Dijkstra keeps only the cheapest cost per node. A cheaper route that used too many stops would overwrite a slightly costlier route that still has stops left, and we lose the valid answer. So we process by <b>stops</b> instead: a plain queue (BFS level = number of stops, all levels grow by +1 so no heap needed). Stop expanding when stops &gt; k.</p>
+<h3>Code (queue + stops) · Time O(E·k) roughly · Space O(V + E)</h3>
+<pre><span class="c">// n = 4, flights = [[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src = 0, dst = 3, k = 1</span>
+<span class="c">// adj:  0: {(1,100)}  1: {(2,100),(3,600)}  2: {(0,100),(3,200)}  3: {}</span>
+<span class="c">// answer 700  (0 -&gt; 1 -&gt; 3 = 1 stop. 0 -&gt; 1 -&gt; 2 -&gt; 3 = 400 is cheaper but has 2 stops)</span>
+<span class="t">int</span> <span class="f">findCheapestPrice</span>(<span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; flights, <span class="t">int</span> src, <span class="t">int</span> dst, <span class="t">int</span> k) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; <span class="f">adj</span>(n);
+    <span class="k">for</span>(<span class="k">auto</span> it : flights) adj[it[<span class="n">0</span>]].<span class="f">push_back</span>({it[<span class="n">1</span>], it[<span class="n">2</span>]});
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n, e9);
+    <span class="t">queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>, <span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; q;                 <span class="c">// {stops, {node, cost}}</span>
+    dist[src] = <span class="n">0</span>;
+    q.<span class="f">push</span>({<span class="n">0</span>, {src, <span class="n">0</span>}});
+    <span class="k">while</span>(!q.<span class="f">empty</span>()){
+        <span class="t">int</span> stops = q.<span class="f">front</span>().first;
+        <span class="t">int</span> node  = q.<span class="f">front</span>().second.first;
+        <span class="t">int</span> cost  = q.<span class="f">front</span>().second.second;
+        q.<span class="f">pop</span>();
+        <span class="k">if</span>(stops &gt; k) <span class="k">continue</span>;                        <span class="c">// already used too many stops</span>
+        <span class="k">for</span>(<span class="k">auto</span> it : adj[node]){
+            <span class="t">int</span> adjNode = it.first;
+            <span class="t">int</span> wt      = it.second;
+            <span class="k">if</span>(cost + wt &lt; dist[adjNode]){
+                dist[adjNode] = cost + wt;
+                q.<span class="f">push</span>({stops + <span class="n">1</span>, {adjNode, cost + wt}});
+            }
+        }
+    }
+    <span class="k">return</span> dist[dst] == e9 ? -<span class="n">1</span> : dist[dst];
+}</pre>
+<p style="font-size:13px;font-family:monospace"><b>Dry run:</b> (0 stops, 0, 0) → 1 = 100 · (1, 1, 100) → 2 = 200, 3 = 700 · (2, 2, 200) stops 2 > k=1 → skip · answer dist[3] = 700</p>
+<p style="font-size:14px"><b>Alternative below:</b> Bellman-Ford with k + 1 rounds.</p>
+<h3>Code · Time O(k · E) · Space O(n)</h3>
 <pre><span class="t">int</span> <span class="f">findCheapestPrice</span>(<span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; flights, <span class="t">int</span> src, <span class="t">int</span> dst, <span class="t">int</span> k) {
     <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n, INT_MAX);
     dist[src] = <span class="n">0</span>;                                         <span class="c">// 1.</span>
