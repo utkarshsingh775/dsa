@@ -198,9 +198,57 @@ pq.<span class="f">push</span>({<span class="n">0</span>, src});
 }
 <span class="c">// connected?  findUPar(u) == findUPar(v)</span></pre>
 <h3 id="dsu-patterns">DSU patterns — which question looks like which</h3>
-<p style="font-size:14px"><b>Pattern 1 · Find the cycle edge (684):</b> Edge whose two ends already have the same leader → that edge closes a cycle.</p>
-<p style="font-size:14px"><b>Pattern 2 · Count groups (547 Provinces):</b> Union every connected pair; number of groups = number of i with parent[i] == i.</p>
-<pre><span class="c">// isConnected = [[1,1,0],[1,1,0],[0,0,1]]   -&gt; 2 provinces  ({0,1}, {2})</span>
+<p style="font-size:14px">Every solution below is complete: the same DisjointSet class + the function. Questions: <a href="#p-684">684</a> <a href="https://leetcode.com/problems/redundant-connection/" style="font-size:11px">LC↗</a> · <a href="#p-547">547</a> <a href="https://leetcode.com/problems/number-of-provinces/" style="font-size:11px">LC↗</a> · <a href="#p-1319">1319</a> <a href="https://leetcode.com/problems/number-of-operations-to-make-network-connected/" style="font-size:11px">LC↗</a> · <a href="#p-721">721</a> <a href="https://leetcode.com/problems/accounts-merge/" style="font-size:11px">LC↗</a> · 947 <a href="https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/" style="font-size:11px">LC↗</a></p>
+<p style="font-size:14px"><b>Pattern 1 · Find the cycle edge — <a href="#p-684">684</a> <a href="https://leetcode.com/problems/redundant-connection/" style="font-size:11px">LC↗</a>:</b> Edge whose two ends already have the same leader → that edge closes a cycle.</p>
+<pre><span class="k">class</span> DisjointSet {
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; parent, size;
+    <span class="f">DisjointSet</span>(<span class="t">int</span> n){
+        parent.<span class="f">resize</span>(n + <span class="n">1</span>); size.<span class="f">resize</span>(n + <span class="n">1</span>);
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++){ parent[i] = i; size[i] = <span class="n">1</span>; }
+    }
+    <span class="t">int</span> <span class="f">findUPar</span>(<span class="t">int</span> node){
+        <span class="k">if</span>(node == parent[node]) <span class="k">return</span> node;
+        <span class="k">return</span> parent[node] = <span class="f">findUPar</span>(parent[node]);
+    }
+    <span class="k">void</span> <span class="f">unionBySize</span>(<span class="t">int</span> u, <span class="t">int</span> v){
+        <span class="t">int</span> ulp_u = <span class="f">findUPar</span>(u), ulp_v = <span class="f">findUPar</span>(v);
+        <span class="k">if</span>(ulp_u == ulp_v) <span class="k">return</span>;
+        <span class="k">if</span>(size[ulp_u] &lt; size[ulp_v]){ parent[ulp_u] = ulp_v; size[ulp_v] += size[ulp_u]; }
+        <span class="k">else</span>                         { parent[ulp_v] = ulp_u; size[ulp_u] += size[ulp_v]; }
+    }
+};
+<span class="c">// edges = [[1,2],[1,3],[2,3]]        -&gt; answer [2,3]</span>
+<span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">findRedundantConnection</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; edges) {
+    <span class="t">int</span> n = edges.<span class="f">size</span>();                                   <span class="c">// n nodes, n edges (tree + 1 extra)</span>
+    DisjointSet <span class="f">ds</span>(n);
+    <span class="k">for</span>(<span class="k">auto</span> it : edges){
+        <span class="t">int</span> u = it[<span class="n">0</span>], v = it[<span class="n">1</span>];
+        <span class="k">if</span>(ds.<span class="f">findUPar</span>(u) == ds.<span class="f">findUPar</span>(v)) <span class="k">return</span> it;     <span class="c">// already connected -&gt; this edge makes the cycle</span>
+        ds.<span class="f">unionBySize</span>(u, v);                               <span class="c">// else join the two groups</span>
+    }
+    <span class="k">return</span> {};
+}</pre>
+<p style="font-size:14px"><b>Pattern 2 · Count groups — <a href="#p-547">547</a> <a href="https://leetcode.com/problems/number-of-provinces/" style="font-size:11px">LC↗</a>:</b> Union every connected pair; number of groups = number of i with parent[i] == i.</p>
+<pre><span class="k">class</span> DisjointSet {
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; parent, size;
+    <span class="f">DisjointSet</span>(<span class="t">int</span> n){
+        parent.<span class="f">resize</span>(n + <span class="n">1</span>); size.<span class="f">resize</span>(n + <span class="n">1</span>);
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++){ parent[i] = i; size[i] = <span class="n">1</span>; }
+    }
+    <span class="t">int</span> <span class="f">findUPar</span>(<span class="t">int</span> node){
+        <span class="k">if</span>(node == parent[node]) <span class="k">return</span> node;
+        <span class="k">return</span> parent[node] = <span class="f">findUPar</span>(parent[node]);
+    }
+    <span class="k">void</span> <span class="f">unionBySize</span>(<span class="t">int</span> u, <span class="t">int</span> v){
+        <span class="t">int</span> ulp_u = <span class="f">findUPar</span>(u), ulp_v = <span class="f">findUPar</span>(v);
+        <span class="k">if</span>(ulp_u == ulp_v) <span class="k">return</span>;
+        <span class="k">if</span>(size[ulp_u] &lt; size[ulp_v]){ parent[ulp_u] = ulp_v; size[ulp_v] += size[ulp_u]; }
+        <span class="k">else</span>                         { parent[ulp_v] = ulp_u; size[ulp_u] += size[ulp_v]; }
+    }
+};
+<span class="c">// isConnected = [[1,1,0],[1,1,0],[0,0,1]]   -&gt; 2 provinces  ({0,1}, {2})</span>
 <span class="t">int</span> <span class="f">findCircleNum</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; isConnected) {
     <span class="t">int</span> n = isConnected.<span class="f">size</span>();
     DisjointSet <span class="f">ds</span>(n);
@@ -211,8 +259,26 @@ pq.<span class="f">push</span>({<span class="n">0</span>, src});
     <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) <span class="k">if</span>(ds.parent[i] == i) cnt++;    <span class="c">// count leaders = count groups</span>
     <span class="k">return</span> cnt;
 }</pre>
-<p style="font-size:14px"><b>Pattern 3 · Spare edges vs groups (1319 Network):</b> Same leader → spare cable (extra++); else union. Need = groups − 1; possible if extra ≥ need.</p>
-<pre><span class="c">// n = 4, connections = [[0,1],[0,2],[1,2]]   -&gt; 1   (1-2 is extra; move it to connect 3)</span>
+<p style="font-size:14px"><b>Pattern 3 · Spare edges vs groups — <a href="#p-1319">1319</a> <a href="https://leetcode.com/problems/number-of-operations-to-make-network-connected/" style="font-size:11px">LC↗</a>:</b> Same leader → spare cable (extra++); else union. Need = groups − 1; possible if extra ≥ need.</p>
+<pre><span class="k">class</span> DisjointSet {
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; parent, size;
+    <span class="f">DisjointSet</span>(<span class="t">int</span> n){
+        parent.<span class="f">resize</span>(n + <span class="n">1</span>); size.<span class="f">resize</span>(n + <span class="n">1</span>);
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++){ parent[i] = i; size[i] = <span class="n">1</span>; }
+    }
+    <span class="t">int</span> <span class="f">findUPar</span>(<span class="t">int</span> node){
+        <span class="k">if</span>(node == parent[node]) <span class="k">return</span> node;
+        <span class="k">return</span> parent[node] = <span class="f">findUPar</span>(parent[node]);
+    }
+    <span class="k">void</span> <span class="f">unionBySize</span>(<span class="t">int</span> u, <span class="t">int</span> v){
+        <span class="t">int</span> ulp_u = <span class="f">findUPar</span>(u), ulp_v = <span class="f">findUPar</span>(v);
+        <span class="k">if</span>(ulp_u == ulp_v) <span class="k">return</span>;
+        <span class="k">if</span>(size[ulp_u] &lt; size[ulp_v]){ parent[ulp_u] = ulp_v; size[ulp_v] += size[ulp_u]; }
+        <span class="k">else</span>                         { parent[ulp_v] = ulp_u; size[ulp_u] += size[ulp_v]; }
+    }
+};
+<span class="c">// n = 4, connections = [[0,1],[0,2],[1,2]]   -&gt; 1   (1-2 is extra; move it to connect 3)</span>
 <span class="t">int</span> <span class="f">makeConnected</span>(<span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; connections) {
     DisjointSet <span class="f">ds</span>(n);
     <span class="t">int</span> extra = <span class="n">0</span>;
@@ -226,8 +292,26 @@ pq.<span class="f">push</span>({<span class="n">0</span>, src});
     <span class="t">int</span> need = comps - <span class="n">1</span>;                                       <span class="c">// cables needed to join all groups</span>
     <span class="k">return</span> extra &gt;= need ? need : -<span class="n">1</span>;
 }</pre>
-<p style="font-size:14px"><b>Pattern 4 · Merge by a shared key (721 Accounts Merge):</b> Map each key (email) to the first index that had it. Seeing it again → union the two indices. Then group keys by findUPar.</p>
-<pre><span class="c">// accounts = [["John","a@x","b@x"],["John","c@x"],["John","b@x","d@x"],["Mary","m@x"]]</span>
+<p style="font-size:14px"><b>Pattern 4 · Merge by a shared key — <a href="#p-721">721</a> <a href="https://leetcode.com/problems/accounts-merge/" style="font-size:11px">LC↗</a>:</b> Map each key (email) to the first index that had it. Seeing it again → union the two indices. Then group keys by findUPar.</p>
+<pre><span class="k">class</span> DisjointSet {
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; parent, size;
+    <span class="f">DisjointSet</span>(<span class="t">int</span> n){
+        parent.<span class="f">resize</span>(n + <span class="n">1</span>); size.<span class="f">resize</span>(n + <span class="n">1</span>);
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++){ parent[i] = i; size[i] = <span class="n">1</span>; }
+    }
+    <span class="t">int</span> <span class="f">findUPar</span>(<span class="t">int</span> node){
+        <span class="k">if</span>(node == parent[node]) <span class="k">return</span> node;
+        <span class="k">return</span> parent[node] = <span class="f">findUPar</span>(parent[node]);
+    }
+    <span class="k">void</span> <span class="f">unionBySize</span>(<span class="t">int</span> u, <span class="t">int</span> v){
+        <span class="t">int</span> ulp_u = <span class="f">findUPar</span>(u), ulp_v = <span class="f">findUPar</span>(v);
+        <span class="k">if</span>(ulp_u == ulp_v) <span class="k">return</span>;
+        <span class="k">if</span>(size[ulp_u] &lt; size[ulp_v]){ parent[ulp_u] = ulp_v; size[ulp_v] += size[ulp_u]; }
+        <span class="k">else</span>                         { parent[ulp_v] = ulp_u; size[ulp_u] += size[ulp_v]; }
+    }
+};
+<span class="c">// accounts = [["John","a@x","b@x"],["John","c@x"],["John","b@x","d@x"],["Mary","m@x"]]</span>
 <span class="c">// account 0 and 2 share b@x -&gt; merge  -&gt;  [John: a@x b@x d@x], [John: c@x], [Mary: m@x]</span>
 <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; <span class="f">accountsMerge</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt;&amp; accounts) {
     <span class="t">int</span> n = accounts.<span class="f">size</span>();
@@ -256,8 +340,26 @@ pq.<span class="f">push</span>({<span class="n">0</span>, src});
     }
     <span class="k">return</span> ans;
 }</pre>
-<p style="font-size:14px"><b>Pattern 5 · Rows/columns as nodes (947 Most Stones Removed):</b> A stone links its row and its column. Make row r = node r and column c = node maxRow+1+c, union them. Answer = stones − groups (each group can be cleared down to 1).</p>
-<pre><span class="c">// stones = [[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]   -&gt; 5   (all 6 are one group -&gt; 6 - 1)</span>
+<p style="font-size:14px"><b>Pattern 5 · Rows/columns as nodes — 947 <a href="https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/" style="font-size:11px">LC↗</a>:</b> A stone links its row and its column. Row r = node r, column c = node maxRow+1+c; union them. Answer = stones − groups (each group can be cleared down to 1).</p>
+<pre><span class="k">class</span> DisjointSet {
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; parent, size;
+    <span class="f">DisjointSet</span>(<span class="t">int</span> n){
+        parent.<span class="f">resize</span>(n + <span class="n">1</span>); size.<span class="f">resize</span>(n + <span class="n">1</span>);
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++){ parent[i] = i; size[i] = <span class="n">1</span>; }
+    }
+    <span class="t">int</span> <span class="f">findUPar</span>(<span class="t">int</span> node){
+        <span class="k">if</span>(node == parent[node]) <span class="k">return</span> node;
+        <span class="k">return</span> parent[node] = <span class="f">findUPar</span>(parent[node]);
+    }
+    <span class="k">void</span> <span class="f">unionBySize</span>(<span class="t">int</span> u, <span class="t">int</span> v){
+        <span class="t">int</span> ulp_u = <span class="f">findUPar</span>(u), ulp_v = <span class="f">findUPar</span>(v);
+        <span class="k">if</span>(ulp_u == ulp_v) <span class="k">return</span>;
+        <span class="k">if</span>(size[ulp_u] &lt; size[ulp_v]){ parent[ulp_u] = ulp_v; size[ulp_v] += size[ulp_u]; }
+        <span class="k">else</span>                         { parent[ulp_v] = ulp_u; size[ulp_u] += size[ulp_v]; }
+    }
+};
+<span class="c">// stones = [[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]   -&gt; 5   (all 6 are one group -&gt; 6 - 1)</span>
 <span class="c">// trick: row r = node r, column c = node (maxRow + 1 + c). A stone joins its row and its column.</span>
 <span class="t">int</span> <span class="f">removeStones</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; stones) {
     <span class="t">int</span> maxRow = <span class="n">0</span>, maxCol = <span class="n">0</span>;
