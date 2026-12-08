@@ -2040,11 +2040,33 @@ draw();
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>DSU with parent[i] = i.</li><li>For each edge (u, v): find both roots.</li><li>Same root → return this edge.</li><li>Else union them.</li></ol>
   </div>
   <h3>Code · Time ≈ O(n α(n)) · Space O(n)</h3>
-<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">findRedundantConnection</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; edges) {
-    DSU <span class="f">dsu</span>(edges.<span class="f">size</span>() + <span class="n">1</span>);                               <span class="c">// 1.</span>
-    <span class="k">for</span>(<span class="k">auto</span>&amp; e : edges){
-        <span class="k">if</span>(dsu.<span class="f">find</span>(e[<span class="n">0</span>]) == dsu.<span class="f">find</span>(e[<span class="n">1</span>])) <span class="k">return</span> e;       <span class="c">// 2–3. already connected</span>
-        dsu.<span class="f">unite</span>(e[<span class="n">0</span>], e[<span class="n">1</span>]);                               <span class="c">// 4.</span>
+<pre><span class="c">// edges = [[1,2],[1,3],[2,3]]        -&gt; answer [2,3]  (1-2, 1-3 already connect 2 and 3)</span>
+<span class="c">// edges in order:  1-2 join,  1-3 join,  2-3 -&gt; same parent already -&gt; cycle -&gt; return it</span>
+<span class="k">class</span> DisjointSet {
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; parent, size;
+    <span class="f">DisjointSet</span>(<span class="t">int</span> n){
+        parent.<span class="f">resize</span>(n + <span class="n">1</span>); size.<span class="f">resize</span>(n + <span class="n">1</span>, <span class="n">1</span>);
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++) parent[i] = i;          <span class="c">// everyone is their own group</span>
+    }
+    <span class="t">int</span> <span class="f">findUPar</span>(<span class="t">int</span> node){                                 <span class="c">// ultimate parent (root)</span>
+        <span class="k">if</span>(node == parent[node]) <span class="k">return</span> node;
+        <span class="k">return</span> parent[node] = <span class="f">findUPar</span>(parent[node]);       <span class="c">// path compression</span>
+    }
+    <span class="t">bool</span> <span class="f">unionBySize</span>(<span class="t">int</span> u, <span class="t">int</span> v){
+        <span class="t">int</span> pu = <span class="f">findUPar</span>(u), pv = <span class="f">findUPar</span>(v);
+        <span class="k">if</span>(pu == pv) <span class="k">return</span> <span class="k">false</span>;                          <span class="c">// already in the same group</span>
+        <span class="k">if</span>(size[pu] &lt; size[pv]) <span class="f">swap</span>(pu, pv);
+        parent[pv] = pu;                                    <span class="c">// attach smaller under bigger</span>
+        size[pu] += size[pv];
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+};
+<span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">findRedundantConnection</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; edges) {
+    <span class="t">int</span> n = edges.<span class="f">size</span>();
+    DisjointSet <span class="f">ds</span>(n);
+    <span class="k">for</span>(<span class="k">auto</span> it : edges){
+        <span class="k">if</span>(!ds.<span class="f">unionBySize</span>(it[<span class="n">0</span>], it[<span class="n">1</span>])) <span class="k">return</span> it;        <span class="c">// both ends already connected -&gt; this edge makes the cycle</span>
     }
     <span class="k">return</span> {};
 }</pre>
