@@ -47,6 +47,154 @@
 </style>
 </head>
 <body>
+<div class="q" id="concepts" style="border-left:4px solid #BA7517">
+<h2>Graph concepts — read this first</h2>
+<h3>Which algorithm when (decide in 10 seconds)</h3>
+<table style="border-collapse:collapse;font-size:14px;margin:6px 0">
+<tr style="background:#FAEEDA"><th style="text-align:left;padding:4px 10px">If the question says…</th><th style="text-align:left;padding:4px 10px">Use</th><th style="text-align:left;padding:4px 10px">Examples</th></tr>
+<tr><td style="padding:4px 10px">count islands / groups / connected pieces</td><td style="padding:4px 10px"><b>DFS or BFS</b> with visited (or DSU)</td><td style="padding:4px 10px">200, 547, 1319, 130</td></tr>
+<tr><td style="padding:4px 10px">shortest steps, every edge costs 1 (grid, words, lock)</td><td style="padding:4px 10px"><b>BFS</b></td><td style="padding:4px 10px">1091, 127, 752</td></tr>
+<tr><td style="padding:4px 10px">spreads from many places at once</td><td style="padding:4px 10px"><b>multi-source BFS</b> (push all sources first)</td><td style="padding:4px 10px">994, 542</td></tr>
+<tr><td style="padding:4px 10px">order of tasks / prerequisites / "is there a cycle" (directed)</td><td style="padding:4px 10px"><b>Topo sort – Kahn's</b></td><td style="padding:4px 10px">207, 210, 802, 269</td></tr>
+<tr><td style="padding:4px 10px">shortest path, edges have different costs (≥ 0)</td><td style="padding:4px 10px"><b>Dijkstra</b></td><td style="padding:4px 10px">743, 1631</td></tr>
+<tr><td style="padding:4px 10px">shortest path with "at most k stops" or negative edges</td><td style="padding:4px 10px"><b>Bellman-Ford</b></td><td style="padding:4px 10px">787</td></tr>
+<tr><td style="padding:4px 10px">distance between EVERY pair, n ≤ 100–400</td><td style="padding:4px 10px"><b>Floyd-Warshall</b></td><td style="padding:4px 10px">1334</td></tr>
+<tr><td style="padding:4px 10px">"are these connected?" while adding edges / redundant edge / merge groups</td><td style="padding:4px 10px"><b>DSU (union-find)</b></td><td style="padding:4px 10px">684, 721, 1319</td></tr>
+<tr><td style="padding:4px 10px">connect everything with minimum total cost</td><td style="padding:4px 10px"><b>MST – Prim / Kruskal</b></td><td style="padding:4px 10px">1584</td></tr>
+<tr><td style="padding:4px 10px">split into two groups / 2 colours</td><td style="padding:4px 10px"><b>Bipartite colouring</b> (BFS)</td><td style="padding:4px 10px">785, 886</td></tr>
+<tr><td style="padding:4px 10px">edge whose removal disconnects the graph</td><td style="padding:4px 10px"><b>Bridges – Tarjan</b></td><td style="padding:4px 10px">1192</td></tr>
+</table>
+<h3>1. Building the graph</h3>
+<p>Adjacency list: adj[u] = list of neighbours (pairs {v, w} if weighted). Undirected → add both directions. Grid → no adj list, the 4 neighbours come from a dirs array.</p>
+<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">adj</span>(n);                    <span class="c">// unweighted</span>
+<span class="k">for</span>(<span class="k">auto</span>&amp; e : edges){ adj[e[<span class="n">0</span>]].<span class="f">push_back</span>(e[<span class="n">1</span>]); adj[e[<span class="n">1</span>]].<span class="f">push_back</span>(e[<span class="n">0</span>]); }  <span class="c">// undirected: both</span>
+
+<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; <span class="f">wadj</span>(n);         <span class="c">// weighted: {neighbour, weight}</span>
+<span class="k">for</span>(<span class="k">auto</span>&amp; e : edges) wadj[e[<span class="n">0</span>]].<span class="f">push_back</span>({e[<span class="n">1</span>], e[<span class="n">2</span>]});
+
+<span class="t">int</span> dr[] = {-<span class="n">1</span>, <span class="n">1</span>, <span class="n">0</span>, <span class="n">0</span>}, dc[] = {<span class="n">0</span>, <span class="n">0</span>, -<span class="n">1</span>, <span class="n">1</span>}; <span class="c">// grid neighbours</span>
+<span class="c">// valid cell: 0 &lt;= nr &lt; n &amp;&amp; 0 &lt;= nc &lt; m</span></pre>
+<h3>2. BFS — level by level (shortest path when every edge = 1)</h3>
+<p>Queue. Mark visited WHEN YOU PUSH (not when you pop), so a node is never pushed twice. The first time you reach a node is with the fewest edges. Multi-source: push every source with dist 0 before the loop.</p>
+<pre><span class="t">queue</span>&lt;<span class="t">int</span>&gt; q; <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n, -<span class="n">1</span>);
+q.<span class="f">push</span>(src); dist[src] = <span class="n">0</span>;                    <span class="c">// multi-source: push ALL sources here</span>
+<span class="k">while</span>(!q.<span class="f">empty</span>()){
+    <span class="t">int</span> u = q.<span class="f">front</span>(); q.<span class="f">pop</span>();
+    <span class="k">for</span>(<span class="t">int</span> v : adj[u]){
+        <span class="k">if</span>(dist[v] == -<span class="n">1</span>){                     <span class="c">// not visited</span>
+            dist[v] = dist[u] + <span class="n">1</span>;             <span class="c">// mark when pushing</span>
+            q.<span class="f">push</span>(v);
+        }
+    }
+}</pre>
+<h3>3. DFS — go deep, then come back (components, flood fill)</h3>
+<p>Recursion with visited. Count components: loop over every node, unvisited → count++ and DFS marks the whole piece.</p>
+<pre><span class="k">void</span> <span class="f">dfs</span>(<span class="t">int</span> u, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; adj, <span class="t">vector</span>&lt;<span class="t">bool</span>&gt;&amp; vis){
+    vis[u] = <span class="k">true</span>;
+    <span class="k">for</span>(<span class="t">int</span> v : adj[u]) <span class="k">if</span>(!vis[v]) <span class="f">dfs</span>(v, adj, vis);
+}
+<span class="t">int</span> components = <span class="n">0</span>;
+<span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) <span class="k">if</span>(!vis[i]){ components++; <span class="f">dfs</span>(i, adj, vis); }</pre>
+<h3>4. Cycle detection</h3>
+<p>Undirected: in DFS, a visited neighbour that is not your parent → cycle. Directed: a neighbour that is still on the CURRENT path (pathVis) → cycle; or simply run Kahn's and check popped &lt; n.</p>
+<pre><span class="c">// undirected</span>
+<span class="t">bool</span> <span class="f">dfsU</span>(<span class="t">int</span> u, <span class="t">int</span> parent){
+    vis[u] = <span class="k">true</span>;
+    <span class="k">for</span>(<span class="t">int</span> v : adj[u]){
+        <span class="k">if</span>(!vis[v]){ <span class="k">if</span>(<span class="f">dfsU</span>(v, u)) <span class="k">return</span> <span class="k">true</span>; }
+        <span class="k">else</span> <span class="k">if</span>(v != parent) <span class="k">return</span> <span class="k">true</span>;      <span class="c">// visited and not my parent → cycle</span>
+    }
+    <span class="k">return</span> <span class="k">false</span>;
+}
+<span class="c">// directed</span>
+<span class="t">bool</span> <span class="f">dfsD</span>(<span class="t">int</span> u){
+    vis[u] = pathVis[u] = <span class="k">true</span>;
+    <span class="k">for</span>(<span class="t">int</span> v : adj[u]){
+        <span class="k">if</span>(!vis[v]){ <span class="k">if</span>(<span class="f">dfsD</span>(v)) <span class="k">return</span> <span class="k">true</span>; }
+        <span class="k">else</span> <span class="k">if</span>(pathVis[v]) <span class="k">return</span> <span class="k">true</span>;       <span class="c">// still on my current path → cycle</span>
+    }
+    pathVis[u] = <span class="k">false</span>;                        <span class="c">// leaving the path</span>
+    <span class="k">return</span> <span class="k">false</span>;
+}</pre>
+<h3>5. Topological sort — Kahn's algorithm (BFS on indegree)</h3>
+<p>Indegree = number of arrows coming in = number of things that must happen before me. Start with everything that has indegree 0 (nothing before it). Pop it, put it in the order, and remove its arrows: indegree of each neighbour − 1; when it hits 0, push it. If fewer than n nodes come out, the rest are stuck in a cycle.</p>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">indeg</span>(n, <span class="n">0</span>);
+<span class="k">for</span>(<span class="t">int</span> u = <span class="n">0</span>; u &lt; n; u++) <span class="k">for</span>(<span class="t">int</span> v : adj[u]) indeg[v]++;
+<span class="t">queue</span>&lt;<span class="t">int</span>&gt; q;
+<span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) <span class="k">if</span>(indeg[i] == <span class="n">0</span>) q.<span class="f">push</span>(i);
+<span class="t">vector</span>&lt;<span class="t">int</span>&gt; order;
+<span class="k">while</span>(!q.<span class="f">empty</span>()){
+    <span class="t">int</span> u = q.<span class="f">front</span>(); q.<span class="f">pop</span>(); order.<span class="f">push_back</span>(u);
+    <span class="k">for</span>(<span class="t">int</span> v : adj[u]) <span class="k">if</span>(--indeg[v] == <span class="n">0</span>) q.<span class="f">push</span>(v);
+}
+<span class="t">bool</span> hasCycle = (order.<span class="f">size</span>() &lt; n);</pre>
+<h3>6. Dijkstra — shortest path with weights ≥ 0</h3>
+<p>BFS where the queue is a MIN-HEAP on distance: always expand the closest unfinished node. When a node is popped with its smallest distance, that distance is final. Relax: if going through u is shorter (dist[u] + w &lt; dist[v]), update and push. Skip stale entries (popped d &gt; dist[u]). Does NOT work with negative edges.</p>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n, INT_MAX);
+<span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; pq;   <span class="c">// {dist, node}</span>
+dist[src] = <span class="n">0</span>; pq.<span class="f">push</span>({<span class="n">0</span>, src});
+<span class="k">while</span>(!pq.<span class="f">empty</span>()){
+    <span class="k">auto</span> [d, u] = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
+    <span class="k">if</span>(d &gt; dist[u]) <span class="k">continue</span>;                  <span class="c">// old, longer entry → skip</span>
+    <span class="k">for</span>(<span class="k">auto</span> [v, w] : wadj[u]){
+        <span class="k">if</span>(d + w &lt; dist[v]){                   <span class="c">// relax</span>
+            dist[v] = d + w;
+            pq.<span class="f">push</span>({dist[v], v});
+        }
+    }
+}
+<span class="c">// O((V + E) log V)</span></pre>
+<h3>7. Bellman-Ford — negative edges, or "at most k edges"</h3>
+<p>Relax EVERY edge, n − 1 times. After round r, dist holds the best path using at most r edges. For "at most k stops" run exactly k + 1 rounds and relax from a COPY of last round (so one round adds only one edge). If round n still improves → negative cycle.</p>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n, INT_MAX); dist[src] = <span class="n">0</span>;
+<span class="k">for</span>(<span class="t">int</span> r = <span class="n">0</span>; r &lt; rounds; r++){               <span class="c">// n-1 rounds, or k+1 for "k stops"</span>
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; tmp = dist;                    <span class="c">// copy → one edge per round</span>
+    <span class="k">for</span>(<span class="k">auto</span>&amp; e : edges){
+        <span class="t">int</span> u = e[<span class="n">0</span>], v = e[<span class="n">1</span>], w = e[<span class="n">2</span>];
+        <span class="k">if</span>(dist[u] != INT_MAX &amp;&amp; dist[u] + w &lt; tmp[v]) tmp[v] = dist[u] + w;
+    }
+    dist = tmp;
+}
+<span class="c">// O(rounds · E)</span></pre>
+<h3>8. Floyd-Warshall — all pairs</h3>
+<p>d[i][j] = direct edge, d[i][i] = 0, else ∞. For every middle node k, try i → k → j. Three loops, k OUTSIDE.</p>
+<pre><span class="k">for</span>(<span class="t">int</span> k = <span class="n">0</span>; k &lt; n; k++)
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++)
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">0</span>; j &lt; n; j++)
+            <span class="k">if</span>(d[i][k] &lt; INF &amp;&amp; d[k][j] &lt; INF)
+                d[i][j] = <span class="f">min</span>(d[i][j], d[i][k] + d[k][j]);
+<span class="c">// O(n³)</span></pre>
+<h3>9. DSU / Union-Find — "are these in the same group?"</h3>
+<p>Every node points to a parent; the root names the group. find walks up to the root (path compression makes it flat). union joins two roots (attach the smaller group under the bigger). Same root before union → this edge makes a cycle.</p>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">par</span>(n), <span class="f">sz</span>(n, <span class="n">1</span>);
+<span class="f">iota</span>(par.<span class="f">begin</span>(), par.<span class="f">end</span>(), <span class="n">0</span>);
+<span class="t">int</span> <span class="f">find</span>(<span class="t">int</span> x){ <span class="k">return</span> par[x] == x ? x : par[x] = <span class="f">find</span>(par[x]); }   <span class="c">// path compression</span>
+<span class="t">bool</span> <span class="f">unite</span>(<span class="t">int</span> a, <span class="t">int</span> b){
+    a = <span class="f">find</span>(a); b = <span class="f">find</span>(b);
+    <span class="k">if</span>(a == b) <span class="k">return</span> <span class="k">false</span>;                   <span class="c">// already connected → cycle</span>
+    <span class="k">if</span>(sz[a] &lt; sz[b]) <span class="f">swap</span>(a, b);
+    par[b] = a; sz[a] += sz[b];
+    <span class="k">return</span> <span class="k">true</span>;
+}</pre>
+<h3>10. MST — connect all nodes with minimum total cost</h3>
+<p>Prim: grow one tree; always add the cheapest edge leaving it (min-heap, like Dijkstra but the key is the edge weight, not the total). Kruskal: sort all edges by weight and add each one whose ends are not yet connected (DSU).</p>
+<pre><span class="c">// Prim</span>
+<span class="t">vector</span>&lt;<span class="t">bool</span>&gt; <span class="f">inTree</span>(n, <span class="k">false</span>); <span class="t">int</span> cost = <span class="n">0</span>;
+<span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; pq;   <span class="c">// {edge weight, node}</span>
+pq.<span class="f">push</span>({<span class="n">0</span>, <span class="n">0</span>});
+<span class="k">while</span>(!pq.<span class="f">empty</span>()){
+    <span class="k">auto</span> [w, u] = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
+    <span class="k">if</span>(inTree[u]) <span class="k">continue</span>;
+    inTree[u] = <span class="k">true</span>; cost += w;
+    <span class="k">for</span>(<span class="k">auto</span> [v, wt] : wadj[u]) <span class="k">if</span>(!inTree[v]) pq.<span class="f">push</span>({wt, v});
+}
+<span class="c">// Kruskal: sort edges by w; for each (u, v, w): if(unite(u, v)) cost += w;</span></pre>
+<h3>11. Bipartite — two colours</h3>
+<p>Colour the start 0, each neighbour the opposite colour (BFS). A neighbour with the SAME colour as me → not bipartite. Loop over all nodes for disconnected pieces.</p>
+<h3>12. Bridges — Tarjan</h3>
+<p>tin[u] = when DFS first reached u; low[u] = earliest tin reachable from u's subtree with one back edge. After child v returns: low[u] = min(low[u], low[v]); if low[v] &gt; tin[u] → edge u–v is a bridge. (See 1192 at the end of this page.)</p>
+</div>
+
 
 <div class="day newq">Tue, 1 Dec 2026 · Q3</div>
 
