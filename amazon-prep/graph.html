@@ -181,16 +181,22 @@ pq.<span class="f">push</span>({<span class="n">0</span>, src});
 <h3>9. DSU / Union-Find — "are these in the same group?"</h3>
 <p>Every node points to a parent; the root names the group. find walks up to the root (path compression makes it flat). union joins two roots (attach the smaller group under the bigger). Same root before union → this edge makes a cycle.</p>
 <p style="font-size:13px"><b>Practice:</b> <a href="#p-684">684</a> <a href="https://leetcode.com/problems/redundant-connection/" style="font-size:11px">LC↗</a> · <a href="#p-721">721</a> <a href="https://leetcode.com/problems/accounts-merge/" style="font-size:11px">LC↗</a> · <a href="#p-1319">1319</a> <a href="https://leetcode.com/problems/number-of-operations-to-make-network-connected/" style="font-size:11px">LC↗</a></p>
-<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">par</span>(n), <span class="f">sz</span>(n, <span class="n">1</span>);
-<span class="f">iota</span>(par.<span class="f">begin</span>(), par.<span class="f">end</span>(), <span class="n">0</span>);
-<span class="t">int</span> <span class="f">find</span>(<span class="t">int</span> x){ <span class="k">return</span> par[x] == x ? x : par[x] = <span class="f">find</span>(par[x]); }   <span class="c">// path compression</span>
-<span class="t">bool</span> <span class="f">unite</span>(<span class="t">int</span> a, <span class="t">int</span> b){
-    a = <span class="f">find</span>(a); b = <span class="f">find</span>(b);
-    <span class="k">if</span>(a == b) <span class="k">return</span> <span class="k">false</span>;                   <span class="c">// already connected → cycle</span>
-    <span class="k">if</span>(sz[a] &lt; sz[b]) <span class="f">swap</span>(a, b);
-    par[b] = a; sz[a] += sz[b];
-    <span class="k">return</span> <span class="k">true</span>;
-}</pre>
+<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; parent, size;
+<span class="f">DisjointSet</span>(<span class="t">int</span> n){
+    parent.<span class="f">resize</span>(n + <span class="n">1</span>); size.<span class="f">resize</span>(n + <span class="n">1</span>);
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++){ parent[i] = i; size[i] = <span class="n">1</span>; }
+}
+<span class="t">int</span> <span class="f">findUPar</span>(<span class="t">int</span> node){
+    <span class="k">if</span>(node == parent[node]) <span class="k">return</span> node;
+    <span class="k">return</span> parent[node] = <span class="f">findUPar</span>(parent[node]);      <span class="c">// path compression</span>
+}
+<span class="k">void</span> <span class="f">unionBySize</span>(<span class="t">int</span> u, <span class="t">int</span> v){
+    <span class="t">int</span> ulp_u = <span class="f">findUPar</span>(u), ulp_v = <span class="f">findUPar</span>(v);
+    <span class="k">if</span>(ulp_u == ulp_v) <span class="k">return</span>;                          <span class="c">// same group</span>
+    <span class="k">if</span>(size[ulp_u] &lt; size[ulp_v]){ parent[ulp_u] = ulp_v; size[ulp_v] += size[ulp_u]; }
+    <span class="k">else</span>                         { parent[ulp_v] = ulp_u; size[ulp_u] += size[ulp_v]; }
+}
+<span class="c">// connected?  findUPar(u) == findUPar(v)</span></pre>
 <h3>10. MST — connect all nodes with minimum total cost</h3>
 <p>Prim: grow one tree; always add the cheapest edge leaving it (min-heap, like Dijkstra but the key is the edge weight, not the total). Kruskal: sort all edges by weight and add each one whose ends are not yet connected (DSU).</p>
 <p style="font-size:13px"><b>Practice:</b> <a href="#p-1584">1584</a> <a href="https://leetcode.com/problems/min-cost-to-connect-all-points/" style="font-size:11px">LC↗</a></p>
@@ -2128,33 +2134,38 @@ draw();
 //   adj[u].push_back(v); adj[v].push_back(u);</pre>
 <p style="font-size:14px"><b>Think DSU when:</b> the question adds edges / merges groups and asks "connected?", "how many groups?", or "which edge makes a cycle?" — 684, 721, 1319, Kruskal's MST.</p>
 <h3>Code · Time ≈ O(n α(n)) · Space O(n)</h3>
-<pre><span class="c">// edges = [[1,2],[1,3],[2,3]]        -&gt; answer [2,3]  (1-2, 1-3 already connect 2 and 3)</span>
-<span class="c">// edges in order:  1-2 join,  1-3 join,  2-3 -&gt; same parent already -&gt; cycle -&gt; return it</span>
+<pre><span class="c">// edges = [[1,2],[1,3],[2,3]]        -&gt; answer [2,3]</span>
+<span class="c">// 1-2: different leaders -&gt; union.  1-3: different -&gt; union.  2-3: same leader (1) -&gt; cycle -&gt; return [2,3]</span>
 <span class="k">class</span> DisjointSet {
 <span class="k">public</span>:
     <span class="t">vector</span>&lt;<span class="t">int</span>&gt; parent, size;
     <span class="f">DisjointSet</span>(<span class="t">int</span> n){
-        parent.<span class="f">resize</span>(n + <span class="n">1</span>); size.<span class="f">resize</span>(n + <span class="n">1</span>, <span class="n">1</span>);
-        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++) parent[i] = i;          <span class="c">// everyone is their own group</span>
+        parent.<span class="f">resize</span>(n + <span class="n">1</span>); size.<span class="f">resize</span>(n + <span class="n">1</span>);
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++){ parent[i] = i; size[i] = <span class="n">1</span>; }
     }
-    <span class="t">int</span> <span class="f">findUPar</span>(<span class="t">int</span> node){                                 <span class="c">// ultimate parent (root)</span>
+    <span class="t">int</span> <span class="f">findUPar</span>(<span class="t">int</span> node){
         <span class="k">if</span>(node == parent[node]) <span class="k">return</span> node;
-        <span class="k">return</span> parent[node] = <span class="f">findUPar</span>(parent[node]);       <span class="c">// path compression</span>
+        <span class="k">return</span> parent[node] = <span class="f">findUPar</span>(parent[node]);      <span class="c">// path compression</span>
     }
-    <span class="t">bool</span> <span class="f">unionBySize</span>(<span class="t">int</span> u, <span class="t">int</span> v){
-        <span class="t">int</span> pu = <span class="f">findUPar</span>(u), pv = <span class="f">findUPar</span>(v);
-        <span class="k">if</span>(pu == pv) <span class="k">return</span> <span class="k">false</span>;                          <span class="c">// already in the same group</span>
-        <span class="k">if</span>(size[pu] &lt; size[pv]) <span class="f">swap</span>(pu, pv);
-        parent[pv] = pu;                                    <span class="c">// attach smaller under bigger</span>
-        size[pu] += size[pv];
-        <span class="k">return</span> <span class="k">true</span>;
+    <span class="k">void</span> <span class="f">unionBySize</span>(<span class="t">int</span> u, <span class="t">int</span> v){
+        <span class="t">int</span> ulp_u = <span class="f">findUPar</span>(u), ulp_v = <span class="f">findUPar</span>(v);
+        <span class="k">if</span>(ulp_u == ulp_v) <span class="k">return</span>;                          <span class="c">// same group</span>
+        <span class="k">if</span>(size[ulp_u] &lt; size[ulp_v]){
+            parent[ulp_u] = ulp_v;
+            size[ulp_v] += size[ulp_u];
+        } <span class="k">else</span> {
+            parent[ulp_v] = ulp_u;
+            size[ulp_u] += size[ulp_v];
+        }
     }
 };
 <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">findRedundantConnection</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; edges) {
-    <span class="t">int</span> n = edges.<span class="f">size</span>();
+    <span class="t">int</span> n = edges.<span class="f">size</span>();                                   <span class="c">// n nodes, n edges (tree + 1 extra)</span>
     DisjointSet <span class="f">ds</span>(n);
     <span class="k">for</span>(<span class="k">auto</span> it : edges){
-        <span class="k">if</span>(!ds.<span class="f">unionBySize</span>(it[<span class="n">0</span>], it[<span class="n">1</span>])) <span class="k">return</span> it;        <span class="c">// both ends already connected -&gt; this edge makes the cycle</span>
+        <span class="t">int</span> u = it[<span class="n">0</span>], v = it[<span class="n">1</span>];
+        <span class="k">if</span>(ds.<span class="f">findUPar</span>(u) == ds.<span class="f">findUPar</span>(v)) <span class="k">return</span> it;     <span class="c">// already connected -&gt; this edge makes the cycle</span>
+        ds.<span class="f">unionBySize</span>(u, v);                               <span class="c">// else join the two groups</span>
     }
     <span class="k">return</span> {};
 }</pre>
