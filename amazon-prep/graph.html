@@ -1670,9 +1670,10 @@ DisjointSet <span class="f">ds</span>(n);
   <div class="link"><a href="https://leetcode.com/problems/word-ladder/">leetcode.com/problems/word-ladder</a></div>
   <p>Shortest transformation from beginWord to endWord changing one letter at a time, every word in wordList. hit → cog with [hot,dot,dog,lot,log,cog] → 5.</p>
   <div class="idea">💡 <b>Intuition</b>
-    <p style="margin:6px 0 0"><b>Each word is a node; words one letter apart are connected. Shortest path in an unweighted graph = BFS. Generate neighbours by trying all 26 letters at each position and checking the word set.</b></p>
+    <p style="margin:6px 0 0"><b>Every word is a node; two words are connected if they differ by ONE letter (hit – hot). Fewest changes = shortest path where every edge costs 1 = BFS (like Rotting Oranges). Don't build the graph: from a word try every position × a–z and check the set. Erasing from the set = marking visited.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
-    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put wordList in a set; if endWord is missing → 0.</li><li>BFS from beginWord with level 1.</li><li>For each word, change each position to a–z; if the new word is in the set → push it (level + 1) and erase it from the set (visited).</li><li>Reaching endWord → return its level; queue empty → 0.</li></ol>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put wordList in a set; endWord missing → return 0.</li><li>Queue {beginWord, 1}; erase beginWord from the set.</li><li>Pop {word, steps}; word == endWord → return steps (BFS: first time = shortest).</li><li>For each position i, try ch = a..z: new word in the set → erase it, push {newWord, steps + 1}. Put the original letter back.</li><li>Queue empty → 0.</li></ol>
+    <p style="margin:8px 0 0;font-size:13px;font-family:monospace">levels: 1 hit · 2 hot · 3 dot, lot · 4 dog, log · 5 cog → 5 &nbsp;&nbsp; Time O(N · L · 26)</p>
   </div>
   <h3>Picture</h3>
 <pre style="background:#fffdf5;border-color:#eadfb8">hit → hot → dot → dog → cog
