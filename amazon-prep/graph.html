@@ -292,82 +292,8 @@ pq.<span class="f">push</span>({<span class="n">0</span>, src});
     <span class="t">int</span> need = comps - <span class="n">1</span>;                                       <span class="c">// cables needed to join all groups</span>
     <span class="k">return</span> extra &gt;= need ? need : -<span class="n">1</span>;
 }</pre>
-<h3>Visualization · how the DSU is built in Accounts Merge (721)</h3>
-<div id="amwrap" style="margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:12px 14px;background:#fff">
-<style>
-#amwrap{font-size:14px}
-#amwrap .am-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
-#amwrap .am-lab{font-size:13px;color:var(--text-secondary,#5F5E5A);min-width:70px}
-#amwrap .am-chip{padding:3px 8px;border-radius:var(--radius,8px);border:0.5px solid var(--border-strong,#B4B2A9);font-size:13px;font-family:var(--font-mono,ui-monospace,monospace)}
-#amwrap .on{background:var(--bg-warning,#FAEEDA);color:var(--text-warning,#854F0B);border-color:var(--border-warning,#BA7517)}
-#amwrap .ok{background:var(--bg-success,#EAF3DE);color:var(--text-success,#3B6D11)}
-#amwrap .msg{font-size:15px;line-height:1.6;padding:10px 12px;border-radius:var(--radius,8px);background:var(--bg-neutral,#F1EFE8);min-height:52px;margin:10px 0}
-#amwrap .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-top:8px}
-#amwrap table{border-collapse:collapse;font-size:13px;font-family:var(--font-mono,ui-monospace,monospace)}
-#amwrap td,#amwrap th{border:0.5px solid var(--border-strong,#B4B2A9);padding:3px 10px;text-align:left}
-#amwrap th{font-weight:500;color:var(--text-secondary,#5F5E5A)}
-#amwrap svg text{font-family:var(--font-sans,system-ui,sans-serif)}
-#amwrap .n-def circle{fill:var(--bg-neutral,#F1EFE8);stroke:var(--text-secondary,#5F5E5A)}
-#amwrap .n-root circle{fill:var(--bg-success,#E1F5EE);stroke:var(--text-success,#0F6E56)}
-#amwrap .n-hot circle{fill:var(--bg-warning,#FAEEDA);stroke:var(--text-warning,#854F0B)}
-#amwrap .n-def text,#amwrap .n-root text,#amwrap .n-hot text{fill:var(--text-primary,#2C2C2A);font-size:14px;font-weight:500}
-#amwrap button{font-size:13px;padding:5px 12px;border-radius:8px;cursor:pointer}
-</style>
-<div id="am-acc"></div>
-<div class="grid">
-<div><div class="am-lab" style="margin-bottom:4px">mapMailNode (email → first account)</div><table id="am-map"></table></div>
-<div><div class="am-lab">DSU over account numbers (arrow = parent)</div>
-<svg width="100%" viewBox="0 0 360 170"><defs><marker id="amarrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g id="am-l"></g><g id="am-n"></g></svg>
-<div class="am-row"><span class="am-lab">parent[]</span><span id="am-par" style="display:flex;gap:4px"></span></div>
-</div></div>
-<div class="am-row" style="margin-top:6px"><span class="am-lab">mergedMail</span><span id="am-bk" style="display:flex;gap:8px;flex-wrap:wrap"></span></div>
-<div class="msg" id="am-msg"></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-<button id="am-back">◀ Back</button><button id="am-play">▶ Play</button><button id="am-next">Next ▶</button>
-<span id="am-step" style="font-size:13px;color:var(--text-secondary,#5F5E5A)"></span>
-</div>
-<script>
-(function(){
-var A=[['John','a','b'],['John','c'],['John','b','d'],['Mary','m'],['John','d','e']],N=A.length,S=[];
-(function(){var par=[],sz=[],mp=[],bk=null;for(var i=0;i<N;i++){par.push(i);sz.push(1);}
-function f(x){while(par[x]!==x)x=par[x];return x;}
-function snap(m,o){o=o||{};S.push({par:par.slice(),mp:mp.map(function(r){return r.slice();}),bk:bk?JSON.parse(JSON.stringify(bk)):null,m:m,ci:o.ci,cj:o.cj,mrow:o.mrow,hot:o.hot||[],ans:o.ans});}
-snap('Nodes of the DSU are the ACCOUNT numbers 0..4 (not emails). Every account starts as its own leader. The map is empty.');
-for(var i=0;i<N;i++)for(var j=1;j<A[i].length;j++){var mail=A[i][j],k=-1;for(var r=0;r<mp.length;r++)if(mp[r][0]===mail)k=r;
-if(k<0){mp.push([mail,i]);snap('Account '+i+', email "'+mail+'": not in the map yet → mapMailNode["'+mail+'"] = '+i+'.',{ci:i,cj:j,mrow:mp.length-1,hot:[i]});}
-else{var o2=mp[k][1],a=f(i),b=f(o2);snap('Account '+i+', email "'+mail+'": already in the map with account '+o2+' → the same person owns both. union('+i+', '+o2+').',{ci:i,cj:j,mrow:k,hot:[i,o2]});
-if(a!==b){if(sz[a]<sz[b]){par[a]=b;sz[b]+=sz[a];}else{par[b]=a;sz[a]+=sz[b];}}
-snap('After union: leader of '+i+' and '+o2+' is now '+f(i)+'. Accounts '+[0,1,2,3,4].filter(function(x){return f(x)===f(i);}).join(', ')+' are one person.',{ci:i,cj:j,hot:[i,o2]});}}
-bk={};snap('Phase 2: put each email into the bucket of its account\'s LEADER: mergedMail[findUPar(mapMailNode[mail])].');
-mp.forEach(function(r,idx){var L=f(r[1]);(bk[L]=bk[L]||[]).push(r[0]);snap('"'+r[0]+'" → account '+r[1]+' → findUPar('+r[1]+') = '+L+' → mergedMail['+L+'].',{mrow:idx,hot:[L]});});
-var ans=Object.keys(bk).map(function(L){return [A[L][0]].concat(bk[L].slice().sort());});
-snap('Phase 3: for every non-empty bucket, sort the emails and put the name (accounts[leader][0]) first. Answer: '+ans.map(function(x){return '['+x.join(', ')+']';}).join('  '),{ans:ans});})();
-var i=0,timer=null,NS='http://www.w3.org/2000/svg';
-function mk(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
-function pos(par){var ch={},roots=[];for(var n=0;n<N;n++){if(par[n]===n)roots.push(n);else(ch[par[n]]=ch[par[n]]||[]).push(n);}
-var P={},leaf=0;function d(n,dep){var c=ch[n]||[];if(!c.length){P[n]={x:leaf++,d:dep};return;}c.forEach(function(k){d(k,dep+1);});var xs=c.map(function(k){return P[k].x;});P[n]={x:(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,d:dep};}
-roots.forEach(function(r){d(r,0);leaf+=0.5;});var span=Math.max(leaf-0.5,1);for(var k in P){P[k].px=30+(span<=1?150:P[k].x*300/(span-1||1));P[k].py=30+P[k].d*65;}return P;}
-function draw(){var s=S[i];
-var acc=document.getElementById('am-acc');acc.innerHTML='';A.forEach(function(a,ai){var row=document.createElement('div');row.className='am-row';
-var l=document.createElement('span');l.className='am-lab';l.textContent='account '+ai;row.appendChild(l);
-a.forEach(function(x,xi){var c=document.createElement('span');c.className='am-chip'+(ai===s.ci&&xi===s.cj?' on':'');c.textContent=x;if(xi===0){c.style.border='none';c.style.fontFamily='inherit';}row.appendChild(c);});acc.appendChild(row);});
-var mt=document.getElementById('am-map');mt.innerHTML='<tr><th>email</th><th>account</th></tr>';s.mp.forEach(function(r,ri){var tr=document.createElement('tr');if(ri===s.mrow)tr.className='on';tr.innerHTML='<td></td><td></td>';tr.children[0].textContent=r[0];tr.children[1].textContent=r[1];mt.appendChild(tr);});
-if(!s.mp.length){var tr=document.createElement('tr');tr.innerHTML='<td colspan="2" style="color:var(--text-secondary,#888)">empty</td>';mt.appendChild(tr);}
-var P=pos(s.par),gl=document.getElementById('am-l'),gn=document.getElementById('am-n');gl.innerHTML='';gn.innerHTML='';
-for(var n=0;n<N;n++)if(s.par[n]!==n){var a=P[n],b=P[s.par[n]],dx=b.px-a.px,dy=b.py-a.py,L=Math.hypot(dx,dy)||1;mk('line',{x1:a.px+dx/L*18,y1:a.py+dy/L*18,x2:b.px-dx/L*22,y2:b.py-dy/L*22,stroke:'#888780','stroke-width':1.2,'marker-end':'url(#amarrow)'},gl);}
-for(var n2=0;n2<N;n2++){var p=P[n2],cls=s.hot.indexOf(n2)>=0?'n-hot':(s.par[n2]===n2?'n-root':'n-def');var g=mk('g',{class:cls},gn);mk('circle',{cx:p.px,cy:p.py,r:16,'stroke-width':1},g);var t=mk('text',{x:p.px,y:p.py,'text-anchor':'middle','dominant-baseline':'central'},g);t.textContent=n2;}
-var pa=document.getElementById('am-par');pa.innerHTML='';s.par.forEach(function(v,k){var c=document.createElement('span');c.className='am-chip';c.textContent=k+':'+v;pa.appendChild(c);});
-var bkEl=document.getElementById('am-bk');bkEl.innerHTML='';if(!s.bk){var e=document.createElement('span');e.style.cssText='font-size:13px;color:var(--text-secondary,#888)';e.textContent='(built in phase 2)';bkEl.appendChild(e);}
-else Object.keys(s.bk).forEach(function(L){var c=document.createElement('span');c.className='am-chip ok';c.textContent='['+L+'] '+(s.ans?A[L][0]+': ':'')+(s.ans?s.bk[L].slice().sort():s.bk[L]).join(' ');bkEl.appendChild(c);});
-document.getElementById('am-msg').textContent=s.m;document.getElementById('am-step').textContent='Step '+(i+1)+' / '+S.length;}
-function stop(){clearInterval(timer);timer=null;document.getElementById('am-play').textContent='▶ Play';}
-document.getElementById('am-next').onclick=function(){stop();if(i<S.length-1){i++;draw();}};
-document.getElementById('am-back').onclick=function(){stop();if(i>0){i--;draw();}};
-document.getElementById('am-play').onclick=function(){if(timer){stop();return;}if(i>=S.length-1)i=0;draw();this.textContent='⏸ Pause';timer=setInterval(function(){if(i>=S.length-1){stop();return;}i++;draw();},2800);};
-draw();
-})();
-</script>
-</div>
+<p style="font-size:14px">Step-by-step visualization: see <a href="#p-721">721 Accounts Merge</a>.</p>
+
 
 <p style="font-size:14px"><b>Pattern 4 · Merge by a shared key — <a href="#p-721">721</a> <a href="https://leetcode.com/problems/accounts-merge/" style="font-size:11px">LC↗</a>:</b> Map each key (email) to the first index that had it. Seeing it again → union the two indices. Then group keys by findUPar.</p>
 <pre><span class="k">class</span> DisjointSet {
@@ -2288,24 +2214,127 @@ draw();
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>DSU over account indices; map email → first account index.</li><li>For each email: seen before → union(current, that account); else store it.</li><li>Group each email under find(its account).</li><li>For each group: sort emails, put the name in front.</li></ol>
   </div>
-  <h3>Code · Time O(E log E) (sorting) · Space O(E)</h3>
-<pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; <span class="f">accountsMerge</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt;&amp; acc) {
-    <span class="t">int</span> n = acc.<span class="f">size</span>();
-    DSU <span class="f">dsu</span>(n);                                          <span class="c">// 1.</span>
-    <span class="t">unordered_map</span>&lt;<span class="t">string</span>,<span class="t">int</span>&gt; owner;                     <span class="c">// email → account index</span>
-    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++)
-        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">1</span>; j &lt; (<span class="t">int</span>)acc[i].<span class="f">size</span>(); j++){
-            <span class="k">if</span>(owner.<span class="f">count</span>(acc[i][j])) dsu.<span class="f">unite</span>(i, owner[acc[i][j]]);   <span class="c">// 2.</span>
-            <span class="k">else</span> owner[acc[i][j]] = i;
+  <h3>Visualization · how the DSU is built in Accounts Merge (721)</h3>
+<div id="amwrap" style="margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:12px 14px;background:#fff">
+<style>
+#amwrap{font-size:14px}
+#amwrap .am-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+#amwrap .am-lab{font-size:13px;color:var(--text-secondary,#5F5E5A);min-width:70px}
+#amwrap .am-chip{padding:3px 8px;border-radius:var(--radius,8px);border:0.5px solid var(--border-strong,#B4B2A9);font-size:13px;font-family:var(--font-mono,ui-monospace,monospace)}
+#amwrap .on{background:var(--bg-warning,#FAEEDA);color:var(--text-warning,#854F0B);border-color:var(--border-warning,#BA7517)}
+#amwrap .ok{background:var(--bg-success,#EAF3DE);color:var(--text-success,#3B6D11)}
+#amwrap .msg{font-size:15px;line-height:1.6;padding:10px 12px;border-radius:var(--radius,8px);background:var(--bg-neutral,#F1EFE8);min-height:52px;margin:10px 0}
+#amwrap .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-top:8px}
+#amwrap table{border-collapse:collapse;font-size:13px;font-family:var(--font-mono,ui-monospace,monospace)}
+#amwrap td,#amwrap th{border:0.5px solid var(--border-strong,#B4B2A9);padding:3px 10px;text-align:left}
+#amwrap th{font-weight:500;color:var(--text-secondary,#5F5E5A)}
+#amwrap svg text{font-family:var(--font-sans,system-ui,sans-serif)}
+#amwrap .n-def circle{fill:var(--bg-neutral,#F1EFE8);stroke:var(--text-secondary,#5F5E5A)}
+#amwrap .n-root circle{fill:var(--bg-success,#E1F5EE);stroke:var(--text-success,#0F6E56)}
+#amwrap .n-hot circle{fill:var(--bg-warning,#FAEEDA);stroke:var(--text-warning,#854F0B)}
+#amwrap .n-def text,#amwrap .n-root text,#amwrap .n-hot text{fill:var(--text-primary,#2C2C2A);font-size:14px;font-weight:500}
+#amwrap button{font-size:13px;padding:5px 12px;border-radius:8px;cursor:pointer}
+</style>
+<div id="am-acc"></div>
+<div class="grid">
+<div><div class="am-lab" style="margin-bottom:4px">mapMailNode (email → first account)</div><table id="am-map"></table></div>
+<div><div class="am-lab">DSU over account numbers (arrow = parent)</div>
+<svg width="100%" viewBox="0 0 360 170"><defs><marker id="amarrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g id="am-l"></g><g id="am-n"></g></svg>
+<div class="am-row"><span class="am-lab">parent[]</span><span id="am-par" style="display:flex;gap:4px"></span></div>
+</div></div>
+<div class="am-row" style="margin-top:6px"><span class="am-lab">mergedMail</span><span id="am-bk" style="display:flex;gap:8px;flex-wrap:wrap"></span></div>
+<div class="msg" id="am-msg"></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button id="am-back">◀ Back</button><button id="am-play">▶ Play</button><button id="am-next">Next ▶</button>
+<span id="am-step" style="font-size:13px;color:var(--text-secondary,#5F5E5A)"></span>
+</div>
+<script>
+(function(){
+var A=[['John','a','b'],['John','c'],['John','b','d'],['Mary','m'],['John','d','e']],N=A.length,S=[];
+(function(){var par=[],sz=[],mp=[],bk=null;for(var i=0;i<N;i++){par.push(i);sz.push(1);}
+function f(x){while(par[x]!==x)x=par[x];return x;}
+function snap(m,o){o=o||{};S.push({par:par.slice(),mp:mp.map(function(r){return r.slice();}),bk:bk?JSON.parse(JSON.stringify(bk)):null,m:m,ci:o.ci,cj:o.cj,mrow:o.mrow,hot:o.hot||[],ans:o.ans});}
+snap('Nodes of the DSU are the ACCOUNT numbers 0..4 (not emails). Every account starts as its own leader. The map is empty.');
+for(var i=0;i<N;i++)for(var j=1;j<A[i].length;j++){var mail=A[i][j],k=-1;for(var r=0;r<mp.length;r++)if(mp[r][0]===mail)k=r;
+if(k<0){mp.push([mail,i]);snap('Account '+i+', email "'+mail+'": not in the map yet → mapMailNode["'+mail+'"] = '+i+'.',{ci:i,cj:j,mrow:mp.length-1,hot:[i]});}
+else{var o2=mp[k][1],a=f(i),b=f(o2);snap('Account '+i+', email "'+mail+'": already in the map with account '+o2+' → the same person owns both. union('+i+', '+o2+').',{ci:i,cj:j,mrow:k,hot:[i,o2]});
+if(a!==b){if(sz[a]<sz[b]){par[a]=b;sz[b]+=sz[a];}else{par[b]=a;sz[a]+=sz[b];}}
+snap('After union: leader of '+i+' and '+o2+' is now '+f(i)+'. Accounts '+[0,1,2,3,4].filter(function(x){return f(x)===f(i);}).join(', ')+' are one person.',{ci:i,cj:j,hot:[i,o2]});}}
+bk={};snap('Phase 2: put each email into the bucket of its account\'s LEADER: mergedMail[findUPar(mapMailNode[mail])].');
+mp.forEach(function(r,idx){var L=f(r[1]);(bk[L]=bk[L]||[]).push(r[0]);snap('"'+r[0]+'" → account '+r[1]+' → findUPar('+r[1]+') = '+L+' → mergedMail['+L+'].',{mrow:idx,hot:[L]});});
+var ans=Object.keys(bk).map(function(L){return [A[L][0]].concat(bk[L].slice().sort());});
+snap('Phase 3: for every non-empty bucket, sort the emails and put the name (accounts[leader][0]) first. Answer: '+ans.map(function(x){return '['+x.join(', ')+']';}).join('  '),{ans:ans});})();
+var i=0,timer=null,NS='http://www.w3.org/2000/svg';
+function mk(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+function pos(par){var ch={},roots=[];for(var n=0;n<N;n++){if(par[n]===n)roots.push(n);else(ch[par[n]]=ch[par[n]]||[]).push(n);}
+var P={},leaf=0;function d(n,dep){var c=ch[n]||[];if(!c.length){P[n]={x:leaf++,d:dep};return;}c.forEach(function(k){d(k,dep+1);});var xs=c.map(function(k){return P[k].x;});P[n]={x:(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,d:dep};}
+roots.forEach(function(r){d(r,0);leaf+=0.5;});var span=Math.max(leaf-0.5,1);for(var k in P){P[k].px=30+(span<=1?150:P[k].x*300/(span-1||1));P[k].py=30+P[k].d*65;}return P;}
+function draw(){var s=S[i];
+var acc=document.getElementById('am-acc');acc.innerHTML='';A.forEach(function(a,ai){var row=document.createElement('div');row.className='am-row';
+var l=document.createElement('span');l.className='am-lab';l.textContent='account '+ai;row.appendChild(l);
+a.forEach(function(x,xi){var c=document.createElement('span');c.className='am-chip'+(ai===s.ci&&xi===s.cj?' on':'');c.textContent=x;if(xi===0){c.style.border='none';c.style.fontFamily='inherit';}row.appendChild(c);});acc.appendChild(row);});
+var mt=document.getElementById('am-map');mt.innerHTML='<tr><th>email</th><th>account</th></tr>';s.mp.forEach(function(r,ri){var tr=document.createElement('tr');if(ri===s.mrow)tr.className='on';tr.innerHTML='<td></td><td></td>';tr.children[0].textContent=r[0];tr.children[1].textContent=r[1];mt.appendChild(tr);});
+if(!s.mp.length){var tr=document.createElement('tr');tr.innerHTML='<td colspan="2" style="color:var(--text-secondary,#888)">empty</td>';mt.appendChild(tr);}
+var P=pos(s.par),gl=document.getElementById('am-l'),gn=document.getElementById('am-n');gl.innerHTML='';gn.innerHTML='';
+for(var n=0;n<N;n++)if(s.par[n]!==n){var a=P[n],b=P[s.par[n]],dx=b.px-a.px,dy=b.py-a.py,L=Math.hypot(dx,dy)||1;mk('line',{x1:a.px+dx/L*18,y1:a.py+dy/L*18,x2:b.px-dx/L*22,y2:b.py-dy/L*22,stroke:'#888780','stroke-width':1.2,'marker-end':'url(#amarrow)'},gl);}
+for(var n2=0;n2<N;n2++){var p=P[n2],cls=s.hot.indexOf(n2)>=0?'n-hot':(s.par[n2]===n2?'n-root':'n-def');var g=mk('g',{class:cls},gn);mk('circle',{cx:p.px,cy:p.py,r:16,'stroke-width':1},g);var t=mk('text',{x:p.px,y:p.py,'text-anchor':'middle','dominant-baseline':'central'},g);t.textContent=n2;}
+var pa=document.getElementById('am-par');pa.innerHTML='';s.par.forEach(function(v,k){var c=document.createElement('span');c.className='am-chip';c.textContent=k+':'+v;pa.appendChild(c);});
+var bkEl=document.getElementById('am-bk');bkEl.innerHTML='';if(!s.bk){var e=document.createElement('span');e.style.cssText='font-size:13px;color:var(--text-secondary,#888)';e.textContent='(built in phase 2)';bkEl.appendChild(e);}
+else Object.keys(s.bk).forEach(function(L){var c=document.createElement('span');c.className='am-chip ok';c.textContent='['+L+'] '+(s.ans?A[L][0]+': ':'')+(s.ans?s.bk[L].slice().sort():s.bk[L]).join(' ');bkEl.appendChild(c);});
+document.getElementById('am-msg').textContent=s.m;document.getElementById('am-step').textContent='Step '+(i+1)+' / '+S.length;}
+function stop(){clearInterval(timer);timer=null;document.getElementById('am-play').textContent='▶ Play';}
+document.getElementById('am-next').onclick=function(){stop();if(i<S.length-1){i++;draw();}};
+document.getElementById('am-back').onclick=function(){stop();if(i>0){i--;draw();}};
+document.getElementById('am-play').onclick=function(){if(timer){stop();return;}if(i>=S.length-1)i=0;draw();this.textContent='⏸ Pause';timer=setInterval(function(){if(i>=S.length-1){stop();return;}i++;draw();},2800);};
+draw();
+})();
+</script>
+</div>
+<h3>Code · Time O(E log E) (sorting) · Space O(E)</h3>
+<pre><span class="k">class</span> DisjointSet {
+<span class="k">public</span>:
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; parent, size;
+    <span class="f">DisjointSet</span>(<span class="t">int</span> n){
+        parent.<span class="f">resize</span>(n + <span class="n">1</span>); size.<span class="f">resize</span>(n + <span class="n">1</span>);
+        <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++){ parent[i] = i; size[i] = <span class="n">1</span>; }
+    }
+    <span class="t">int</span> <span class="f">findUPar</span>(<span class="t">int</span> node){
+        <span class="k">if</span>(node == parent[node]) <span class="k">return</span> node;
+        <span class="k">return</span> parent[node] = <span class="f">findUPar</span>(parent[node]);
+    }
+    <span class="k">void</span> <span class="f">unionBySize</span>(<span class="t">int</span> u, <span class="t">int</span> v){
+        <span class="t">int</span> ulp_u = <span class="f">findUPar</span>(u), ulp_v = <span class="f">findUPar</span>(v);
+        <span class="k">if</span>(ulp_u == ulp_v) <span class="k">return</span>;
+        <span class="k">if</span>(size[ulp_u] &lt; size[ulp_v]){ parent[ulp_u] = ulp_v; size[ulp_v] += size[ulp_u]; }
+        <span class="k">else</span>                         { parent[ulp_v] = ulp_u; size[ulp_u] += size[ulp_v]; }
+    }
+};
+<span class="c">// accounts = [["John","a@x","b@x"],["John","c@x"],["John","b@x","d@x"],["Mary","m@x"]]</span>
+<span class="c">// account 0 and 2 share b@x -&gt; merge  -&gt;  [John: a@x b@x d@x], [John: c@x], [Mary: m@x]</span>
+<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; <span class="f">accountsMerge</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt;&amp; accounts) {
+    <span class="t">int</span> n = accounts.<span class="f">size</span>();
+    DisjointSet <span class="f">ds</span>(n);
+    <span class="t">unordered_map</span>&lt;<span class="t">string</span>, <span class="t">int</span>&gt; mapMailNode;                     <span class="c">// email -&gt; first account that had it</span>
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++){
+        <span class="k">for</span>(<span class="t">int</span> j = <span class="n">1</span>; j &lt; accounts[i].<span class="f">size</span>(); j++){
+            <span class="t">string</span> mail = accounts[i][j];
+            <span class="k">if</span>(mapMailNode.<span class="f">find</span>(mail) == mapMailNode.<span class="f">end</span>()) mapMailNode[mail] = i;
+            <span class="k">else</span> ds.<span class="f">unionBySize</span>(i, mapMailNode[mail]);          <span class="c">// seen before -&gt; same person</span>
         }
-    <span class="t">map</span>&lt;<span class="t">int</span>, <span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; groups;                     <span class="c">// 3.</span>
-    <span class="k">for</span>(<span class="k">auto</span>&amp; [email, i] : owner) groups[dsu.<span class="f">find</span>(i)].<span class="f">push_back</span>(email);
+    }
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; <span class="f">mergedMail</span>(n);                       <span class="c">// leader index -&gt; its emails</span>
+    <span class="k">for</span>(<span class="k">auto</span> it : mapMailNode){
+        <span class="t">string</span> mail = it.first;
+        <span class="t">int</span> node = ds.<span class="f">findUPar</span>(it.second);
+        mergedMail[node].<span class="f">push_back</span>(mail);
+    }
     <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; ans;
-    <span class="k">for</span>(<span class="k">auto</span>&amp; [root, emails] : groups){                  <span class="c">// 4.</span>
-        <span class="f">sort</span>(emails.<span class="f">begin</span>(), emails.<span class="f">end</span>());
-        <span class="t">vector</span>&lt;<span class="t">string</span>&gt; row = {acc[root][<span class="n">0</span>]};
-        row.<span class="f">insert</span>(row.<span class="f">end</span>(), emails.<span class="f">begin</span>(), emails.<span class="f">end</span>());
-        ans.<span class="f">push_back</span>(row);
+    <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++){
+        <span class="k">if</span>(mergedMail[i].<span class="f">size</span>() == <span class="n">0</span>) <span class="k">continue</span>;
+        <span class="f">sort</span>(mergedMail[i].<span class="f">begin</span>(), mergedMail[i].<span class="f">end</span>());
+        <span class="t">vector</span>&lt;<span class="t">string</span>&gt; temp = {accounts[i][<span class="n">0</span>]};                 <span class="c">// name first</span>
+        <span class="k">for</span>(<span class="k">auto</span> it : mergedMail[i]) temp.<span class="f">push_back</span>(it);
+        ans.<span class="f">push_back</span>(temp);
     }
     <span class="k">return</span> ans;
 }</pre>
