@@ -1675,7 +1675,68 @@ DisjointSet <span class="f">ds</span>(n);
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put wordList in a set; endWord missing → return 0.</li><li>Queue {beginWord, 1}; erase beginWord from the set.</li><li>Pop {word, steps}; word == endWord → return steps (BFS: first time = shortest).</li><li>For each position i, try ch = a..z: new word in the set → erase it, push {newWord, steps + 1}. Put the original letter back.</li><li>Queue empty → 0.</li></ol>
     <p style="margin:8px 0 0;font-size:13px;font-family:monospace">levels: 1 hit · 2 hot · 3 dot, lot · 4 dog, log · 5 cog → 5 &nbsp;&nbsp; Time O(N · L · 26)</p>
   </div>
-  <h3>Picture</h3>
+  <h3>Visualization · Word Ladder BFS dry run</h3>
+<div id="wlwrap" style="margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:12px 14px;background:#fff">
+<style>
+#wlwrap{font-size:14px}
+#wlwrap .wl-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:5px 0}
+#wlwrap .wl-lab{font-size:13px;color:var(--text-secondary,#5F5E5A);min-width:110px}
+#wlwrap .wl-chip{padding:3px 9px;border-radius:var(--radius,8px);border:0.5px solid var(--border-strong,#B4B2A9);font-size:13px;font-family:var(--font-mono,ui-monospace,monospace)}
+#wlwrap .gone{opacity:.35;text-decoration:none;border-style:dashed}
+#wlwrap .on{background:var(--bg-warning,#FAEEDA);color:var(--text-warning,#854F0B);border-color:var(--border-warning,#BA7517)}
+#wlwrap .ok{background:var(--bg-success,#EAF3DE);color:var(--text-success,#3B6D11)}
+#wlwrap .msg{font-size:15px;line-height:1.6;padding:10px 12px;border-radius:var(--radius,8px);background:var(--bg-neutral,#F1EFE8);min-height:52px;margin:10px 0}
+#wlwrap svg text{font-family:var(--font-mono,ui-monospace,monospace)}
+#wlwrap .n-def rect{fill:var(--bg-neutral,#F1EFE8);stroke:var(--text-secondary,#5F5E5A)}
+#wlwrap .n-hot rect{fill:var(--bg-warning,#FAEEDA);stroke:var(--text-warning,#854F0B)}
+#wlwrap .n-new rect{fill:var(--bg-success,#EAF3DE);stroke:var(--text-success,#3B6D11)}
+#wlwrap .n-def text,#wlwrap .n-hot text,#wlwrap .n-new text{fill:var(--text-primary,#2C2C2A);font-size:14px}
+#wlwrap .lv{fill:var(--text-secondary,#5F5E5A);font-size:12px}
+#wlwrap button{font-size:13px;padding:5px 12px;border-radius:8px;cursor:pointer}
+</style>
+<svg width="100%" viewBox="0 0 680 210"><defs><marker id="wlarrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g id="wl-l"></g><g id="wl-n"></g></svg>
+<div class="wl-row"><span class="wl-lab">current word</span><span id="wl-cur" style="display:flex;gap:4px"></span></div>
+<div class="wl-row"><span class="wl-lab">queue {word, steps}</span><span id="wl-q" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+<div class="wl-row"><span class="wl-lab">set (not visited)</span><span id="wl-set" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+<div class="msg" id="wl-msg"></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button id="wl-back">◀ Back</button><button id="wl-play">▶ Play</button><button id="wl-next">Next ▶</button>
+<span id="wl-step" style="font-size:13px;color:var(--text-secondary,#5F5E5A)"></span>
+<span style="flex:1"></span><span style="font-size:12px;color:var(--text-secondary,#5F5E5A)">amber = popped / letter being changed · green = just found · faded = erased (visited)</span>
+</div>
+<script>
+(function(){
+var B='hit',E='cog',L=['hot','dot','dog','lot','log','cog'],S=[];
+(function(){var st={};L.forEach(function(w){st[w]=1;});var q=[[B,1]],seen=[[B,1,null]],found=[];
+function snap(m,o){o=o||{};S.push({q:q.map(function(x){return x.slice();}),st:JSON.parse(JSON.stringify(st)),seen:seen.map(function(x){return x.slice();}),m:m,cur:o.cur,pos:o.pos,hot:o.hot,nw:o.nw||[],done:o.done});}
+snap('Put wordList in a set. endWord "cog" is in it, so continue. Push {hit, 1}. ("hit" is not in the list, so nothing to erase.)');
+while(q.length){var t=q.shift(),w=t[0],s=t[1];
+if(w===E){snap('Pop {'+w+', '+s+'}. It equals endWord → return '+s+'. BFS gives the shortest because levels grow by 1.',{cur:w,hot:w,done:1});break;}
+snap('Pop {'+w+', '+s+'}. Now try changing each letter to a–z.',{cur:w,hot:w});
+for(var i=0;i<w.length;i++){var nw=[];for(var c=97;c<=122;c++){var x=w.slice(0,i)+String.fromCharCode(c)+w.slice(i+1);if(st[x]){delete st[x];q.push([x,s+1]);seen.push([x,s+1,w]);nw.push(x);}}
+snap('Position '+i+' ("'+w[i]+'"): try a–z → '+(nw.length?'found '+nw.map(function(z){return '"'+z+'"';}).join(', ')+' in the set → erase (visited) and push with steps '+(s+1)+'.':'no word from the set matches.'),{cur:w,pos:i,hot:w,nw:nw});}}})();
+var i=0,timer=null,NS='http://www.w3.org/2000/svg';
+function mk(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+function draw(){var s=S[i],gl=document.getElementById('wl-l'),gn=document.getElementById('wl-n');gl.innerHTML='';gn.innerHTML='';
+var lv={};s.seen.forEach(function(x){(lv[x[1]]=lv[x[1]]||[]).push(x[0]);});var P={};
+Object.keys(lv).forEach(function(k){var arr=lv[k],x=60+(k-1)*140;arr.forEach(function(w,j){P[w]={x:x,y:105+(j-(arr.length-1)/2)*70};});var t=mk('text',{x:x,y:18,'text-anchor':'middle',class:'lv'},gn);t.textContent='level '+k;});
+s.seen.forEach(function(x){if(!x[2])return;var a=P[x[2]],b=P[x[0]];mk('line',{x1:a.x+34,y1:a.y,x2:b.x-38,y2:b.y,stroke:'#888780','stroke-width':1.2,'marker-end':'url(#wlarrow)'},gl);});
+s.seen.forEach(function(x){var p=P[x[0]],cls=s.nw.indexOf(x[0])>=0?'n-new':(x[0]===s.hot?'n-hot':'n-def');var g=mk('g',{class:cls},gn);mk('rect',{x:p.x-32,y:p.y-16,width:64,height:32,rx:6,'stroke-width':1},g);var t=mk('text',{x:p.x,y:p.y,'text-anchor':'middle','dominant-baseline':'central'},g);t.textContent=x[0];});
+var cur=document.getElementById('wl-cur');cur.innerHTML='';if(s.cur)s.cur.split('').forEach(function(c,k){var e=document.createElement('span');e.className='wl-chip'+(k===s.pos?' on':'');e.textContent=c;cur.appendChild(e);});
+var qq=document.getElementById('wl-q');qq.innerHTML='';if(!s.q.length){var e=document.createElement('span');e.style.cssText='font-size:13px;color:var(--text-secondary,#888)';e.textContent='empty';qq.appendChild(e);}
+s.q.forEach(function(x){var e=document.createElement('span');e.className='wl-chip'+(s.nw.indexOf(x[0])>=0?' ok':'');e.textContent='{'+x[0]+', '+x[1]+'}';qq.appendChild(e);});
+var ss=document.getElementById('wl-set');ss.innerHTML='';L.forEach(function(w){var e=document.createElement('span');e.className='wl-chip'+(s.st[w]?'':' gone');e.textContent=w;ss.appendChild(e);});
+document.getElementById('wl-msg').textContent=s.m;document.getElementById('wl-step').textContent='Step '+(i+1)+' / '+S.length;}
+function stop(){clearInterval(timer);timer=null;document.getElementById('wl-play').textContent='▶ Play';}
+document.getElementById('wl-next').onclick=function(){stop();if(i<S.length-1){i++;draw();}};
+document.getElementById('wl-back').onclick=function(){stop();if(i>0){i--;draw();}};
+document.getElementById('wl-play').onclick=function(){if(timer){stop();return;}if(i>=S.length-1)i=0;draw();this.textContent='⏸ Pause';timer=setInterval(function(){if(i>=S.length-1){stop();return;}i++;draw();},2600);};
+draw();
+})();
+</script>
+</div>
+
+<h3>Picture</h3>
 <pre style="background:#fffdf5;border-color:#eadfb8">hit → hot → dot → dog → cog
             ↘ lot → log ↗
 level: 1     2     3     4     5</pre>
