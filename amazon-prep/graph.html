@@ -1531,7 +1531,75 @@ level: 1     2     3     4     5</pre>
   │1
   ↓
   1           dist: 2→0, 1→1, 3→1, 4→2 → answer 2</pre>
-  <h3>Code · Time O(E log V) · Space O(V + E)</h3>
+  <h3>Visualization · Dijkstra step by step</h3>
+<div id="dkwrap"><style>
+#dkwrap{--text-secondary:#5F5E5A;--text-success:#3B6D11;--text-warning:#854F0B;--text-danger:#A32D2D;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;--bg-neutral:#F1EFE8;--border-strong:#B4B2A9;--border-warning:#BA7517;--radius:8px;--font-mono:ui-monospace,Menlo,monospace;margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:12px 14px;background:#fff}
+#dkwrap .ts{font-size:12px;fill:#5F5E5A}#dkwrap .th{font-size:14px;font-weight:500;fill:#2C2C2A}
+#dkwrap .c-gray circle{fill:#F1EFE8;stroke:#5F5E5A}#dkwrap .c-teal circle{fill:#E1F5EE;stroke:#0F6E56}#dkwrap .c-teal text{fill:#04342C}#dkwrap .c-amber circle{fill:#FAEEDA;stroke:#854F0B}#dkwrap .c-amber text{fill:#412402}
+#dkwrap button{font-size:13px;padding:5px 12px;border:1px solid #bbb;border-radius:8px;background:#fff;cursor:pointer}
+#dkwrap svg text{font-family:system-ui,sans-serif}
+</style><style>
+.dk-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.dk-lab{font-size:13px;color:var(--text-secondary);width:92px}
+.dk-cell{min-width:52px;padding:5px 8px;border-radius:var(--radius);border:0.5px solid var(--border-strong);font-size:13px;text-align:center;font-family:var(--font-mono)}
+.dk-msg{font-size:15px;line-height:1.6;padding:10px 12px;border-radius:var(--radius);background:var(--bg-neutral);min-height:52px;margin:10px 0}
+</style>
+<svg id="dk" width="100%" viewBox="0 0 680 300" role="img" style="max-width:760px;display:block"><title>Dijkstra graph</title><desc>Six nodes with weighted directed edges</desc>
+<defs><marker id="dkarrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g id="dk-edges"></g><g id="dk-nodes"></g></svg>
+<div class="dk-row"><span class="dk-lab">dist[]</span><span id="dk-dist" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+<div class="dk-row"><span class="dk-lab">min-heap</span><span id="dk-heap" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+<div class="dk-msg" id="dk-msg"></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button id="dk-back">◀ Back</button>
+<button id="dk-play">▶ Play</button>
+<button id="dk-next">Next ▶</button>
+<span id="dk-step" style="font-size:13px;color:var(--text-secondary)"></span>
+<span style="flex:1"></span>
+<span style="font-size:12px;color:var(--text-secondary)">Teal = final distance · amber = node being popped / edge being relaxed</span>
+</div>
+<script>
+(function(){
+var P=[[80,150],[240,60],[240,240],[420,150],[570,60],[600,240]];
+var E=[[0,1,2],[0,2,3],[1,3,6],[2,3,2],[1,4,9],[3,4,3],[3,5,7],[4,5,1]];
+var S=[],INF=1e9;
+(function(){var d=[0,INF,INF,INF,INF,INF],done=[0,0,0,0,0,0],h=[[0,0]],par=[-1,-1,-1,-1,-1,-1];
+function snap(m,o){o=o||{};S.push({d:d.slice(),done:done.slice(),h:h.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}),par:par.slice(),cur:o.cur,e:o.e,stale:o.stale,m:m});}
+snap('Start: dist[0] = 0, every other node = ∞. Push (0, node 0) into the min-heap. The heap always gives us the node with the smallest distance.');
+while(h.length){h.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});var t=h.shift(),du=t[0],u=t[1];
+if(du>d[u]){snap('Pop ('+du+', node '+u+'). But dist['+u+'] is already '+d[u]+', which is smaller. This entry is stale (an old, longer route), so skip it.',{stale:1,cur:u});continue;}
+done[u]=1;snap('Pop ('+du+', node '+u+'): the smallest in the heap. Its distance '+du+' is now final, because any other route would have to pass through something already farther away.',{cur:u});
+E.forEach(function(e){if(e[0]!==u)return;var v=e[1],w=e[2],nd=du+w;
+if(nd<d[v]){var old=d[v];d[v]=nd;par[v]=u;h.push([nd,v]);snap('Relax '+u+' → '+v+' (weight '+w+'): '+du+' + '+w+' = '+nd+(old>=INF?' < ∞':' < '+old)+', so update dist['+v+'] = '+nd+' and push ('+nd+', node '+v+').',{cur:u,e:[u,v]});}
+else snap('Relax '+u+' → '+v+' (weight '+w+'): '+du+' + '+w+' = '+nd+', which is not smaller than dist['+v+'] = '+d[v]+'. Nothing changes.',{cur:u,e:[u,v]});});}
+snap('Heap empty. Final shortest distances from 0: '+d.join(', ')+'. For 743, the answer is the biggest one: '+Math.max.apply(null,d)+'. The teal arrows show the shortest-path tree.');})();
+var i=0,timer=null,NS='http://www.w3.org/2000/svg';
+function mk(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+function draw(){var s=S[i],ge=document.getElementById('dk-edges'),gn=document.getElementById('dk-nodes');ge.innerHTML='';gn.innerHTML='';
+E.forEach(function(e){var a=P[e[0]],b=P[e[1]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),r=26;
+var act=s.e&&s.e[0]===e[0]&&s.e[1]===e[1],tree=s.par[e[1]]===e[0]&&s.done[e[1]];
+var col=act?'#BA7517':(tree?'#0F6E56':'#888780');
+mk('line',{x1:a[0]+dx/L*r,y1:a[1]+dy/L*r,x2:b[0]-dx/L*(r+4),y2:b[1]-dy/L*(r+4),stroke:col,'stroke-width':act?2.5:(tree?2:1),'marker-end':'url(#dkarrow)',fill:'none'},ge);
+var mx=(a[0]+b[0])/2-dy/L*14,my=(a[1]+b[1])/2+dx/L*14;var tx=mk('text',{x:mx,y:my,'text-anchor':'middle','dominant-baseline':'central',class:act?'th':'ts'},ge);tx.textContent=e[2];});
+P.forEach(function(p,n){var c=s.cur===n&&!s.stale?'c-amber':(s.done[n]?'c-teal':'c-gray');var g=mk('g',{class:c},gn);
+mk('circle',{cx:p[0],cy:p[1],r:24,'stroke-width':s.cur===n?1.5:0.5},g);var t=mk('text',{x:p[0],y:p[1],'text-anchor':'middle','dominant-baseline':'central',class:'th'},g);t.textContent=n;
+var dt=mk('text',{x:p[0],y:p[1]+(p[1]>200?40:-38),'text-anchor':'middle','dominant-baseline':'central',class:'ts'},gn);dt.textContent='d = '+(s.d[n]>=INF?'∞':s.d[n]);});
+var dd=document.getElementById('dk-dist');dd.innerHTML='';s.d.forEach(function(v,n){var c=document.createElement('span');c.className='dk-cell';c.textContent=n+': '+(v>=INF?'∞':v);
+if(s.done[n]){c.style.background='var(--bg-success)';c.style.color='var(--text-success)';}if(s.e&&s.e[1]===n){c.style.background='var(--bg-warning)';c.style.color='var(--text-warning)';}dd.appendChild(c);});
+var hh=document.getElementById('dk-heap');hh.innerHTML='';if(!s.h.length){var em=document.createElement('span');em.style.cssText='font-size:13px;color:var(--text-secondary)';em.textContent='empty';hh.appendChild(em);}
+s.h.forEach(function(x,k){var c=document.createElement('span');c.className='dk-cell';c.textContent='('+x[0]+', '+x[1]+')';if(k===0){c.style.borderColor='var(--border-warning)';c.style.borderWidth='1.5px';}
+if(x[0]>s.d[x[1]]){c.style.color='var(--text-danger)';c.textContent+=' stale';}hh.appendChild(c);});
+document.getElementById('dk-msg').textContent=s.m;document.getElementById('dk-step').textContent='Step '+(i+1)+' / '+S.length;}
+function stop(){clearInterval(timer);timer=null;document.getElementById('dk-play').textContent='▶ Play';}
+document.getElementById('dk-next').onclick=function(){stop();if(i<S.length-1){i++;draw();}};
+document.getElementById('dk-back').onclick=function(){stop();if(i>0){i--;draw();}};
+document.getElementById('dk-play').onclick=function(){if(timer){stop();return;}if(i>=S.length-1)i=0;draw();this.textContent='⏸ Pause';
+timer=setInterval(function(){if(i>=S.length-1){stop();return;}i++;draw();},2600);};
+draw();
+})();
+</script>
+</div>
+<h3>Code · Time O(E log V) · Space O(V + E)</h3>
 <pre><span class="t">int</span> <span class="f">networkDelayTime</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; times, <span class="t">int</span> n, <span class="t">int</span> k) {
     <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; <span class="f">adj</span>(n + <span class="n">1</span>);
     <span class="k">for</span>(<span class="k">auto</span>&amp; t : times) adj[t[<span class="n">0</span>]].<span class="f">push_back</span>({t[<span class="n">1</span>], t[<span class="n">2</span>]});          <span class="c">// 1.</span>
