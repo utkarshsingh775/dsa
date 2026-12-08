@@ -2039,7 +2039,81 @@ draw();
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>DSU with parent[i] = i.</li><li>For each edge (u, v): find both roots.</li><li>Same root → return this edge.</li><li>Else union them.</li></ol>
   </div>
-  <h3>Disjoint Set (Union-Find) from zero</h3>
+  <h3>Visualization · DSU step by step</h3>
+<div id="dswrap">
+<style>
+#dswrap{--text-secondary:#5F5E5A;--text-success:#3B6D11;--text-warning:#854F0B;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;--bg-neutral:#F1EFE8;--border-strong:#B4B2A9;--radius:8px;--font-mono:ui-monospace,Menlo,monospace;margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:12px 14px;background:#fff}
+#dswrap .th{font-size:14px;font-weight:500;fill:#2C2C2A;font-family:system-ui,sans-serif}
+#dswrap .c-gray circle{fill:#F1EFE8;stroke:#5F5E5A}#dswrap .c-teal circle{fill:#E1F5EE;stroke:#0F6E56}#dswrap .c-teal text{fill:#04342C}
+#dswrap .c-amber circle{fill:#FAEEDA;stroke:#854F0B}#dswrap .c-amber text{fill:#412402}#dswrap .c-coral circle{fill:#FAECE7;stroke:#993C1D}#dswrap .c-coral text{fill:#4A1B0C}
+#dswrap button{font-size:13px;padding:5px 12px;border:1px solid #bbb;border-radius:8px;background:#fff;cursor:pointer}
+.ds-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.ds-lab{font-size:13px;color:var(--text-secondary);width:70px}
+.ds-cell{min-width:44px;padding:4px 6px;border-radius:var(--radius);border:0.5px solid var(--border-strong);font-size:13px;text-align:center;font-family:var(--font-mono)}
+.ds-msg{font-size:15px;line-height:1.6;padding:10px 12px;border-radius:var(--radius);background:var(--bg-neutral);min-height:52px;margin:10px 0}
+.ds-chip{padding:3px 8px;border-radius:var(--radius);border:0.5px solid var(--border-strong);font-size:12px;font-family:var(--font-mono)}
+</style>
+<div class="ds-row" id="ds-edges"></div>
+<svg width="100%" viewBox="0 0 680 250" style="max-width:760px;display:block"><defs><marker id="dsarrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g id="ds-l"></g><g id="ds-n"></g></svg>
+<div class="ds-row"><span class="ds-lab">node</span><span id="ds-idx" style="display:flex;gap:6px"></span></div>
+<div class="ds-row"><span class="ds-lab">parent[]</span><span id="ds-par" style="display:flex;gap:6px"></span></div>
+<div class="ds-row"><span class="ds-lab">size[]</span><span id="ds-sz" style="display:flex;gap:6px"></span></div>
+<div class="ds-msg" id="ds-msg"></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button id="ds-back">◀ Back</button><button id="ds-play">▶ Play</button><button id="ds-next">Next ▶</button>
+<span id="ds-step" style="font-size:13px;color:var(--text-secondary)"></span><span style="flex:1"></span>
+<span style="font-size:12px;color:var(--text-secondary)">Arrow = points to parent · teal = leader (root) · amber = path being walked · coral = cycle</span>
+</div>
+<script>
+(function(){
+var N=7,ED=[[1,2],[3,4],[2,4],[5,6],[6,4],[7,5],[6,7]],S=[];
+(function(){var par=[0,1,2,3,4,5,6,7],sz=[0,1,1,1,1,1,1,1];
+function snap(m,o){o=o||{};S.push({par:par.slice(),sz:sz.slice(),m:m,path:o.path||[],hl:o.hl||{},ei:o.ei,cyc:o.cyc,chg:o.chg});}
+function walk(x){var p=[x];while(par[x]!==x){x=par[x];p.push(x);}return p;}
+snap('Start: every node is its own parent, so 7 separate groups. size[] = 1 for everyone. A node whose parent is itself is a leader (root).');
+ED.forEach(function(e,ei){var u=e[0],v=e[1];var h={};h[u]=1;h[v]=1;
+snap('union('+u+', '+v+'): first find the leader of '+u+' and the leader of '+v+'.',{ei:ei,hl:h});
+var pu=walk(u),pv=walk(v);
+snap('findUPar('+u+'): '+(pu.length===1?u+' is its own parent, so it is the leader.':'walk up '+pu.join(' → ')+'. Leader = '+pu[pu.length-1]+'.'),{ei:ei,path:pu});
+snap('findUPar('+v+'): '+(pv.length===1?v+' is its own parent, so it is the leader.':'walk up '+pv.join(' → ')+'. Leader = '+pv[pv.length-1]+'.'),{ei:ei,path:pv});
+var chg=[];[pu,pv].forEach(function(p){var r=p[p.length-1];for(var k=0;k<p.length-2;k++){if(par[p[k]]!==r){par[p[k]]=r;chg.push(p[k]);}}});
+if(chg.length)snap('Path compression: while returning, every node on the walk now points straight to its leader ('+chg.map(function(c){return 'parent['+c+'] = '+par[c];}).join(', ')+'). Next find on '+chg.join(', ')+' takes 1 jump.',{ei:ei,chg:chg});
+var a=pu[pu.length-1],b=pv[pv.length-1];
+if(a===b){snap('Both leaders are '+a+'. '+u+' and '+v+' are already in the same group, so this edge makes a CYCLE. In 684 this is the redundant edge; return it.',{ei:ei,cyc:[u,v]});return;}
+var sa=sz[a],sb=sz[b],big=sa>=sb?a:b,small=big===a?b:a;
+par[small]=big;sz[big]+=sz[small];
+snap('Leaders differ: '+a+' (size '+sa+') and '+b+' (size '+sb+'). Union by size: attach the smaller group\'s leader '+small+' under '+big+'. parent['+small+'] = '+big+', size['+big+'] = '+sz[big]+'.',{ei:ei,chg:[small]});});
+var r=walk(1).pop();snap('Done. Everyone\'s leader = '+r+', one group of size '+sz[r]+'. The edge 6-7 was the redundant one.');})();
+var i=0,timer=null,NS='http://www.w3.org/2000/svg';
+function mk(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+function layout(par){var ch={},roots=[];for(var n=1;n<=N;n++){if(par[n]===n)roots.push(n);else{(ch[par[n]]=ch[par[n]]||[]).push(n);}}
+var pos={},leaf=0;function dfs(n,d){var c=ch[n]||[];if(!c.length){pos[n]={x:leaf++,d:d};return;}c.forEach(function(k){dfs(k,d+1);});var xs=c.map(function(k){return pos[k].x;});pos[n]={x:(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,d:d};}
+roots.forEach(function(r){dfs(r,0);leaf+=0.6;});var span=Math.max(leaf-0.6,1),W=560;
+for(var n2 in pos){pos[n2].px=60+(span<=1?W/2:pos[n2].x*W/(span-1||1));pos[n2].py=50+pos[n2].d*75;}return pos;}
+function draw(){var s=S[i],pos=layout(s.par),gl=document.getElementById('ds-l'),gn=document.getElementById('ds-n');gl.innerHTML='';gn.innerHTML='';
+var onPath={};s.path.forEach(function(n){onPath[n]=1;});var chg={};(s.chg||[]).forEach(function(n){chg[n]=1;});var cyc={};(s.cyc||[]).forEach(function(n){cyc[n]=1;});
+for(var n=1;n<=N;n++){if(s.par[n]!==n){var a=pos[n],b=pos[s.par[n]],dx=b.px-a.px,dy=b.py-a.py,L=Math.hypot(dx,dy)||1;
+var col=chg[n]?'#BA7517':(onPath[n]&&onPath[s.par[n]]?'#BA7517':'#888780');
+mk('line',{x1:a.px+dx/L*20,y1:a.py+dy/L*20,x2:b.px-dx/L*24,y2:b.py-dy/L*24,stroke:col,'stroke-width':(chg[n]||onPath[n])?2.2:1,'marker-end':'url(#dsarrow)',fill:'none'},gl);}}
+for(var n3=1;n3<=N;n3++){var p=pos[n3],root=s.par[n3]===n3;var c=cyc[n3]?'c-coral':(onPath[n3]||chg[n3]||s.hl[n3]?'c-amber':(root?'c-teal':'c-gray'));
+var g=mk('g',{class:c},gn);mk('circle',{cx:p.px,cy:p.py,r:18,'stroke-width':root?1.5:0.5},g);var t=mk('text',{x:p.px,y:p.py,'text-anchor':'middle','dominant-baseline':'central',class:'th'},g);t.textContent=n3;}
+var ee=document.getElementById('ds-edges');ee.innerHTML='<span class="ds-lab">edges</span>';ED.forEach(function(e,k){var c=document.createElement('span');c.className='ds-chip';c.textContent=e[0]+'-'+e[1];
+if(k===s.ei){c.style.background='var(--bg-warning)';c.style.color='var(--text-warning)';}ee.appendChild(c);});
+['ds-idx','ds-par','ds-sz'].forEach(function(id,r){var el=document.getElementById(id);el.innerHTML='';for(var n=1;n<=N;n++){var c=document.createElement('span');c.className='ds-cell';
+c.textContent=r===0?n:(r===1?s.par[n]:(s.par[n]===n?s.sz[n]:'–'));if(r===0)c.style.border='none';
+if(r===1&&chg[n]){c.style.background='var(--bg-warning)';c.style.color='var(--text-warning)';}el.appendChild(c);}});
+document.getElementById('ds-msg').textContent=s.m;document.getElementById('ds-step').textContent='Step '+(i+1)+' / '+S.length;}
+function stop(){clearInterval(timer);timer=null;document.getElementById('ds-play').textContent='▶ Play';}
+document.getElementById('ds-next').onclick=function(){stop();if(i<S.length-1){i++;draw();}};
+document.getElementById('ds-back').onclick=function(){stop();if(i>0){i--;draw();}};
+document.getElementById('ds-play').onclick=function(){if(timer){stop();return;}if(i>=S.length-1)i=0;draw();this.textContent='⏸ Pause';timer=setInterval(function(){if(i>=S.length-1){stop();return;}i++;draw();},2800);};
+draw();
+})();
+</script>
+</div>
+
+<h3>Disjoint Set (Union-Find) from zero</h3>
 <p style="font-size:14px"><b>Problem it solves:</b> edges keep getting added; after each one you ask "are u and v already in the same group?" — both in almost O(1).</p>
 <p style="font-size:14px"><b>Idea:</b> every group has one <b>leader</b> (root). <code>parent[node]</code> points toward the leader. Same leader = same group.</p>
 <ol style="font-size:14px"><li><b>findUPar(x):</b> follow parent until a node is its own parent → that is the leader.</li>
