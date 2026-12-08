@@ -135,20 +135,27 @@ q.<span class="f">push</span>(src); dist[src] = <span class="n">0</span>;       
 <h3>6. Dijkstra — shortest path with weights ≥ 0</h3>
 <p>BFS where the queue is a MIN-HEAP on distance: always expand the closest unfinished node. When a node is popped with its smallest distance, that distance is final. Relax: if going through u is shorter (dist[u] + w &lt; dist[v]), update and push. Skip stale entries (popped d &gt; dist[u]). Does NOT work with negative edges.</p>
 <p style="font-size:13px"><b>Practice:</b> <a href="#p-743">743</a> <a href="https://leetcode.com/problems/network-delay-time/" style="font-size:11px">LC↗</a> · <a href="#p-1631">1631</a> <a href="https://leetcode.com/problems/path-with-minimum-effort/" style="font-size:11px">LC↗</a></p>
-<pre><span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n, INT_MAX);
+<pre><span class="c">// edges = [[0,1,2],[0,2,3],[1,3,6],[2,3,2]], src = 0</span>
+<span class="c">// adj:  0: {(1,2), (2,3)}   1: {(3,6)}   2: {(3,2)}   3: {}      // adj[u] = {(v, wt)}</span>
+<span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dist</span>(n, e9);
 <span class="t">priority_queue</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;, <span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;, <span class="t">greater</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; pq;   <span class="c">// {dist, node}</span>
-dist[src] = <span class="n">0</span>; pq.<span class="f">push</span>({<span class="n">0</span>, src});
+dist[src] = <span class="n">0</span>;
+pq.<span class="f">push</span>({<span class="n">0</span>, src});
 <span class="k">while</span>(!pq.<span class="f">empty</span>()){
-    <span class="k">auto</span> [d, u] = pq.<span class="f">top</span>(); pq.<span class="f">pop</span>();
-    <span class="k">if</span>(d &gt; dist[u]) <span class="k">continue</span>;                  <span class="c">// old, longer entry → skip</span>
-    <span class="k">for</span>(<span class="k">auto</span> [v, w] : wadj[u]){
-        <span class="k">if</span>(d + w &lt; dist[v]){                   <span class="c">// relax</span>
-            dist[v] = d + w;
-            pq.<span class="f">push</span>({dist[v], v});
+    <span class="t">int</span> dis  = pq.<span class="f">top</span>().first;
+    <span class="t">int</span> node = pq.<span class="f">top</span>().second;
+    pq.<span class="f">pop</span>();
+    <span class="c">// optional: if(dis &gt; dist[node]) continue;   // skip old (stale) entries early</span>
+    <span class="k">for</span>(<span class="k">auto</span> it : adj[node]){
+        <span class="t">int</span> adjNode = it.first;
+        <span class="t">int</span> wt      = it.second;
+        <span class="k">if</span>(dis + wt &lt; dist[adjNode]){
+            dist[adjNode] = dis + wt;
+            pq.<span class="f">push</span>({dist[adjNode], adjNode});
         }
     }
 }
-<span class="c">// O((V + E) log V)</span></pre>
+<span class="c">// dist = 0, 2, 3, 5        Time O(E log V)</span></pre>
 <h3>7. Bellman-Ford — negative edges, or "at most k edges"</h3>
 <p>Relax EVERY edge, n − 1 times. After round r, dist holds the best path using at most r edges. For "at most k stops" run exactly k + 1 rounds and relax from a COPY of last round (so one round adds only one edge). If round n still improves → negative cycle.</p>
 <p style="font-size:13px"><b>Practice:</b> <a href="#p-787">787</a> <a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" style="font-size:11px">LC↗</a></p>
