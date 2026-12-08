@@ -257,9 +257,9 @@ start();
   <div class="link"><a href="https://leetcode.com/problems/find-median-from-data-stream/">leetcode.com/problems/find-median-from-data-stream</a></div>
   <p>addNum(x) and findMedian() on a growing stream. add 1, add 2 → 1.5; add 3 → 2.</p>
   <div class="idea">💡 <b>Intuition</b>
-    <p style="margin:6px 0 0"><b>Split the numbers into two halves: a max-heap "left" for the smaller half and a min-heap "right" for the bigger half. Keep them balanced (left can have one extra). The median sits on the tops.</b></p>
+    <p style="margin:6px 0 0"><b>left = max-heap of the smaller half (top = biggest of the small numbers). right = min-heap of the bigger half (top = smallest of the big numbers). Two rules after every add: (1) ORDER: everything in left ≤ everything in right; (2) SIZE: equal, or left has one extra. Then the median is always on the tops. A heap is not sorted, only its top is guaranteed, and the tops are all we need.</b></p>
     <p style="margin:8px 0 2px"><b>Action</b></p>
-    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>addNum: push into left (max-heap).</li><li>Move left's top to right, so every left value ≤ every right value.</li><li>If right got bigger than left, move right's top back to left.</li><li>findMedian: sizes equal → average of the two tops; else left's top.</li></ol>
+    <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Push into left: we don't know its half yet.</li><li>Move left.top() to right → fixes ORDER (the biggest of the small side crosses over, so left ≤ right again).</li><li>Step 2 always adds 1 to right, so if right is bigger, move right.top() (its smallest) back to left → fixes SIZE without breaking ORDER.</li><li>findMedian: sizes equal → (left.top() + right.top()) / 2; else left.top().</li></ol>
   </div>
   <h3>Visualization</h3>
 <div class="vz" id="vz295">
