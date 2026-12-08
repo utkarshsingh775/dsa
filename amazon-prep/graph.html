@@ -1600,7 +1600,20 @@ draw();
 </script>
 </div>
 <h3>Code · Time O(E log V) · Space O(V + E)</h3>
-<pre><span class="t">int</span> <span class="f">networkDelayTime</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; times, <span class="t">int</span> n, <span class="t">int</span> k) {
+<pre>/*
+ <span class="n">743</span>. Network Delay Time
+ n nodes labelled <span class="n">1</span>..n. times[i] = {u, v, w}: a signal goes from u to v in w <span class="f">time</span> (directed).
+ A signal is sent from node k. Return the time until ALL nodes get it, or -<span class="n">1</span> <span class="k">if</span> some node never does.
+
+ Input : times = [[<span class="n">2</span>,<span class="n">1</span>,<span class="n">1</span>],[<span class="n">2</span>,<span class="n">3</span>,<span class="n">1</span>],[<span class="n">3</span>,<span class="n">4</span>,<span class="n">1</span>]], n = <span class="n">4</span>, k = <span class="n">2</span>
+         <span class="n">2</span> --<span class="n">1</span>--&gt; <span class="n">1</span>,  <span class="n">2</span> --<span class="n">1</span>--&gt; <span class="n">3</span>,  <span class="n">3</span> --<span class="n">1</span>--&gt; <span class="n">4</span>
+ Output: <span class="n">2</span>      (dist from <span class="n">2</span>: node1 = <span class="n">1</span>, node3 = <span class="n">1</span>, node4 = <span class="n">2</span> -&gt; max = <span class="n">2</span>)
+
+ Our <span class="f">graph</span> (<span class="n">0</span>-indexed here <span class="k">for</span> the picture; LeetCode nodes start at <span class="n">1</span>):
+ <span class="n">0</span>-&gt;<span class="n">1</span> (<span class="n">2</span>), <span class="n">0</span>-&gt;<span class="n">2</span> (<span class="n">3</span>), <span class="n">1</span>-&gt;<span class="n">3</span> (<span class="n">6</span>), <span class="n">2</span>-&gt;<span class="n">3</span> (<span class="n">2</span>), <span class="n">1</span>-&gt;<span class="n">4</span> (<span class="n">9</span>), <span class="n">3</span>-&gt;<span class="n">4</span> (<span class="n">3</span>), <span class="n">3</span>-&gt;<span class="n">5</span> (<span class="n">7</span>), <span class="n">4</span>-&gt;<span class="n">5</span> (<span class="n">1</span>)
+ dist from <span class="n">0</span> = <span class="n">0</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">5</span>, <span class="n">8</span>, <span class="n">9</span> -&gt; answer <span class="n">9</span>
+*/
+<span class="t">int</span> <span class="f">networkDelayTime</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; times, <span class="t">int</span> n, <span class="t">int</span> k) {
     <span class="c">// adj[u] = {v, weight}</span>
     <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt;&gt; <span class="f">adj</span>(n + <span class="n">1</span>);
     <span class="k">for</span>(<span class="k">auto</span> it : times){
