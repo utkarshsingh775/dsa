@@ -270,22 +270,45 @@ draw();
 </div>
 
 <h3>Code · Time O(|s| + |t|) · Space O(128)</h3>
-<pre><span class="t">string</span> <span class="f">minWindow</span>(<span class="t">string</span> s, <span class="t">string</span> t) {
-    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">need</span>(<span class="n">128</span>, <span class="n">0</span>);
-    <span class="k">for</span>(<span class="t">char</span> c : t) need[c]++;
-    <span class="t">int</span> missing = t.<span class="f">size</span>(), left = <span class="n">0</span>, bestLen = INT_MAX, bestStart = <span class="n">0</span>;   <span class="c">// 1.</span>
-    <span class="k">for</span>(<span class="t">int</span> right = <span class="n">0</span>; right &lt; (<span class="t">int</span>)s.<span class="f">size</span>(); right++){
-        <span class="k">if</span>(need[s[right]] &gt; <span class="n">0</span>) missing--;                                 <span class="c">// 2. useful char</span>
-        need[s[right]]--;
-        <span class="k">while</span>(missing == <span class="n">0</span>){                                              <span class="c">// 3. shrink</span>
-            <span class="k">if</span>(right - left + <span class="n">1</span> &lt; bestLen){ bestLen = right - left + <span class="n">1</span>; bestStart = left; }
-            need[s[left]]++;
-            <span class="k">if</span>(need[s[left]] &gt; <span class="n">0</span>) missing++;                              <span class="c">// lost a needed char</span>
-            left++;
+<pre><span class="c">// s = "ADOBECODEBANC", t = "ABC"   -&gt; "BANC"</span>
+<span class="k">class</span> Solution {
+<span class="k">public</span>:
+    <span class="t">string</span> <span class="f">minWindow</span>(<span class="t">string</span> s, <span class="t">string</span> t) {
+        <span class="t">int</span> countRequired = t.<span class="f">size</span>();          <span class="c">// chars of t still missing in the window</span>
+        <span class="t">int</span> n = s.<span class="f">size</span>();
+        <span class="k">if</span> (countRequired &gt; n) <span class="k">return</span> <span class="n">""</span>;
+
+        <span class="t">int</span> i = <span class="n">0</span>, j = <span class="n">0</span>;                      <span class="c">// window = s[i..j]</span>
+        <span class="t">int</span> start = <span class="n">0</span>, minWindowSize = INT_MAX;
+        <span class="t">unordered_map</span>&lt;<span class="t">char</span>, <span class="t">int</span>&gt; mp;           <span class="c">// &gt;0 still needed, &lt;0 extra</span>
+        <span class="k">for</span> (<span class="k">auto</span>&amp; ch : t) {
+            mp[ch]++;
         }
+
+        <span class="k">while</span> (j &lt; n) {
+            <span class="k">if</span> (mp[s[j]] &gt; <span class="n">0</span>) {                <span class="c">// useful char</span>
+                countRequired--;
+            }
+            mp[s[j]]--;
+
+            <span class="k">while</span> (countRequired == <span class="n">0</span>) {       <span class="c">// window has everything -&gt; shrink</span>
+                <span class="t">int</span> currentWindowSize = j - i + <span class="n">1</span>;
+                <span class="k">if</span> (currentWindowSize &lt; minWindowSize) {
+                    minWindowSize = currentWindowSize;
+                    start = i;
+                }
+                mp[s[i]]++;
+                <span class="k">if</span> (mp[s[i]] &gt; <span class="n">0</span>) {            <span class="c">// lost a needed char</span>
+                    countRequired++;
+                }
+                i++;
+            }
+            j++;
+        }
+
+        <span class="k">return</span> minWindowSize == INT_MAX ? <span class="n">""</span> : s.<span class="f">substr</span>(start, minWindowSize);
     }
-    <span class="k">return</span> bestLen == INT_MAX ? <span class="n">""</span> : s.<span class="f">substr</span>(bestStart, bestLen);        <span class="c">// 4.</span>
-}</pre>
+};</pre>
   <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> grow to "ADOBEC" (has A,B,C) → shrink: drop A → missing · … grow to "CODEBA" … → finally "BANC" (len 4)</p>
   <p style="font-size:13px"><b>Note:</b> need[c] goes negative for extra copies — that is fine, they don't count as missing.</p>
   <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
