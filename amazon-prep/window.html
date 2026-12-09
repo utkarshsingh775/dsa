@@ -208,7 +208,68 @@ start();
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>need[c] = counts of t; missing = |t|.</li><li>Add s[right]: if need[c] &gt; 0 it was useful → missing−−; need[c]−−.</li><li>While missing == 0: record the window, then remove s[left]: need[c]++, if need[c] &gt; 0 → missing++; left++.</li><li>Return the smallest window.</li></ol>
   </div>
-  <h3>Code · Time O(|s| + |t|) · Space O(128)</h3>
+  <h3>Visualization · window grows and shrinks</h3>
+<div id="mwwrap" style="margin:14px 0;border:1px solid #ddd;border-radius:12px;padding:12px 14px;background:#fff">
+<style>
+#mwwrap{font-size:14px}
+#mwwrap .mw-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#mwwrap .mw-lab{font-size:13px;color:var(--text-secondary,#5F5E5A);min-width:96px}
+#mwwrap .cell{display:flex;flex-direction:column;align-items:center;gap:2px}
+#mwwrap .ch{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:0.5px solid var(--border-strong,#B4B2A9);font-family:var(--font-mono,ui-monospace,monospace);font-size:15px}
+#mwwrap .ix{font-size:11px;color:var(--text-secondary,#888)}
+#mwwrap .win{background:var(--bg-accent,#E6F1FB);border-color:var(--border-accent,#378ADD)}
+#mwwrap .cur{background:var(--bg-warning,#FAEEDA);border-color:var(--border-warning,#BA7517);color:var(--text-warning,#854F0B)}
+#mwwrap .best{outline:2px solid var(--text-success,#3B6D11);outline-offset:1px}
+#mwwrap .tg{font-weight:500}
+#mwwrap .chip{padding:3px 9px;border-radius:var(--radius,8px);border:0.5px solid var(--border-strong,#B4B2A9);font-size:13px;font-family:var(--font-mono,ui-monospace,monospace)}
+#mwwrap .ok{background:var(--bg-success,#EAF3DE);color:var(--text-success,#3B6D11)}
+#mwwrap .bad{background:var(--bg-danger,#FCEBEB);color:var(--text-danger,#A32D2D)}
+#mwwrap .msg{font-size:15px;line-height:1.6;padding:10px 12px;border-radius:var(--radius,8px);background:var(--bg-neutral,#F1EFE8);min-height:52px;margin:10px 0}
+#mwwrap button{font-size:13px;padding:5px 12px;border-radius:8px;cursor:pointer}
+</style>
+<div class="mw-row"><span class="mw-lab">s</span><span id="mw-s" style="display:flex;gap:4px;flex-wrap:wrap"></span></div>
+<div class="mw-row"><span class="mw-lab">t</span><span class="chip">ABC</span></div>
+<div class="mw-row"><span class="mw-lab">need[]</span><span id="mw-need" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+<div class="mw-row"><span class="mw-lab">missing</span><span id="mw-miss"></span><span class="mw-lab" style="margin-left:18px">best</span><span id="mw-best"></span></div>
+<div class="msg" id="mw-msg"></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button id="mw-back">◀ Back</button><button id="mw-play">▶ Play</button><button id="mw-next">Next ▶</button>
+<span id="mw-step" style="font-size:13px;color:var(--text-secondary,#5F5E5A)"></span><span style="flex:1"></span>
+<span style="font-size:12px;color:var(--text-secondary,#5F5E5A)">blue = window [left..right] · amber = char just added/removed · green outline = best so far · need &gt; 0 = still needed, &lt; 0 = extra</span>
+</div>
+<script>
+(function(){
+var S='ADOBECODEBANC',T='ABC',F=[];
+(function(){var need={},keys=['A','B','C'],miss=T.length,L=0,bl=1e9,bs=0;
+for(var k=0;k<S.length;k++)need[S[k]]=0;T.split('').forEach(function(c){need[c]++;});
+function snap(m,o){o=o||{};F.push({need:JSON.parse(JSON.stringify(need)),miss:miss,L:L,R:o.R,c:o.c,bl:bl,bs:bs,m:m,hl:o.hl});}
+snap('Start: need[A] = need[B] = need[C] = 1 (from t), everything else 0. missing = 3. left = 0.',{R:-1});
+for(var r=0;r<S.length;r++){var ch=S[r],useful=need[ch]>0;if(useful)miss--;need[ch]--;
+snap('right = '+r+' adds "'+ch+'". '+(useful?'need["'+ch+'"] was > 0, so it was useful → missing = '+miss+'.':'need["'+ch+'"] was ≤ 0, not useful (extra) → missing stays '+miss+'.')+' need["'+ch+'"] = '+need[ch]+'.',{R:r,c:r,hl:ch});
+while(miss===0){var len=r-L+1,better=len<bl;if(better){bl=len;bs=L;}
+snap('missing = 0 → window "'+S.substr(L,len)+'" has everything. Length '+len+(better?' is the best so far → save it.':', not better than '+bl+'.'),{R:r});
+var lc=S[L];need[lc]++;var lost=need[lc]>0;if(lost)miss++;L++;
+snap('Shrink: remove "'+lc+'" from the left → need["'+lc+'"] = '+need[lc]+'. '+(lost?'It became > 0, so we lost a needed char → missing = '+miss+', stop shrinking.':'Still ≤ 0 (it was extra), keep shrinking.'),{R:r,c:L-1,hl:lc});}}
+snap('Done. Smallest window = "'+S.substr(bs,bl)+'" (length '+bl+').',{R:-1});})();
+var i=0,timer=null;
+function draw(){var f=F[i];var se=document.getElementById('mw-s');se.innerHTML='';
+for(var k=0;k<S.length;k++){var c=document.createElement('span');c.className='cell';var b=document.createElement('span');var cls='ch';
+if(f.R>=0&&k>=f.L&&k<=f.R)cls+=' win';if(k===f.c)cls+=' cur';if(f.bl<1e9&&k>=f.bs&&k<f.bs+f.bl)cls+=' best';if('ABC'.indexOf(S[k])>=0)cls+=' tg';
+b.className=cls;b.textContent=S[k];var x=document.createElement('span');x.className='ix';x.textContent=k+(k===f.L&&f.R>=0?' L':'')+(k===f.R?' R':'');c.appendChild(b);c.appendChild(x);se.appendChild(c);}
+var ne=document.getElementById('mw-need');ne.innerHTML='';['A','B','C','D','E','O','N'].forEach(function(ch){var v=f.need[ch];var e=document.createElement('span');e.className='chip'+(ch===f.hl?' cur':'')+(v>0?' bad':(v<0?'':' ok'));e.textContent=ch+': '+v;ne.appendChild(e);});
+var mi=document.getElementById('mw-miss');mi.innerHTML='';var m=document.createElement('span');m.className='chip '+(f.miss===0?'ok':'bad');m.textContent=f.miss;mi.appendChild(m);
+var be=document.getElementById('mw-best');be.innerHTML='';var b2=document.createElement('span');b2.className='chip'+(f.bl<1e9?' ok':'');b2.textContent=f.bl<1e9?'"'+S.substr(f.bs,f.bl)+'" ('+f.bl+')':'none';be.appendChild(b2);
+document.getElementById('mw-msg').textContent=f.m;document.getElementById('mw-step').textContent='Step '+(i+1)+' / '+F.length;}
+function stop(){clearInterval(timer);timer=null;document.getElementById('mw-play').textContent='▶ Play';}
+document.getElementById('mw-next').onclick=function(){stop();if(i<F.length-1){i++;draw();}};
+document.getElementById('mw-back').onclick=function(){stop();if(i>0){i--;draw();}};
+document.getElementById('mw-play').onclick=function(){if(timer){stop();return;}if(i>=F.length-1)i=0;draw();this.textContent='⏸ Pause';timer=setInterval(function(){if(i>=F.length-1){stop();return;}i++;draw();},2400);};
+draw();
+})();
+</script>
+</div>
+
+<h3>Code · Time O(|s| + |t|) · Space O(128)</h3>
 <pre><span class="t">string</span> <span class="f">minWindow</span>(<span class="t">string</span> s, <span class="t">string</span> t) {
     <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">need</span>(<span class="n">128</span>, <span class="n">0</span>);
     <span class="k">for</span>(<span class="t">char</span> c : t) need[c]++;
