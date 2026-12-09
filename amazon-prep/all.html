@@ -3002,7 +3002,24 @@ draw();
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Houses are in a circle, so the first and last can't both be robbed.</li><li>Run House Robber on nums without the last house.</li><li>Run it again without the first house.</li><li>Return the larger result (1 house → return it).</li></ol>
   </div>
 
-  <h3>Space Optimised · Time O(n) · Space O(1)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// nums = [2,3,2] -&gt; 3   (circle: first and last can't both be robbed)</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> end, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; a, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; dp) {
+    <span class="k">if</span> (i &gt; end) <span class="k">return</span> <span class="n">0</span>;                       <span class="c">// no houses left</span>
+    <span class="k">if</span> (dp[i] != -<span class="n">1</span>) <span class="k">return</span> dp[i];
+    <span class="t">int</span> pick = a[i] + <span class="f">f</span>(i + <span class="n">2</span>, end, a, dp);      <span class="c">// rob i, skip neighbour</span>
+    <span class="t">int</span> notPick = <span class="f">f</span>(i + <span class="n">1</span>, end, a, dp);          <span class="c">// skip i</span>
+    <span class="k">return</span> dp[i] = <span class="f">max</span>(pick, notPick);
+}
+<span class="t">int</span> <span class="f">rob</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; a) {
+    <span class="t">int</span> n = a.<span class="f">size</span>();
+    <span class="k">if</span> (n == <span class="n">1</span>) <span class="k">return</span> a[<span class="n">0</span>];
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dp1</span>(n, -<span class="n">1</span>), <span class="f">dp2</span>(n, -<span class="n">1</span>);
+    <span class="t">int</span> skipLast = <span class="f">f</span>(<span class="n">0</span>, n - <span class="n">2</span>, a, dp1);          <span class="c">// houses 0..n-2</span>
+    <span class="t">int</span> skipFirst = <span class="f">f</span>(<span class="n">1</span>, n - <span class="n">1</span>, a, dp2);         <span class="c">// houses 1..n-1</span>
+    <span class="k">return</span> <span class="f">max</span>(skipLast, skipFirst);
+}</pre>
+<h3>Space Optimised · Time O(n) · Space O(1)</h3>
 <pre><span class="k">class</span> <span class="t">Solution</span> {
     <span class="k">private</span>:
     <span class="c">// House Robber on houses start..end only, O(1) space</span>
@@ -3067,7 +3084,28 @@ draw();
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, amount) = min(skip: f(i−1, amount), take: 1 + f(i, amount − coin)); stay at i on take (unlimited coins).</li><li>Base case i = 0: amount % coin == 0 → amount / coin, else infinity.</li><li>Tabulate dp[i][amount]; infinity at the end → −1.</li></ol>
   </div>
 
-  <h3>Tabulation · O(n·amount)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// coins = [1,2,5], amount = 11 -&gt; 3   (5 + 5 + 1)</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> amt, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i == <span class="n">0</span>) {
+        <span class="k">if</span> (amt % coins[<span class="n">0</span>] == <span class="n">0</span>) <span class="k">return</span> amt / coins[<span class="n">0</span>];
+        <span class="k">return</span> e9;                              <span class="c">// can't make it</span>
+    }
+    <span class="k">if</span> (dp[i][amt] != -<span class="n">1</span>) <span class="k">return</span> dp[i][amt];
+    <span class="t">int</span> notPick = <span class="f">f</span>(i - <span class="n">1</span>, amt, coins, dp);
+    <span class="t">int</span> pick = e9;
+    <span class="k">if</span> (coins[i] &lt;= amt) {
+        pick = <span class="n">1</span> + <span class="f">f</span>(i, amt - coins[i], coins, dp);   <span class="c">// stay at i (unlimited)</span>
+    }
+    <span class="k">return</span> dp[i][amt] = <span class="f">min</span>(pick, notPick);
+}
+<span class="t">int</span> <span class="f">coinChange</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins, <span class="t">int</span> amount) {
+    <span class="t">int</span> n = coins.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(amount + <span class="n">1</span>, -<span class="n">1</span>));
+    <span class="t">int</span> ans = <span class="f">f</span>(n - <span class="n">1</span>, amount, coins, dp);
+    <span class="k">return</span> ans &gt;= e9 ? -<span class="n">1</span> : ans;
+}</pre>
+<h3>Tabulation · O(n·amount)</h3>
 <pre><span class="c">// RECURSION: i goes n-1 → 0 (calls f(i-1)), amt goes DOWN (amt - coins[i])</span>
 <span class="c">// TABULATION: so i goes 0 → n-1, a goes 0 → amount</span>
 <span class="c">// BASE CASE: i == 0 → amt divisible by coins[0] ? amt/coins[0] : INF  → becomes ROW 0</span>
@@ -3174,6 +3212,21 @@ draw();
     }
 };
 <span class="c">// Time O(2^(m+n)) · Space O(m+n) stack</span></pre>
+<h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// m = 3, n = 7 -&gt; 28</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">int</span> m, <span class="t">int</span> n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i &gt;= m || j &gt;= n) <span class="k">return</span> <span class="n">0</span>;              <span class="c">// off the grid</span>
+    <span class="k">if</span> (i == m - <span class="n">1</span> &amp;&amp; j == n - <span class="n">1</span>) <span class="k">return</span> <span class="n">1</span>;      <span class="c">// destination</span>
+    <span class="k">if</span> (dp[i][j] != -<span class="n">1</span>) <span class="k">return</span> dp[i][j];
+    <span class="t">int</span> down = <span class="f">f</span>(i + <span class="n">1</span>, j, m, n, dp);
+    <span class="t">int</span> right = <span class="f">f</span>(i, j + <span class="n">1</span>, m, n, dp);
+    <span class="k">return</span> dp[i][j] = down + right;
+}
+<span class="t">int</span> <span class="f">uniquePaths</span>(<span class="t">int</span> m, <span class="t">int</span> n) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(m, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n, -<span class="n">1</span>));
+    <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>, <span class="n">0</span>, m, n, dp);
+}</pre>
+
 
   <h3>3 · Tabulation · O(m·n)</h3>
 <pre><span class="c">// RECURSION: goes (0,0) → (m-1,n-1)  (calls f(i+1), f(j+1))</span>
@@ -3393,7 +3446,21 @@ draw();
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Keep maxReach, the farthest index you can reach.</li><li>For each i: if i &gt; maxReach, return false.</li><li>Update maxReach = max(maxReach, i + nums[i]).</li><li>If you finish the loop, return true.</li></ol>
   </div>
 
-  <h3>3 · Tabulation · O(n²)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// nums = [2,3,1,1,4] -&gt; true    nums = [3,2,1,0,4] -&gt; false</span>
+<span class="t">bool</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; a, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; dp) {
+    <span class="k">if</span> (i &gt;= (<span class="t">int</span>)a.<span class="f">size</span>() - <span class="n">1</span>) <span class="k">return</span> <span class="k">true</span>;     <span class="c">// reached the end</span>
+    <span class="k">if</span> (dp[i] != -<span class="n">1</span>) <span class="k">return</span> dp[i];
+    <span class="k">for</span> (<span class="t">int</span> jump = <span class="n">1</span>; jump &lt;= a[i]; jump++) {
+        <span class="k">if</span> (<span class="f">f</span>(i + jump, a, dp)) <span class="k">return</span> dp[i] = <span class="n">1</span>;
+    }
+    <span class="k">return</span> dp[i] = <span class="n">0</span>;
+}
+<span class="t">bool</span> <span class="f">canJump</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; a) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dp</span>(a.<span class="f">size</span>(), -<span class="n">1</span>);
+    <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>, a, dp);
+}</pre>
+<h3>3 · Tabulation · O(n²)</h3>
 <pre><span class="c">// RECURSION: i goes 0 → n-1 (calls f(i+jump))</span>
 <span class="c">// TABULATION: so i goes n-1 → 0</span>
 <span class="c">// BASE CASE: f(i &gt;= n-1) = true → dp[n-1] = true ; a jump past the end also counts as true</span>
@@ -3683,6 +3750,22 @@ draw();
         <span class="k">return</span> <span class="f">f</span>(s1.<span class="f">size</span>()-<span class="n">1</span>,s2.<span class="f">size</span>()-<span class="n">1</span>,s1,s2);
     }
 };</pre>
+<h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// s1 = "abcde", s2 = "ace" -&gt; 3</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">string</span>&amp; s1, <span class="t">string</span>&amp; s2, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i &lt; <span class="n">0</span> || j &lt; <span class="n">0</span>) <span class="k">return</span> <span class="n">0</span>;                <span class="c">// one string empty</span>
+    <span class="k">if</span> (dp[i][j] != -<span class="n">1</span>) <span class="k">return</span> dp[i][j];
+    <span class="k">if</span> (s1[i] == s2[j]) {
+        <span class="k">return</span> dp[i][j] = <span class="n">1</span> + <span class="f">f</span>(i - <span class="n">1</span>, j - <span class="n">1</span>, s1, s2, dp);
+    }
+    <span class="k">return</span> dp[i][j] = <span class="f">max</span>(<span class="f">f</span>(i - <span class="n">1</span>, j, s1, s2, dp), <span class="f">f</span>(i, j - <span class="n">1</span>, s1, s2, dp));
+}
+<span class="t">int</span> <span class="f">longestCommonSubsequence</span>(<span class="t">string</span> s1, <span class="t">string</span> s2) {
+    <span class="t">int</span> n = s1.<span class="f">size</span>(), m = s2.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(m, -<span class="n">1</span>));
+    <span class="k">return</span> <span class="f">f</span>(n - <span class="n">1</span>, m - <span class="n">1</span>, s1, s2, dp);
+}</pre>
+
 
   <h3>3 · Tabulation · O(n·m)</h3>
 <pre><span class="c">// RECURSION: i goes n-1 → 0, j goes m-1 → 0, base at i = -1 or j = -1</span>
@@ -3838,6 +3921,23 @@ reverse(ans.begin(),ans.end());</pre>
         <span class="k">return</span> <span class="f">f</span>(s.<span class="f">size</span>()-<span class="n">1</span>,t.<span class="f">size</span>()-<span class="n">1</span>,s,t);
     }
 };</pre>
+<h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// s = "rabbbit", t = "rabbit" -&gt; 3</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">string</span>&amp; s, <span class="t">string</span>&amp; t, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (j &lt; <span class="n">0</span>) <span class="k">return</span> <span class="n">1</span>;                         <span class="c">// t fully matched</span>
+    <span class="k">if</span> (i &lt; <span class="n">0</span>) <span class="k">return</span> <span class="n">0</span>;                         <span class="c">// s finished first</span>
+    <span class="k">if</span> (dp[i][j] != -<span class="n">1</span>) <span class="k">return</span> dp[i][j];
+    <span class="k">if</span> (s[i] == t[j]) {
+        <span class="k">return</span> dp[i][j] = <span class="f">f</span>(i - <span class="n">1</span>, j - <span class="n">1</span>, s, t, dp) + <span class="f">f</span>(i - <span class="n">1</span>, j, s, t, dp);
+    }
+    <span class="k">return</span> dp[i][j] = <span class="f">f</span>(i - <span class="n">1</span>, j, s, t, dp);
+}
+<span class="t">int</span> <span class="f">numDistinct</span>(<span class="t">string</span> s, <span class="t">string</span> t) {
+    <span class="t">int</span> n = s.<span class="f">size</span>(), m = t.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(m, -<span class="n">1</span>));
+    <span class="k">return</span> <span class="f">f</span>(n - <span class="n">1</span>, m - <span class="n">1</span>, s, t, dp);
+}</pre>
+
 
   <h3>3 · Tabulation · O(n·m)</h3>
 <pre><span class="c">// RECURSION: i goes n-1 → 0, j goes m-1 → 0, base at -1</span>
@@ -3932,6 +4032,26 @@ reverse(ans.begin(),ans.end());</pre>
         <span class="k">return</span> <span class="f">f</span>(word1.<span class="f">size</span>()-<span class="n">1</span>,word2.<span class="f">size</span>()-<span class="n">1</span>,word1,word2);
     }
 };</pre>
+<h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// s1 = "horse", s2 = "ros" -&gt; 3</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">string</span>&amp; s1, <span class="t">string</span>&amp; s2, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i &lt; <span class="n">0</span>) <span class="k">return</span> j + <span class="n">1</span>;                     <span class="c">// insert the rest of s2</span>
+    <span class="k">if</span> (j &lt; <span class="n">0</span>) <span class="k">return</span> i + <span class="n">1</span>;                     <span class="c">// delete the rest of s1</span>
+    <span class="k">if</span> (dp[i][j] != -<span class="n">1</span>) <span class="k">return</span> dp[i][j];
+    <span class="k">if</span> (s1[i] == s2[j]) {
+        <span class="k">return</span> dp[i][j] = <span class="f">f</span>(i - <span class="n">1</span>, j - <span class="n">1</span>, s1, s2, dp);
+    }
+    <span class="t">int</span> ins = <span class="f">f</span>(i, j - <span class="n">1</span>, s1, s2, dp);
+    <span class="t">int</span> del = <span class="f">f</span>(i - <span class="n">1</span>, j, s1, s2, dp);
+    <span class="t">int</span> rep = <span class="f">f</span>(i - <span class="n">1</span>, j - <span class="n">1</span>, s1, s2, dp);
+    <span class="k">return</span> dp[i][j] = <span class="n">1</span> + <span class="f">min</span>({ins, del, rep});
+}
+<span class="t">int</span> <span class="f">minDistance</span>(<span class="t">string</span> s1, <span class="t">string</span> s2) {
+    <span class="t">int</span> n = s1.<span class="f">size</span>(), m = s2.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(m, -<span class="n">1</span>));
+    <span class="k">return</span> <span class="f">f</span>(n - <span class="n">1</span>, m - <span class="n">1</span>, s1, s2, dp);
+}</pre>
+
 
   <h3>3 · Tabulation · O(n·m)</h3>
 <pre><span class="c">// RECURSION: i goes n-1 → 0, j goes m-1 → 0, base at -1</span>
@@ -4202,7 +4322,22 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>mini = prices[0], profit = 0.</li><li>For each day: profit = max(profit, price − mini).</li><li>mini = min(mini, price).</li><li>Return profit.</li></ol>
   </div>
-  <h3>Code · Time O(n) · Space O(1)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// prices = [7,1,5,3,6,4] -&gt; 5   (buy 1, sell 6)</span>
+<span class="c">// f(i, buy): best profit from day i; buy = 1 -&gt; may buy, 0 -&gt; holding, may sell (only 1 transaction)</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> buy, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; p, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i == (<span class="t">int</span>)p.<span class="f">size</span>()) <span class="k">return</span> <span class="n">0</span>;
+    <span class="k">if</span> (dp[i][buy] != -<span class="n">1</span>) <span class="k">return</span> dp[i][buy];
+    <span class="k">if</span> (buy) {
+        <span class="k">return</span> dp[i][buy] = <span class="f">max</span>(-p[i] + <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">0</span>, p, dp), <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">1</span>, p, dp));
+    }
+    <span class="k">return</span> dp[i][buy] = <span class="f">max</span>(p[i], <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">0</span>, p, dp));     <span class="c">// sell = done (one transaction)</span>
+}
+<span class="t">int</span> <span class="f">maxProfit</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; p) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(p.<span class="f">size</span>(), <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(<span class="n">2</span>, -<span class="n">1</span>));
+    <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>, <span class="n">1</span>, p, dp);
+}</pre>
+<h3>Code · Time O(n) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">maxProfit</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; prices) {
     <span class="t">int</span> mini = prices[<span class="n">0</span>], profit = <span class="n">0</span>;                <span class="c">// 1.</span>
     <span class="k">for</span>(<span class="t">int</span> i = <span class="n">1</span>; i &lt; (<span class="t">int</span>)prices.<span class="f">size</span>(); i++){
@@ -4227,7 +4362,21 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, buy) = best profit from day i; buy = 1 means you may buy.</li><li>buy = 1: max(−p[i] + f(i+1, 0), f(i+1, 1)).</li><li>buy = 0: max(+p[i] + f(i+1, 1), f(i+1, 0)).</li><li>Base f(n, *) = 0; tabulate from the back with two variables.</li></ol>
   </div>
-  <h3>Code · Time O(n) · Space O(1)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// prices = [7,1,5,3,6,4] -&gt; 7   (1-&gt;5, 3-&gt;6)</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> buy, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; p, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i == (<span class="t">int</span>)p.<span class="f">size</span>()) <span class="k">return</span> <span class="n">0</span>;
+    <span class="k">if</span> (dp[i][buy] != -<span class="n">1</span>) <span class="k">return</span> dp[i][buy];
+    <span class="k">if</span> (buy) {
+        <span class="k">return</span> dp[i][buy] = <span class="f">max</span>(-p[i] + <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">0</span>, p, dp), <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">1</span>, p, dp));
+    }
+    <span class="k">return</span> dp[i][buy] = <span class="f">max</span>(p[i] + <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">1</span>, p, dp), <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">0</span>, p, dp));
+}
+<span class="t">int</span> <span class="f">maxProfit</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; p) {
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(p.<span class="f">size</span>(), <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(<span class="n">2</span>, -<span class="n">1</span>));
+    <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>, <span class="n">1</span>, p, dp);
+}</pre>
+<h3>Code · Time O(n) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">maxProfit</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; p) {
     <span class="t">int</span> n = p.<span class="f">size</span>();
     <span class="t">int</span> aheadBuy = <span class="n">0</span>, aheadSell = <span class="n">0</span>;                    <span class="c">// 4. f(n, *) = 0</span>
@@ -4254,7 +4403,22 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, buy, cap): cap = transactions left.</li><li>cap == 0 or i == n → 0.</li><li>buy: max(−p[i] + f(i+1, 0, cap), f(i+1, 1, cap)).</li><li>sell: max(p[i] + f(i+1, 1, cap − 1), f(i+1, 0, cap)). Tabulate from the back.</li></ol>
   </div>
-  <h3>Code · Time O(n · 2 · 3) · Space O(1)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// prices = [3,3,5,0,0,3,1,4] -&gt; 6   (at most 2 transactions)</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> buy, <span class="t">int</span> cap, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; p, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i == (<span class="t">int</span>)p.<span class="f">size</span>() || cap == <span class="n">0</span>) <span class="k">return</span> <span class="n">0</span>;
+    <span class="k">if</span> (dp[i][buy][cap] != -<span class="n">1</span>) <span class="k">return</span> dp[i][buy][cap];
+    <span class="k">if</span> (buy) {
+        <span class="k">return</span> dp[i][buy][cap] = <span class="f">max</span>(-p[i] + <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">0</span>, cap, p, dp), <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">1</span>, cap, p, dp));
+    }
+    <span class="k">return</span> dp[i][buy][cap] = <span class="f">max</span>(p[i] + <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">1</span>, cap - <span class="n">1</span>, p, dp), <span class="f">f</span>(i + <span class="n">1</span>, <span class="n">0</span>, cap, p, dp));   <span class="c">// sell uses one</span>
+}
+<span class="t">int</span> <span class="f">maxProfit</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; p) {
+    <span class="t">int</span> n = p.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&gt; <span class="f">dp</span>(n, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;(<span class="n">2</span>, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(<span class="n">3</span>, -<span class="n">1</span>)));
+    <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>, <span class="n">1</span>, <span class="n">2</span>, p, dp);
+}</pre>
+<h3>Code · Time O(n · 2 · 3) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">maxProfit</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; p) {
     <span class="t">int</span> n = p.<span class="f">size</span>();
     <span class="c">// ahead[buy][cap] = f(i+1, buy, cap)</span>
@@ -4285,7 +4449,22 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, t) = ways using coins[0..i] to make t.</li><li>i == 0: t % coins[0] == 0 ? 1 : 0.</li><li>f(i, t) = f(i − 1, t) + (coins[i] ≤ t ? f(i, t − coins[i]) : 0).</li><li>Tabulate in one array: for each coin, for t from coin to amount: dp[t] += dp[t − coin].</li></ol>
   </div>
-  <h3>Code · Time O(n · amount) · Space O(amount)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// amount = 5, coins = [1,2,5] -&gt; 4</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> amt, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i == <span class="n">0</span>) <span class="k">return</span> amt % coins[<span class="n">0</span>] == <span class="n">0</span> ? <span class="n">1</span> : <span class="n">0</span>;
+    <span class="k">if</span> (dp[i][amt] != -<span class="n">1</span>) <span class="k">return</span> dp[i][amt];
+    <span class="t">int</span> notPick = <span class="f">f</span>(i - <span class="n">1</span>, amt, coins, dp);
+    <span class="t">int</span> pick = <span class="n">0</span>;
+    <span class="k">if</span> (coins[i] &lt;= amt) pick = <span class="f">f</span>(i, amt - coins[i], coins, dp);   <span class="c">// stay (unlimited)</span>
+    <span class="k">return</span> dp[i][amt] = pick + notPick;          <span class="c">// count ways -&gt; add</span>
+}
+<span class="t">int</span> <span class="f">change</span>(<span class="t">int</span> amount, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins) {
+    <span class="t">int</span> n = coins.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(amount + <span class="n">1</span>, -<span class="n">1</span>));
+    <span class="k">return</span> <span class="f">f</span>(n - <span class="n">1</span>, amount, coins, dp);
+}</pre>
+<h3>Code · Time O(n · amount) · Space O(amount)</h3>
 <pre><span class="t">int</span> <span class="f">change</span>(<span class="t">int</span> amount, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins) {
     <span class="t">vector</span>&lt;unsigned <span class="t">long</span> <span class="t">long</span>&gt; <span class="f">dp</span>(amount + <span class="n">1</span>, <span class="n">0</span>);
     dp[<span class="n">0</span>] = <span class="n">1</span>;                                         <span class="c">// one way to make 0</span>
@@ -4310,7 +4489,24 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Sort pairs by their second value.</li><li>end = −∞, count = 0.</li><li>For each pair: if its start &gt; end → take it (count++, end = its second).</li><li>Return count.</li></ol>
   </div>
-  <h3>Code · Time O(n log n) · Space O(1)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// pairs = [[1,2],[2,3],[3,4]] -&gt; 2   ([1,2] -&gt; [3,4])</span>
+<span class="c">// sort by start, then LIS: f(i, prev) = longest chain from i with pairs[prev] last picked</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> prev, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; a, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i == (<span class="t">int</span>)a.<span class="f">size</span>()) <span class="k">return</span> <span class="n">0</span>;
+    <span class="k">if</span> (dp[i][prev + <span class="n">1</span>] != -<span class="n">1</span>) <span class="k">return</span> dp[i][prev + <span class="n">1</span>];
+    <span class="t">int</span> notPick = <span class="f">f</span>(i + <span class="n">1</span>, prev, a, dp);
+    <span class="t">int</span> pick = <span class="n">0</span>;
+    <span class="k">if</span> (prev == -<span class="n">1</span> || a[prev][<span class="n">1</span>] &lt; a[i][<span class="n">0</span>]) pick = <span class="n">1</span> + <span class="f">f</span>(i + <span class="n">1</span>, i, a, dp);
+    <span class="k">return</span> dp[i][prev + <span class="n">1</span>] = <span class="f">max</span>(pick, notPick);
+}
+<span class="t">int</span> <span class="f">findLongestChain</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; a) {
+    <span class="f">sort</span>(a.<span class="f">begin</span>(), a.<span class="f">end</span>());
+    <span class="t">int</span> n = a.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n + <span class="n">1</span>, -<span class="n">1</span>));
+    <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>, -<span class="n">1</span>, a, dp);
+}</pre>
+<h3>Code · Time O(n log n) · Space O(1)</h3>
 <pre><span class="t">int</span> <span class="f">findLongestChain</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; pairs) {
     <span class="f">sort</span>(pairs.<span class="f">begin</span>(), pairs.<span class="f">end</span>(), [](<span class="k">const</span> <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; a, <span class="k">const</span> <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; b){
         <span class="k">return</span> a[<span class="n">1</span>] &lt; b[<span class="n">1</span>];                                <span class="c">// 1. by end</span>
@@ -4336,7 +4532,25 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Put words in a set. dp[0] = true.</li><li>For i = 1..n, for j = 0..i−1:</li><li>if dp[j] and s.substr(j, i − j) is a word → dp[i] = true, break.</li><li>Return dp[n].</li></ol>
   </div>
-  <h3>Code · Time O(n² · L) · Space O(n)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// s = "leetcode", wordDict = ["leet","code"] -&gt; true</span>
+<span class="c">// f(i) = can s[i..] be split into words?</span>
+<span class="t">bool</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">string</span>&amp; s, <span class="t">unordered_set</span>&lt;<span class="t">string</span>&gt;&amp; dict, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; dp) {
+    <span class="k">if</span> (i == (<span class="t">int</span>)s.<span class="f">size</span>()) <span class="k">return</span> <span class="k">true</span>;
+    <span class="k">if</span> (dp[i] != -<span class="n">1</span>) <span class="k">return</span> dp[i];
+    <span class="k">for</span> (<span class="t">int</span> j = i; j &lt; (<span class="t">int</span>)s.<span class="f">size</span>(); j++) {
+        <span class="k">if</span> (dict.<span class="f">count</span>(s.<span class="f">substr</span>(i, j - i + <span class="n">1</span>)) &amp;&amp; <span class="f">f</span>(j + <span class="n">1</span>, s, dict, dp)) {
+            <span class="k">return</span> dp[i] = <span class="n">1</span>;
+        }
+    }
+    <span class="k">return</span> dp[i] = <span class="n">0</span>;
+}
+<span class="t">bool</span> <span class="f">wordBreak</span>(<span class="t">string</span> s, <span class="t">vector</span>&lt;<span class="t">string</span>&gt;&amp; wordDict) {
+    <span class="t">unordered_set</span>&lt;<span class="t">string</span>&gt; <span class="f">dict</span>(wordDict.<span class="f">begin</span>(), wordDict.<span class="f">end</span>());
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dp</span>(s.<span class="f">size</span>(), -<span class="n">1</span>);
+    <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>, s, dict, dp);
+}</pre>
+<h3>Code · Time O(n² · L) · Space O(n)</h3>
 <pre><span class="t">bool</span> <span class="f">wordBreak</span>(<span class="t">string</span> s, <span class="t">vector</span>&lt;<span class="t">string</span>&gt;&amp; wordDict) {
     <span class="t">unordered_set</span>&lt;<span class="t">string</span>&gt; <span class="f">dict</span>(wordDict.<span class="f">begin</span>(), wordDict.<span class="f">end</span>());
     <span class="t">int</span> n = s.<span class="f">size</span>();
@@ -4364,7 +4578,24 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dp[0] = 1 (empty), dp[1] = s[0] != '0'.</li><li>one digit s[i−1] ≠ '0' → dp[i] += dp[i−1].</li><li>two digits s[i−2..i−1] between 10 and 26 → dp[i] += dp[i−2].</li><li>Return dp[n] (keep only two variables to save space).</li></ol>
   </div>
-  <h3>Code · Time O(n) · Space O(n) (O(1) with two variables)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// s = "226" -&gt; 3   ("2 2 6", "22 6", "2 26")</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">string</span>&amp; s, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; dp) {
+    <span class="k">if</span> (i == (<span class="t">int</span>)s.<span class="f">size</span>()) <span class="k">return</span> <span class="n">1</span>;            <span class="c">// decoded everything</span>
+    <span class="k">if</span> (s[i] == <span class="n">'0'</span>) <span class="k">return</span> <span class="n">0</span>;                   <span class="c">// nothing starts with 0</span>
+    <span class="k">if</span> (dp[i] != -<span class="n">1</span>) <span class="k">return</span> dp[i];
+    <span class="t">int</span> ways = <span class="f">f</span>(i + <span class="n">1</span>, s, dp);                  <span class="c">// take one digit</span>
+    <span class="k">if</span> (i + <span class="n">1</span> &lt; (<span class="t">int</span>)s.<span class="f">size</span>()) {
+        <span class="t">int</span> two = (s[i] - <span class="n">'0'</span>) * <span class="n">10</span> + (s[i + <span class="n">1</span>] - <span class="n">'0'</span>);
+        <span class="k">if</span> (two &lt;= <span class="n">26</span>) ways += <span class="f">f</span>(i + <span class="n">2</span>, s, dp);  <span class="c">// take two digits (10..26)</span>
+    }
+    <span class="k">return</span> dp[i] = ways;
+}
+<span class="t">int</span> <span class="f">numDecodings</span>(<span class="t">string</span> s) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dp</span>(s.<span class="f">size</span>(), -<span class="n">1</span>);
+    <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>, s, dp);
+}</pre>
+<h3>Code · Time O(n) · Space O(n) (O(1) with two variables)</h3>
 <pre><span class="t">int</span> <span class="f">numDecodings</span>(<span class="t">string</span> s) {
     <span class="t">int</span> n = s.<span class="f">size</span>();
     <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dp</span>(n + <span class="n">1</span>, <span class="n">0</span>);
@@ -4393,7 +4624,28 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>For each i: expand(i, i) for odd and expand(i, i + 1) for even.</li><li>expand: while in range and s[l] == s[r] → l−−, r++.</li><li>The palindrome is s[l+1 .. r−1]; keep the longest.</li><li>Return it.</li></ol>
   </div>
-  <h3>Code · Time O(n²) · Space O(1)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// s = "babad" -&gt; "bab"</span>
+<span class="c">// memo: isPal(i, j) = s[i] == s[j] &amp;&amp; isPal(i+1, j-1)</span>
+<span class="t">bool</span> <span class="f">isPal</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">string</span>&amp; s, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i &gt;= j) <span class="k">return</span> <span class="k">true</span>;
+    <span class="k">if</span> (dp[i][j] != -<span class="n">1</span>) <span class="k">return</span> dp[i][j];
+    <span class="k">return</span> dp[i][j] = (s[i] == s[j] &amp;&amp; <span class="f">isPal</span>(i + <span class="n">1</span>, j - <span class="n">1</span>, s, dp));
+}
+<span class="t">string</span> <span class="f">longestPalindrome</span>(<span class="t">string</span> s) {
+    <span class="t">int</span> n = s.<span class="f">size</span>(), start = <span class="n">0</span>, len = <span class="n">1</span>;
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n, -<span class="n">1</span>));
+    <span class="k">for</span> (<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) {
+        <span class="k">for</span> (<span class="t">int</span> j = i; j &lt; n; j++) {
+            <span class="k">if</span> (j - i + <span class="n">1</span> &gt; len &amp;&amp; <span class="f">isPal</span>(i, j, s, dp)) {
+                start = i;
+                len = j - i + <span class="n">1</span>;
+            }
+        }
+    }
+    <span class="k">return</span> s.<span class="f">substr</span>(start, len);
+}</pre>
+<h3>Code · Time O(n²) · Space O(1)</h3>
 <pre><span class="t">string</span> <span class="f">longestPalindrome</span>(<span class="t">string</span> s) {
     <span class="t">int</span> start = <span class="n">0</span>, best = <span class="n">0</span>, n = s.<span class="f">size</span>();
     <span class="k">auto</span> expand = [&amp;](<span class="t">int</span> l, <span class="t">int</span> r){                       <span class="c">// 2.</span>
@@ -4476,7 +4728,8 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>For each peak p: sum = maxHeights[p].</li><li>Walk left: cur = min(cur, maxHeights[i]); add cur.</li><li>Walk right the same way.</li><li>ans = max(ans, sum).</li></ol>
   </div>
-  <h3>Code · Time O(n²) · Space O(1)</h3>
+  <p style="font-size:14px;background:#F1EFE8;border-radius:8px;padding:6px 10px"><b>Memo?</b> No memo needed: this is a brute force over every peak (O(n²)); there are no repeated sub-problems.</p>
+<h3>Code · Time O(n²) · Space O(1)</h3>
 <pre><span class="t">long</span> <span class="t">long</span> <span class="f">maximumSumOfHeights</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; mh) {
     <span class="t">int</span> n = mh.<span class="f">size</span>();
     <span class="t">long</span> <span class="t">long</span> ans = <span class="n">0</span>;
@@ -4515,7 +4768,8 @@ reverse(ans.begin(),ans.end());</pre>
 row2: 0 1
 row3: 0 1 1 0
 row4: 0 1 1 0 1 0 0 1</pre>
-  <h3>Code · Time O(n) · Space O(n) recursion</h3>
+  <p style="font-size:14px;background:#F1EFE8;border-radius:8px;padding:6px 10px"><b>Memo?</b> No memo needed: the recursion makes ONE call per level (k → (k+1)/2), so nothing repeats. O(n).</p>
+<h3>Code · Time O(n) · Space O(n) recursion</h3>
 <pre><span class="t">int</span> <span class="f">kthGrammar</span>(<span class="t">int</span> n, <span class="t">int</span> k) {
     <span class="k">if</span>(n == <span class="n">1</span>) <span class="k">return</span> <span class="n">0</span>;                          <span class="c">// 1.</span>
     <span class="t">int</span> parent = <span class="f">kthGrammar</span>(n - <span class="n">1</span>, (k + <span class="n">1</span>) / <span class="n">2</span>);  <span class="c">// 2.</span>
@@ -4539,7 +4793,26 @@ row4: 0 1 1 0 1 0 0 1</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>dp = copy of the matrix (first row/col stay as they are).</li><li>For a 1 at (i, j) with i, j ≥ 1: dp = 1 + min(dp[i−1][j], dp[i][j−1], dp[i−1][j−1]).</li><li>Add every dp[i][j] to the answer.</li><li>Return the sum.</li></ol>
   </div>
-  <h3>Code · Time O(n·m) · Space O(n·m) (can reuse the matrix)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// matrix = [[0,1,1,1],[1,1,1,1],[0,1,1,1]] -&gt; 15</span>
+<span class="c">// f(i, j) = biggest square ending at (i, j) = number of squares ending there</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; mat, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i &lt; <span class="n">0</span> || j &lt; <span class="n">0</span>) <span class="k">return</span> <span class="n">0</span>;
+    <span class="k">if</span> (mat[i][j] == <span class="n">0</span>) <span class="k">return</span> <span class="n">0</span>;
+    <span class="k">if</span> (dp[i][j] != -<span class="n">1</span>) <span class="k">return</span> dp[i][j];
+    <span class="k">return</span> dp[i][j] = <span class="n">1</span> + <span class="f">min</span>({<span class="f">f</span>(i - <span class="n">1</span>, j, mat, dp), <span class="f">f</span>(i, j - <span class="n">1</span>, mat, dp), <span class="f">f</span>(i - <span class="n">1</span>, j - <span class="n">1</span>, mat, dp)});
+}
+<span class="t">int</span> <span class="f">countSquares</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; mat) {
+    <span class="t">int</span> m = mat.<span class="f">size</span>(), n = mat[<span class="n">0</span>].<span class="f">size</span>(), total = <span class="n">0</span>;
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(m, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n, -<span class="n">1</span>));
+    <span class="k">for</span> (<span class="t">int</span> i = <span class="n">0</span>; i &lt; m; i++) {
+        <span class="k">for</span> (<span class="t">int</span> j = <span class="n">0</span>; j &lt; n; j++) {
+            total += <span class="f">f</span>(i, j, mat, dp);
+        }
+    }
+    <span class="k">return</span> total;
+}</pre>
+<h3>Code · Time O(n·m) · Space O(n·m) (can reuse the matrix)</h3>
 <pre><span class="t">int</span> <span class="f">countSquares</span>(<span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; m) {
     <span class="t">int</span> n = m.<span class="f">size</span>(), k = m[<span class="n">0</span>].<span class="f">size</span>(), ans = <span class="n">0</span>;
     <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; dp = m;                                  <span class="c">// 1.</span>
@@ -4568,7 +4841,8 @@ row4: 0 1 1 0 1 0 0 1</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>heights[j] = 0 for every column.</li><li>For each row: heights[j] = (cell is 1) ? heights[j] + 1 : 0.</li><li>Run 84 (monotonic stack) on heights.</li><li>Keep the max.</li></ol>
   </div>
-  <h3>Code · Time O(n·m) · Space O(m)</h3>
+  <p style="font-size:14px;background:#F1EFE8;border-radius:8px;padding:6px 10px"><b>Memo?</b> No memo needed: each row is solved with the histogram stack (84); there are no repeated sub-problems.</p>
+<h3>Code · Time O(n·m) · Space O(m)</h3>
 <pre><span class="t">int</span> <span class="f">largestRectangleArea</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; h) {                    <span class="c">// 84</span>
     <span class="t">stack</span>&lt;<span class="t">int</span>&gt; st; <span class="t">int</span> ans = <span class="n">0</span>, n = h.<span class="f">size</span>();
     <span class="k">for</span>(<span class="t">int</span> i = <span class="n">0</span>; i &lt;= n; i++){
@@ -4608,7 +4882,29 @@ row4: 0 1 1 0 1 0 0 1</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>isPal[i][j] = s[i] == s[j] &amp;&amp; (j − i &lt; 2 || isPal[i+1][j−1]), filled from the back.</li><li>dp[n] = 0.</li><li>For i from n−1 down to 0: dp[i] = min over j ≥ i with isPal[i][j] of 1 + dp[j+1].</li><li>Return dp[0] − 1.</li></ol>
   </div>
-  <h3>Code · Time O(n²) · Space O(n²)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// s = "aab" -&gt; 1   ("aa" | "b")</span>
+<span class="c">// f(i) = min pieces for s[i..]; answer = f(0) - 1 cuts</span>
+<span class="t">bool</span> <span class="f">isPal</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">string</span>&amp; s) {
+    <span class="k">while</span> (i &lt; j) {
+        <span class="k">if</span> (s[i++] != s[j--]) <span class="k">return</span> <span class="k">false</span>;
+    }
+    <span class="k">return</span> <span class="k">true</span>;
+}
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">string</span>&amp; s, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; dp) {
+    <span class="k">if</span> (i == (<span class="t">int</span>)s.<span class="f">size</span>()) <span class="k">return</span> <span class="n">0</span>;
+    <span class="k">if</span> (dp[i] != -<span class="n">1</span>) <span class="k">return</span> dp[i];
+    <span class="t">int</span> best = INT_MAX;
+    <span class="k">for</span> (<span class="t">int</span> j = i; j &lt; (<span class="t">int</span>)s.<span class="f">size</span>(); j++) {
+        <span class="k">if</span> (<span class="f">isPal</span>(i, j, s)) best = <span class="f">min</span>(best, <span class="n">1</span> + <span class="f">f</span>(j + <span class="n">1</span>, s, dp));   <span class="c">// cut after j</span>
+    }
+    <span class="k">return</span> dp[i] = best;
+}
+<span class="t">int</span> <span class="f">minCut</span>(<span class="t">string</span> s) {
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">dp</span>(s.<span class="f">size</span>(), -<span class="n">1</span>);
+    <span class="k">return</span> <span class="f">f</span>(<span class="n">0</span>, s, dp) - <span class="n">1</span>;
+}</pre>
+<h3>Code · Time O(n²) · Space O(n²)</h3>
 <pre><span class="t">int</span> <span class="f">minCut</span>(<span class="t">string</span> s) {
     <span class="t">int</span> n = s.<span class="f">size</span>();
     <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">bool</span>&gt;&gt; <span class="f">pal</span>(n, <span class="t">vector</span>&lt;<span class="t">bool</span>&gt;(n, <span class="k">false</span>));         <span class="c">// 1.</span>
@@ -4639,7 +4935,27 @@ row4: 0 1 1 0 1 0 0 1</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>Pad: a = [1] + nums + [1].</li><li>f(i, j) = 0 if i &gt; j.</li><li>f(i, j) = max over k in i..j of a[i−1]·a[k]·a[j+1] + f(i, k−1) + f(k+1, j).</li><li>Fill by increasing length (or i from n down to 1, j from i up). Answer f(1, n).</li></ol>
   </div>
-  <h3>Code · Time O(n³) · Space O(n²)</h3>
+  <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
+<pre><span class="c">// nums = [3,1,5,8] -&gt; 167</span>
+<span class="c">// f(i, j) = best coins from balloons i..j; k = the LAST one to burst</span>
+<span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> j, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; a, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
+    <span class="k">if</span> (i &gt; j) <span class="k">return</span> <span class="n">0</span>;
+    <span class="k">if</span> (dp[i][j] != -<span class="n">1</span>) <span class="k">return</span> dp[i][j];
+    <span class="t">int</span> best = <span class="n">0</span>;
+    <span class="k">for</span> (<span class="t">int</span> k = i; k &lt;= j; k++) {
+        <span class="t">int</span> coins = a[i - <span class="n">1</span>] * a[k] * a[j + <span class="n">1</span>] + <span class="f">f</span>(i, k - <span class="n">1</span>, a, dp) + <span class="f">f</span>(k + <span class="n">1</span>, j, a, dp);
+        best = <span class="f">max</span>(best, coins);
+    }
+    <span class="k">return</span> dp[i][j] = best;
+}
+<span class="t">int</span> <span class="f">maxCoins</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
+    <span class="t">int</span> n = nums.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">a</span>(n + <span class="n">2</span>, <span class="n">1</span>);                     <span class="c">// pad 1 on both ends</span>
+    <span class="k">for</span> (<span class="t">int</span> i = <span class="n">0</span>; i &lt; n; i++) a[i + <span class="n">1</span>] = nums[i];
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n + <span class="n">2</span>, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(n + <span class="n">2</span>, -<span class="n">1</span>));
+    <span class="k">return</span> <span class="f">f</span>(<span class="n">1</span>, n, a, dp);
+}</pre>
+<h3>Code · Time O(n³) · Space O(n²)</h3>
 <pre><span class="t">int</span> <span class="f">maxCoins</span>(<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; nums) {
     <span class="t">int</span> n = nums.<span class="f">size</span>();
     <span class="t">vector</span>&lt;<span class="t">int</span>&gt; <span class="f">a</span>(n + <span class="n">2</span>, <span class="n">1</span>);                                     <span class="c">// 1. pad with 1s</span>
