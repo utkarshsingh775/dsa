@@ -130,51 +130,72 @@ start();
 </script>
 </div>
 <h3>Code · get / put O(1) · Space O(capacity)</h3>
-<pre><span class="k">class</span> LRUCache {
+<pre><span class="c">// ["LRUCache","put","put","get","put","get","put","get","get","get"]</span>
+<span class="c">// [[2],[1,1],[2,2],[1],[3,3],[2],[4,4],[1],[3],[4]]   -&gt; [null,null,null,1,null,-1,null,-1,3,4]</span>
+<span class="k">class</span> LRUCache {
     <span class="k">struct</span> <span class="t">Node</span> {
         <span class="t">int</span> key, val;
-        <span class="t">Node</span>* prev; <span class="t">Node</span>* next;
-        <span class="t">Node</span>(<span class="t">int</span> k, <span class="t">int</span> v) : <span class="f">key</span>(k), <span class="f">val</span>(v), <span class="f">prev</span>(<span class="k">NULL</span>), <span class="f">next</span>(<span class="k">NULL</span>) {}
-    };
-    <span class="t">int</span> cap;
-    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">Node</span>*&gt; mp;        <span class="c">// key → node</span>
-    <span class="t">Node</span>* head; <span class="t">Node</span>* tail;              <span class="c">// dummies: head ⇄ ... ⇄ tail</span>
+        <span class="t">Node</span>* prev;
+        <span class="t">Node</span>* next;
 
-    <span class="k">void</span> <span class="f">removeNode</span>(<span class="t">Node</span>* node){         <span class="c">// unlink from the list</span>
+        <span class="t">Node</span>(<span class="t">int</span> k, <span class="t">int</span> v) {
+            key = k;
+            val = v;
+            prev = <span class="k">NULL</span>;
+            next = <span class="k">NULL</span>;
+        }
+    };
+
+    <span class="t">int</span> cap;
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">Node</span>*&gt; mp;          <span class="c">// key -&gt; node</span>
+    <span class="t">Node</span>* head = <span class="k">new</span> <span class="t">Node</span>(<span class="n">0</span>, <span class="n">0</span>);           <span class="c">// dummy, most recent side</span>
+    <span class="t">Node</span>* tail = <span class="k">new</span> <span class="t">Node</span>(<span class="n">0</span>, <span class="n">0</span>);           <span class="c">// dummy, least recent side</span>
+
+    <span class="k">void</span> <span class="f">removeNode</span>(<span class="t">Node</span>* node) {
         node-&gt;prev-&gt;next = node-&gt;next;
         node-&gt;next-&gt;prev = node-&gt;prev;
     }
-    <span class="k">void</span> <span class="f">addFront</span>(<span class="t">Node</span>* node){           <span class="c">// insert right after head</span>
+
+    <span class="k">void</span> <span class="f">addFront</span>(<span class="t">Node</span>* node) {
         node-&gt;next = head-&gt;next;
         node-&gt;prev = head;
         head-&gt;next-&gt;prev = node;
         head-&gt;next = node;
     }
+
 <span class="k">public</span>:
     <span class="f">LRUCache</span>(<span class="t">int</span> capacity) {
         cap = capacity;
-        head = <span class="k">new</span> <span class="t">Node</span>(-<span class="n">1</span>, -<span class="n">1</span>); tail = <span class="k">new</span> <span class="t">Node</span>(-<span class="n">1</span>, -<span class="n">1</span>);   <span class="c">// 1.</span>
-        head-&gt;next = tail; tail-&gt;prev = head;
+        head-&gt;next = tail;
+        tail-&gt;prev = head;
     }
+
     <span class="t">int</span> <span class="f">get</span>(<span class="t">int</span> key) {
-        <span class="k">if</span>(mp.<span class="f">find</span>(key) == mp.<span class="f">end</span>()) <span class="k">return</span> -<span class="n">1</span>;              <span class="c">// 2. missing</span>
+        <span class="k">if</span> (mp.<span class="f">find</span>(key) == mp.<span class="f">end</span>()) {
+            <span class="k">return</span> -<span class="n">1</span>;
+        }
         <span class="t">Node</span>* node = mp[key];
-        <span class="f">removeNode</span>(node); <span class="f">addFront</span>(node);                    <span class="c">// used → most recent</span>
+        <span class="f">removeNode</span>(node);
+        <span class="f">addFront</span>(node);                    <span class="c">// used -&gt; most recent</span>
         <span class="k">return</span> node-&gt;val;
     }
+
     <span class="k">void</span> <span class="f">put</span>(<span class="t">int</span> key, <span class="t">int</span> value) {
-        <span class="k">if</span>(mp.<span class="f">find</span>(key) != mp.<span class="f">end</span>()){                        <span class="c">// 3. update existing</span>
+        <span class="k">if</span> (mp.<span class="f">find</span>(key) != mp.<span class="f">end</span>()) {    <span class="c">// key exists -&gt; update</span>
             <span class="t">Node</span>* node = mp[key];
             node-&gt;val = value;
-            <span class="f">removeNode</span>(node); <span class="f">addFront</span>(node);
+            <span class="f">removeNode</span>(node);
+            <span class="f">addFront</span>(node);
             <span class="k">return</span>;
         }
-        <span class="k">if</span>((<span class="t">int</span>)mp.<span class="f">size</span>() == cap){                           <span class="c">// 4. full → evict LRU</span>
+
+        <span class="k">if</span> (mp.<span class="f">size</span>() == cap) {            <span class="c">// full -&gt; remove least recent</span>
             <span class="t">Node</span>* lru = tail-&gt;prev;
-            <span class="f">removeNode</span>(lru);
             mp.<span class="f">erase</span>(lru-&gt;key);
+            <span class="f">removeNode</span>(lru);
             <span class="k">delete</span> lru;
         }
+
         <span class="t">Node</span>* node = <span class="k">new</span> <span class="t">Node</span>(key, value);
         <span class="f">addFront</span>(node);
         mp[key] = node;
@@ -201,43 +222,112 @@ start();
 freq 2: [2]
 freq 3: [1] ⇄ [3]</pre>
   <h3>Code · get / put O(1) · Space O(capacity)</h3>
-<pre><span class="k">class</span> LFUCache {
-    <span class="t">int</span> cap, minFreq;
-    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">pair</span>&lt;<span class="t">int</span>,<span class="t">int</span>&gt;&gt; kv;               <span class="c">// key → (value, freq)</span>
-    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">list</span>&lt;<span class="t">int</span>&gt;&gt; fl;                   <span class="c">// freq → keys (front = most recent)</span>
-    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">list</span>&lt;<span class="t">int</span>&gt;::iterator&gt; pos;        <span class="c">// key → position in fl[freq]</span>
+<pre><span class="c">// ["LFUCache","put","put","get","put","get","get","put","get","get","get"]</span>
+<span class="c">// [[2],[1,1],[2,2],[1],[3,3],[2],[3],[4,4],[1],[3],[4]]  -&gt; [null,null,null,1,null,-1,3,null,-1,3,4]</span>
+<span class="k">class</span> LFUCache {
+    <span class="k">struct</span> <span class="t">Node</span> {
+        <span class="t">int</span> key, val, freq;
+        <span class="t">Node</span>* prev;
+        <span class="t">Node</span>* next;
 
-    <span class="k">void</span> <span class="f">touch</span>(<span class="t">int</span> key){                                <span class="c">// used once more</span>
-        <span class="t">int</span> f = kv[key].second;
-        fl[f].<span class="f">erase</span>(pos[key]);
-        <span class="k">if</span>(fl[f].<span class="f">empty</span>() &amp;&amp; f == minFreq) minFreq++;
-        kv[key].second = f + <span class="n">1</span>;
-        fl[f + <span class="n">1</span>].<span class="f">push_front</span>(key);
-        pos[key] = fl[f + <span class="n">1</span>].<span class="f">begin</span>();
+        <span class="t">Node</span>(<span class="t">int</span> k, <span class="t">int</span> v) {
+            key = k;
+            val = v;
+            freq = <span class="n">1</span>;
+            prev = <span class="k">NULL</span>;
+            next = <span class="k">NULL</span>;
+        }
+    };
+
+    <span class="c">// one LRU list per frequency: head = most recent, tail = least recent</span>
+    <span class="k">struct</span> List {
+        <span class="t">Node</span>* head;
+        <span class="t">Node</span>* tail;
+        <span class="t">int</span> size;
+
+        <span class="f">List</span>() {
+            head = <span class="k">new</span> <span class="t">Node</span>(<span class="n">0</span>, <span class="n">0</span>);
+            tail = <span class="k">new</span> <span class="t">Node</span>(<span class="n">0</span>, <span class="n">0</span>);
+            head-&gt;next = tail;
+            tail-&gt;prev = head;
+            size = <span class="n">0</span>;
+        }
+
+        <span class="k">void</span> <span class="f">addFront</span>(<span class="t">Node</span>* node) {
+            node-&gt;next = head-&gt;next;
+            node-&gt;prev = head;
+            head-&gt;next-&gt;prev = node;
+            head-&gt;next = node;
+            size++;
+        }
+
+        <span class="k">void</span> <span class="f">removeNode</span>(<span class="t">Node</span>* node) {
+            node-&gt;prev-&gt;next = node-&gt;next;
+            node-&gt;next-&gt;prev = node-&gt;prev;
+            size--;
+        }
+    };
+
+    <span class="t">int</span> cap;
+    <span class="t">int</span> minFreq;
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, <span class="t">Node</span>*&gt; keyMap;      <span class="c">// key -&gt; node</span>
+    <span class="t">unordered_map</span>&lt;<span class="t">int</span>, List*&gt; freqMap;     <span class="c">// freq -&gt; LRU list of keys used freq times</span>
+
+    <span class="k">void</span> <span class="f">touch</span>(<span class="t">Node</span>* node) {               <span class="c">// node was used: move it from freq f to f + 1</span>
+        <span class="t">int</span> f = node-&gt;freq;
+        freqMap[f]-&gt;<span class="f">removeNode</span>(node);
+        <span class="k">if</span> (f == minFreq &amp;&amp; freqMap[f]-&gt;size == <span class="n">0</span>) {
+            minFreq++;                     <span class="c">// that list became empty</span>
+        }
+        node-&gt;freq++;
+        <span class="k">if</span> (freqMap.<span class="f">find</span>(node-&gt;freq) == freqMap.<span class="f">end</span>()) {
+            freqMap[node-&gt;freq] = <span class="k">new</span> <span class="f">List</span>();
+        }
+        freqMap[node-&gt;freq]-&gt;<span class="f">addFront</span>(node);
     }
+
 <span class="k">public</span>:
-    <span class="f">LFUCache</span>(<span class="t">int</span> capacity) { cap = capacity; minFreq = <span class="n">0</span>; }
-    <span class="t">int</span> <span class="f">get</span>(<span class="t">int</span> key) {
-        <span class="k">if</span>(kv.<span class="f">find</span>(key) == kv.<span class="f">end</span>()) <span class="k">return</span> -<span class="n">1</span>;
-        <span class="f">touch</span>(key);
-        <span class="k">return</span> kv[key].first;
+    <span class="f">LFUCache</span>(<span class="t">int</span> capacity) {
+        cap = capacity;
+        minFreq = <span class="n">0</span>;
     }
+
+    <span class="t">int</span> <span class="f">get</span>(<span class="t">int</span> key) {
+        <span class="k">if</span> (keyMap.<span class="f">find</span>(key) == keyMap.<span class="f">end</span>()) {
+            <span class="k">return</span> -<span class="n">1</span>;
+        }
+        <span class="t">Node</span>* node = keyMap[key];
+        <span class="f">touch</span>(node);
+        <span class="k">return</span> node-&gt;val;
+    }
+
     <span class="k">void</span> <span class="f">put</span>(<span class="t">int</span> key, <span class="t">int</span> value) {
-        <span class="k">if</span>(cap == <span class="n">0</span>) <span class="k">return</span>;
-        <span class="k">if</span>(kv.<span class="f">find</span>(key) != kv.<span class="f">end</span>()){                   <span class="c">// update + use</span>
-            kv[key].first = value;
-            <span class="f">touch</span>(key);
+        <span class="k">if</span> (cap == <span class="n">0</span>) {
             <span class="k">return</span>;
         }
-        <span class="k">if</span>((<span class="t">int</span>)kv.<span class="f">size</span>() == cap){                      <span class="c">// evict LFU (LRU among ties)</span>
-            <span class="t">int</span> victim = fl[minFreq].<span class="f">back</span>();
-            fl[minFreq].<span class="f">pop_back</span>();
-            kv.<span class="f">erase</span>(victim); pos.<span class="f">erase</span>(victim);
+
+        <span class="k">if</span> (keyMap.<span class="f">find</span>(key) != keyMap.<span class="f">end</span>()) {    <span class="c">// key exists -&gt; update + use</span>
+            <span class="t">Node</span>* node = keyMap[key];
+            node-&gt;val = value;
+            <span class="f">touch</span>(node);
+            <span class="k">return</span>;
         }
-        kv[key] = {value, <span class="n">1</span>};                           <span class="c">// new key, freq 1</span>
-        fl[<span class="n">1</span>].<span class="f">push_front</span>(key);
-        pos[key] = fl[<span class="n">1</span>].<span class="f">begin</span>();
+
+        <span class="k">if</span> (keyMap.<span class="f">size</span>() == cap) {                <span class="c">// full -&gt; evict LFU (LRU among ties)</span>
+            List* <span class="t">list</span> = freqMap[minFreq];
+            <span class="t">Node</span>* victim = <span class="t">list</span>-&gt;tail-&gt;prev;
+            <span class="t">list</span>-&gt;<span class="f">removeNode</span>(victim);
+            keyMap.<span class="f">erase</span>(victim-&gt;key);
+            <span class="k">delete</span> victim;
+        }
+
+        <span class="t">Node</span>* node = <span class="k">new</span> <span class="t">Node</span>(key, value);         <span class="c">// new key starts at freq 1</span>
         minFreq = <span class="n">1</span>;
+        <span class="k">if</span> (freqMap.<span class="f">find</span>(<span class="n">1</span>) == freqMap.<span class="f">end</span>()) {
+            freqMap[<span class="n">1</span>] = <span class="k">new</span> <span class="f">List</span>();
+        }
+        freqMap[<span class="n">1</span>]-&gt;<span class="f">addFront</span>(node);
+        keyMap[key] = node;
     }
 };</pre>
   <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> put1, put2 (both freq 1) · get1 → 1 has freq 2 · put3 full → minFreq 1 list = [2] → evict 2 · get2 −1 · get3 → freq 2 · put4 full → minFreq 2, list [3,1] → evict 1 (least recent) · get1 −1, get3 3, get4 4</p>
