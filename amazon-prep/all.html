@@ -3176,7 +3176,43 @@ draw();
   </table>
   <p style="font-size:13px;margin-top:6px">Answer dp[1][7] = <b>3</b> ✅ (2 + 2 + 3) · notpick comes from <b>straight above</b>, pick from <b>same row, coin steps left</b> → rows top to bottom, each row left to right.</p>
 
-  <div class="rev">Revise: 5 Dec · 11 Dec · 3 Jan</div>
+    <div class="followups" style="background:#FAEEDA;border:1px solid #EF9F27;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:14px;color:#412402"><b>🎯 Follow-ups Amazon asks on Coin Change</b>
+    <ol style="margin:6px 0 0 18px;padding:0">
+      <li><b>Print the coins used</b> (not just the count): walk back from dp[n−1][amount]. If dp[i][a] == dp[i−1][a] → coin i not used, go up (i−−). Else → coin i used, push it, a −= coins[i], stay on row i. At row 0 the rest is coins[0] repeated. Keep the full 2D table.</li>
+      <li><b>Each coin only once / limited supply</b> → 0/1 knapsack: pick = 1 + dp[i−1][a − coins[i]] (row above, not the same row). Examples: 2915, 3183.</li>
+      <li><b>Why not greedy?</b> coins [1,3,4], amount 6: greedy 4+1+1 = 3 coins, best 3+3 = 2 coins. Greedy works only for canonical systems (1,5,10,25): 2224, 2952.</li>
+      <li><b>Order matters (permutations)</b> → 377 Combination Sum IV: amount in the outer loop, coins in the inner loop. Coin Change II has coins in the outer loop (combinations).</li>
+      <li><b>Space</b>: 2D → 1D array; unbounded goes left to right, 0/1 goes right to left.</li>
+    </ol>
+  </div>
+<h3>Follow-up 1 · Print the coins used · Time O(n·amount) · Space O(n·amount)</h3>
+<pre><span class="c">// coins = [1,2,5], amount = 11 → [5, 5, 1]</span>
+<span class="c">// dp is the same 2D table as above (dp[i][a] = min coins for a using coins[0..i])</span>
+<span class="t">vector</span>&lt;<span class="t">int</span>&gt; res;
+<span class="t">int</span> i = n - <span class="n">1</span>;
+<span class="t">int</span> a = amount;
+
+<span class="c">// walk back to find which coins were used</span>
+<span class="k">while</span> (i &gt; <span class="n">0</span>) {
+    <span class="c">// same value as the row above → coin i was not used</span>
+    <span class="k">if</span> (dp[i][a] == dp[i - <span class="n">1</span>][a]) {
+        i--;
+    }
+    <span class="c">// value changed → coin i was used, stay on row i (coin can repeat)</span>
+    <span class="k">else</span> {
+        res.<span class="f">push_back</span>(coins[i]);
+        a -= coins[i];
+    }
+}
+
+<span class="c">// row 0: whatever is left is made only with coins[0]</span>
+<span class="k">while</span> (a &gt; <span class="n">0</span>) {
+    res.<span class="f">push_back</span>(coins[<span class="n">0</span>]);
+    a -= coins[<span class="n">0</span>];
+}
+<span class="c">// Dry run (row 2 = coins 1,2,5):  a=11: dp[2][11]=3 != dp[1][11]=6 → use 5, a=6
+//   a=6: dp[2][6]=2 != dp[1][6]=3 → use 5, a=1 · a=1: equal → up, up → row 0, use 1 → res = [5, 5, 1]</span></pre>
+<div class="rev">Revise: 5 Dec · 11 Dec · 3 Jan</div>
 </div>
 
 
@@ -4514,7 +4550,14 @@ reverse(ans.begin(),ans.end());</pre>
 }</pre>
   <p style="font-size:13px;font-family:monospace"><b>Dry run:</b> coin 1: dp = 1 1 1 1 1 1 · coin 2: 1 1 2 2 3 3 · coin 5: … dp[5] = 3 + 1 = 4</p>
   <p style="font-size:13px"><b>Note:</b> Coins in the outer loop counts combinations; amount outer would count permutations (377).</p>
-  <div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
+    <div class="followups" style="background:#FAEEDA;border:1px solid #EF9F27;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:14px;color:#412402"><b>🎯 Follow-ups</b>
+    <ol style="margin:6px 0 0 18px;padding:0">
+      <li><b>Order matters</b> → 377 Combination Sum IV: swap the loops (amount outer, coins inner).</li>
+      <li><b>Limited coins</b> → 0/1: pick = dp[i−1][a − coins[i]]. 3183: coins 1, 2, 6 unlimited and coin 4 only twice.</li>
+      <li><b>Print the combinations</b> → backtracking (subsets-style) over the coins, not DP.</li>
+    </ol>
+  </div>
+<div class="rev">Revise: 8 Dec · 13 Dec · 5 Jan</div>
 </div>
 
 <div class="day newq">Mon, 7 Dec 2026 · DP17</div>
