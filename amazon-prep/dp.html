@@ -259,6 +259,10 @@
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, amount) = min(skip: f(i−1, amount), take: 1 + f(i, amount − coin)); stay at i on take (unlimited coins).</li><li>Base case i = 0: amount % coin == 0 → amount / coin, else infinity.</li><li>Tabulate dp[i][amount]; infinity at the end → −1.</li></ol>
   </div>
 
+<div class="dpmean" style="background:#EAF3DE;border:1px solid #C0DD97;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#173404"><b>📌 dp[i][a] means</b> (same as f(i, a) in recursion)
+    <p style="margin:4px 0 0"><b>Minimum number of coins to make amount a, using only coins[0..i], each coin unlimited times.</b> INF (1e9) = not possible with these coins.</p>
+    <p style="margin:4px 0 0">pick = <code>1 + dp[i][a − coins[i]]</code> → <b>same row i</b> (coin can repeat) · notPick = <code>dp[i−1][a]</code> → row above · <code>dp[i][a] = min(pick, notPick)</code> · answer = <code>dp[n−1][amount]</code></p>
+    <p style="margin:4px 0 0">Reset <code>pick = INF</code> <b>inside</b> the inner loop for every cell, otherwise it keeps the old value when a &lt; coins[i].</p></div>
   <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
 <pre><span class="c">// coins = [1,2,5], amount = 11 -&gt; 3   (5 + 5 + 1)</span>
 <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> amt, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
@@ -1624,10 +1628,17 @@ reverse(ans.begin(),ans.end());</pre>
     <p style="margin:8px 0 2px"><b>Action</b></p>
     <ol style="margin:0 0 0 18px;padding:0;font-size:14px"><li>f(i, t) = ways using coins[0..i] to make t.</li><li>i == 0: t % coins[0] == 0 ? 1 : 0.</li><li>f(i, t) = f(i − 1, t) + (coins[i] ≤ t ? f(i, t − coins[i]) : 0).</li><li>Tabulate in one array: for each coin, for t from coin to amount: dp[t] += dp[t − coin].</li></ol>
   </div>
+<div class="dpmean" style="background:#EAF3DE;border:1px solid #C0DD97;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px;color:#173404"><b>📌 dp[i][a] means</b> (same as f(i, a) in recursion)
+    <p style="margin:4px 0 0"><b>Number of combinations that make amount a, using only coins[0..i], each coin unlimited times.</b> 0 = no combination possible.</p>
+    <p style="margin:4px 0 0">pick = <code>dp[i][a − coins[i]]</code> → <b>same row i</b> (coin can repeat) · notPick = <code>dp[i−1][a]</code> → row above · <code>dp[i][a] = pick + notPick</code> · answer = <code>dp[n−1][amount]</code></p>
+    <p style="margin:4px 0 0">Coin Change I vs II: base INF → 1/0 · combine min → + · no "1 +" in pick.</p></div>
   <h3>Memoization (recursion + memo) · Time = states × work per state · Space = dp + recursion stack</h3>
 <pre><span class="c">// amount = 5, coins = [1,2,5] -&gt; 4</span>
 <span class="t">int</span> <span class="f">f</span>(<span class="t">int</span> i, <span class="t">int</span> amt, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins, <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt;&amp; dp) {
-    <span class="k">if</span> (i == <span class="n">0</span>) <span class="k">return</span> amt % coins[<span class="n">0</span>] == <span class="n">0</span> ? <span class="n">1</span> : <span class="n">0</span>;
+    <span class="k">if</span> (i == <span class="n">0</span>) {
+        <span class="k">if</span> (amt % coins[<span class="n">0</span>] == <span class="n">0</span>) <span class="k">return</span> <span class="n">1</span>;     <span class="c">// coin[0] divides amt → exactly 1 way</span>
+        <span class="k">return</span> <span class="n">0</span>;
+    }
     <span class="k">if</span> (dp[i][amt] != -<span class="n">1</span>) <span class="k">return</span> dp[i][amt];
     <span class="t">int</span> notPick = <span class="f">f</span>(i - <span class="n">1</span>, amt, coins, dp);
     <span class="t">int</span> pick = <span class="n">0</span>;
@@ -1639,7 +1650,35 @@ reverse(ans.begin(),ans.end());</pre>
     <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(amount + <span class="n">1</span>, -<span class="n">1</span>));
     <span class="k">return</span> <span class="f">f</span>(n - <span class="n">1</span>, amount, coins, dp);
 }</pre>
-<h3>Code · Time O(n · amount) · Space O(amount)</h3>
+<h3>Tabulation (2D, same dp[i][a] as above) · Time O(n · amount) · Space O(n · amount)</h3>
+<pre><span class="c">// RECURSION: i goes n-1 → 0, amt goes DOWN → TABULATION: i goes 0 → n-1, a goes 0 → amount</span>
+<span class="c">// BASE CASE: i == 0 → coins[0] divides a ? 1 : 0 → becomes ROW 0</span>
+<span class="t">int</span> <span class="f">change</span>(<span class="t">int</span> amount, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins) {
+    <span class="t">int</span> n = coins.<span class="f">size</span>();
+    <span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">int</span>&gt;&gt; <span class="f">dp</span>(n, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;(amount + <span class="n">1</span>, <span class="n">0</span>));
+
+    <span class="c">// row 0: only coins[0] is allowed</span>
+    <span class="k">for</span> (<span class="t">int</span> a = <span class="n">0</span>; a &lt;= amount; a++) {
+        <span class="k">if</span> (a % coins[<span class="n">0</span>] == <span class="n">0</span>) dp[<span class="n">0</span>][a] = <span class="n">1</span>;
+    }
+
+    <span class="k">for</span> (<span class="t">int</span> i = <span class="n">1</span>; i &lt; n; i++) {
+        <span class="k">for</span> (<span class="t">int</span> a = <span class="n">0</span>; a &lt;= amount; a++) {
+            <span class="t">int</span> notPick = dp[i - <span class="n">1</span>][a];          <span class="c">// skip coin i → row above</span>
+            <span class="t">int</span> pick = <span class="n">0</span>;
+            <span class="k">if</span> (a &gt;= coins[i]) {
+                pick = dp[i][a - coins[i]];         <span class="c">// use coin i again → SAME row</span>
+            }
+            dp[i][a] = pick + notPick;
+        }
+    }
+    <span class="k">return</span> dp[n - <span class="n">1</span>][amount];
+}
+<span class="c">// coins = [1,2,5], amount = 5
+// row 0 (1)     1 1 1 1 1 1
+// row 1 (1,2)   1 1 2 2 3 3
+// row 2 (1,2,5) 1 1 2 2 3 4   → answer 4</span></pre>
+<h3>Space-optimized (1D) · Time O(n · amount) · Space O(amount)</h3>
 <pre><span class="t">int</span> <span class="f">change</span>(<span class="t">int</span> amount, <span class="t">vector</span>&lt;<span class="t">int</span>&gt;&amp; coins) {
     <span class="t">vector</span>&lt;unsigned <span class="t">long</span> <span class="t">long</span>&gt; <span class="f">dp</span>(amount + <span class="n">1</span>, <span class="n">0</span>);
     dp[<span class="n">0</span>] = <span class="n">1</span>;                                         <span class="c">// one way to make 0</span>
